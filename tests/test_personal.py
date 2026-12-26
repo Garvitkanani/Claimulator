@@ -118,3 +118,10 @@ def test_a_plan_that_a_line_leaves_out() -> None:
 )
 def test_no_remark_where_a_line_holds_several_rules(line: str, question: str) -> None:
     assert not said(line, question, 1_000_000)
+
+
+def test_a_benefit_that_is_only_cashless() -> None:
+    line = "Insured can avail Home Care Treatment on cashless basis"
+    assert "NOT paid back" in said(line, "If I pay for it myself, can I claim the money back?")
+    assert not said(line, "Is chemotherapy at home covered?")
+    assert not said("Paid on a cashless basis or reimbursed", "I paid it myself. Can I claim?")

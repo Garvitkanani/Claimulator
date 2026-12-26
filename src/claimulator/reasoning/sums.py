@@ -241,6 +241,35 @@ def _amounts(text: str) -> list[int]:
     ]
 
 
+def bonus_steps(
+    text: str, missing: set[str], question: str, quotes: Sequence[str]
+) -> dict[str, str]:
+    """ "5% for each claim-free year" after four such years is 20%, and 15% when it falls by one step."""
+    found: dict[str, str] = {}
+    years = {int(n) for n in re.findall(r"\b(\d{1,2}) (?:\w+ )?years?\b", question)}
+    years |= {
+        n for n, word in enumerate(_YEARS, 2) if re.search(rf"\b{word} years\b", question, re.I)
+    }
+    for quote in quotes:
+        if len(years) != 1 or not re.search(
+            r"\bclaim[\s-]*free\b|\bno claim", quote, re.IGNORECASE
+        ):
+            continue
+        rates = [float(rate) for rate in _PERCENT.findall(quote)]
+        if not rates:
+            continue
+        step, count = min(rates), min(years)
+        top = max(rates) if len(rates) > 1 else 100
+        grown = min(step * count, top)
+        for value, line in (
+            (grown, f"{count} × {step:g}% is {grown:g}%"),
+            (grown - step, f"{grown:g}% − {step:g}% is {grown - step:g}%"),
+        ):
+            if f"{value:g}" in missing and re.search(rf"\b{value:g}\s*(?:%|per\s?cent)", text):
+                found[f"{value:g}"] = line
+    return found
+
+
 def years_as_months(text: str, missing: set[str], quotes: Sequence[str]) -> set[str]:
     """ "Two years" in the text, where the policy says "24 months"."""
     found: set[str] = set()

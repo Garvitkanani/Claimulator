@@ -44,6 +44,12 @@ def remark(clause: Clause, text: str, person: Person) -> str:
     said = [*_shares(text, person.sum_insured), *_in_age(text, person.ages)]
     said += _daily(text, clause.text, person)
     said += _other_plan(text, person)
+    if (
+        _PAID_FIRST.search(person.question)
+        and _CASHLESS.search(text)
+        and "reimburs" not in text.lower()
+    ):
+        said.append("this is paid only cashless, so what they paid first is NOT paid back")
     if clause.kind is Kind.WAITING or _WAITS.search(text):
         said += _waited(text, person.covered)
     return f" [FOR THIS PERSON: {'; '.join(dict.fromkeys(said))}]" if said else ""
@@ -52,7 +58,10 @@ def remark(clause: Clause, text: str, person: Person) -> str:
 def settles_no(lines: Iterable[tuple[Clause, str]], person: Person) -> bool:
     """Whether code itself found that a condition of these lines is not met, and none that is."""
     said = " ".join(remark(clause, text, person) for clause, text in lines)
-    return bool(re.search(r"\bare NOT over\b|\bis NOT for\b", said)) and "are over" not in said
+    return (
+        bool(re.search(r"\bare NOT over\b|\bis NOT (?:for|paid)\b", said))
+        and "are over" not in said
+    )
 
 
 # --- Shares of the sum insured --------------------------------------------------------------------
@@ -99,6 +108,17 @@ _ONLY_PLANS = re.compile(
     re.IGNORECASE,
 )
 _OWN_PLAN = re.compile(r"\b([A-Z][a-z]+)\s+(?:plan|variant)\b|\b(?:plan|variant)\s+([A-Z][a-z]+)\b")
+
+
+_PAID_FIRST = re.compile(
+    r"\bpa(?:y|id)\b[^.?!]{0,30}\b(?:myself|ourselves|himself|herself|first)\b|\bmoney back\b|\breimburse"
+    r"|\b(?:get|claim) (?:it|this|that) back\b",
+    re.IGNORECASE,
+)
+_CASHLESS = re.compile(
+    r"\bon (?:a )?cashless(?: facility)? basis\b|\bonly (?:on|through|as) (?:a )?cashless\b",
+    re.IGNORECASE,
+)
 
 
 def _own_plan(person: Person) -> str:

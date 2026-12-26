@@ -22,7 +22,7 @@ from claimulator.reasoning.answer import Shape, answer, check, numbered, numbers
 from claimulator.reasoning.calculator import Head
 from claimulator.reasoning.claim import UNSURE, Money, estimate, next_figure
 from claimulator.reasoning.extraction import read_terms
-from claimulator.reasoning.sums import days_left, more_than_the_bill, worked_out
+from claimulator.reasoning.sums import bonus_steps, days_left, more_than_the_bill, worked_out
 from claimulator.reasoning.verdict import Outcome, Situation, State, decide, waiting_answer
 
 
@@ -948,3 +948,12 @@ def test_days_past_a_limit_only_as_days_past_the_limit() -> None:
     question = "I was in hospital for 14 days"
     assert days_left("The remaining 4 days are not paid.", {"4"}, question, [quote]) == {"4"}
     assert not days_left("You get daily cash for 4 days.", {"4"}, question, [quote])
+
+
+def test_a_bonus_grows_and_falls_in_steps() -> None:
+    quote = "Bonus grows by 5% for each claim free year, up to 50%. After a claim it falls at the same rate."
+    question = "I had no claims for 4 years and one claim now. Is my bonus gone?"
+    text = "No. Your bonus of 20% falls to 15%."
+    assert bonus_steps(text, {"20", "15"}, question, [quote]).keys() == {"20", "15"}
+    assert not bonus_steps("Your bonus is 25%.", {"25"}, question, [quote])
+    assert not bonus_steps("It is 20%.", {"20"}, "Is my bonus gone?", [quote])

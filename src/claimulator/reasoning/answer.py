@@ -26,6 +26,7 @@ from claimulator.reasoning.personal import (
 )
 from claimulator.reasoning.runtime import LocalModel
 from claimulator.reasoning.sums import (
+    bonus_steps,
     days_left,
     more_than_the_bill,
     too_high,
@@ -492,6 +493,7 @@ def check(
     quotes = [_with_heading(p) for p in proof]
     rules = " ".join(dict.fromkeys(p.clause.text for p in proof))
     sums = worked_out(text, missing, question, quotes, sum_insured, rules)
+    sums |= bonus_steps(text, missing, question, [rules, *quotes])
     missing -= sums.keys() | years_as_months(text, missing, quotes)
     missing -= days_left(text, missing, question, quotes)
     if missing:
