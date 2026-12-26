@@ -308,6 +308,12 @@ def _existing(rules: PolicyRules, situation: Situation) -> Check:
     if most and _waited(situation, int(most)) is not State.PASS:
         text = f"The {months} months are over, but your schedule may show a personal wait of up to {most} months."
         return Check(key, State.UNKNOWN, text, term.evidence)
+    if term.value.get("permanent"):
+        text = (
+            f"The {months} months are over. But your schedule may list the condition as excluded for"
+            " good, so look there first."
+        )
+        return Check(key, State.UNKNOWN, text, term.evidence)
     if situation.declared is None:
         text = "An existing condition is covered only if you told the insurer when you applied."
         return Check(key, State.UNKNOWN, text, term.evidence, "declared")
@@ -319,7 +325,7 @@ def _existing(rules: PolicyRules, situation: Situation) -> Check:
 
 
 def _may_differ(term: Term) -> str:
-    return " Your schedule may show a shorter time." if term.value.get("schedule") else ""
+    return " Your schedule may show another time." if term.value.get("schedule") else ""
 
 
 def _stay(rules: PolicyRules, situation: Situation) -> Check:
@@ -329,10 +335,14 @@ def _stay(rules: PolicyRules, situation: Situation) -> Check:
     if situation.stay == "day_care":
         text = "Day care treatment does not need a 24-hour stay."
         return Check("stay", State.PASS, text, term.evidence)
+    hours = int(term.value.get("hours", 24))
+    if situation.stay == "short" and hours < 24:
+        text = f"The policy needs a stay of at least {hours} hours."
+        return Check("stay", State.UNKNOWN, text, term.evidence)
     if situation.stay == "short":
         text = "A stay under 24 hours is covered only for day care treatment."
         return Check("stay", State.FAIL, text, term.evidence)
-    text = "The policy needs a 24-hour stay or a day care treatment."
+    text = f"The policy needs a stay of {hours} hours or a day care treatment."
     return Check("stay", State.UNKNOWN, text, term.evidence, "stay")
 
 

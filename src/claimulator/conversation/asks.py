@@ -43,7 +43,7 @@ ASKS: dict[str, Ask] = {
         (("No limit", "none"), ("Not sure", UNSURE))),
     "icu_limit": Ask("What is the most your policy pays for one ICU day, in rupees?", "amount",
         (("No limit", "none"), ("Not sure", UNSURE))),
-    "deductible": Ask("Does your schedule show a deductible that you still have to pay this year?",
+    "deductible": Ask("Does your schedule show a deductible? If so, how much of it counts for this claim?",
         "amount", (("No", 0), ("Not sure", UNSURE))),
     "copay": Ask("Does your schedule show a co-payment? If so, how many percent?", "number",
         (("No", 0), ("10%", 10), ("20%", 20), ("Not sure", UNSURE))),

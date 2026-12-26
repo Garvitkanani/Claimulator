@@ -228,7 +228,12 @@ def estimate(
 
     # Rules that a sum cannot hold, such as a co-payment outside one network of hospitals.
     own_rules = [*rules.terms.values(), *([sublimit] if sublimit else [])]
-    notes += [term.value["claim_note"] for term in own_rules if "claim_note" in term.value]
+    needs = {"ambulance": Head.AMBULANCE, "non_medical": Head.NON_MEDICAL, "room_limit": Head.ROOM}
+    notes += [
+        term.value["claim_note"]
+        for term in own_rules
+        if "claim_note" in term.value and (term.key not in needs or charges.get(needs[term.key]))
+    ]
 
     if not penalty.known and base.ward_cap is not None:
         cut = frozenset({Head.DOCTOR, Head.THEATRE, Head.NURSING, Head.OTHER})

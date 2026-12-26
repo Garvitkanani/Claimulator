@@ -5,8 +5,10 @@ insurer = "Niva Bupa"
 uins = ["NBHHLIP27054V032627"]
 checked = "2026-12-26"
 
-# There is no [terms.min_hours] on purpose. This policy needs only 2 hours, and code that finds the
-# term refuses every stay under 24 hours. Without the term such a stay is "Unclear".
+[terms.min_hours]
+value = { hours = 2 }
+summary = "A stay of 2 hours is enough, or 24 hours for AYUSH treatment."
+quotes = ["Admitted for 2 hours or more (minimum 24 hours for AYUSH treatment in a AYUSH Hospital)"]
 [terms.covering_clause]
 value = { text = "Hospital treatment" }
 summary = "Hospital treatment for illness or injury is covered up to the sum insured. A stay of 2 hours is enough, or 24 hours for AYUSH treatment."
@@ -15,7 +17,7 @@ quotes = [
   "Admitted for 2 hours or more (minimum 24 hours for AYUSH treatment in a AYUSH Hospital)",
 ]
 [terms.room_limit]
-value = { kind = "schedule", default = "actuals" }
+value = { kind = "schedule", default = "actuals", claim_note = "If your schedule shows a room type and you took a dearer room, room, doctor, theatre and nursing charges are cut in proportion. The sum includes this only if you gave me the daily price of the room you may use." }
 summary = "No limit, unless your schedule shows a changed room type (single private or sharing room)."
 quotes = [
   "We don’t limit your choice. Choose the room you like",
@@ -41,8 +43,8 @@ value = { optional = true }
 summary = "Only if your schedule shows a co-payment."
 quotes = ["It is the percentage of admissible claim amount You would have to bear, Rest we will pay"]
 [terms.non_medical]
-value = { covered = false, cover_name = "Safeguard or Safeguard+" }
-summary = "Items such as gloves, masks and kits are paid only if you have the optional Safeguard or Safeguard+."
+value = { covered = false, cover_name = "Safeguard or Safeguard+", claim_note = "Safeguard pays only the extras of List I, such as gloves. Extras of Lists II to IV, such as admission kits, are paid only with Safeguard+. The sum does not check the lists." }
+summary = "Extras such as gloves and masks are paid only with an optional cover. Safeguard pays the items of List I. Safeguard+ pays the items of all four lists."
 quotes = [
   "We will cover non-payable items mentioned in ‘List I – Expenses not covered’",
   "We will cover non-payable items mentioned in ‘List I,II,III,IV of Annexure I’",
@@ -62,9 +64,10 @@ quotes = ["diagnostic tests for 60 days before the date of admission and 180 day
 value = { days = 180 }
 summary = "Costs in the 180 days after discharge."
 quotes = ["diagnostic tests for 60 days before the date of admission and 180 days after date of discharge"]
+# The limit is the one for an air ambulance. No road ambulance costs that much.
 [terms.ambulance]
-value = { text = "Road up to the sum insured, air up to 2,50,000" }
-summary = "Road ambulance up to the sum insured. Air ambulance in an emergency up to ₹2,50,000 for each hospital stay."
+value = { text = "Road up to the sum insured, air up to 2,50,000", max = 250000 }
+summary = "Road ambulance up to the sum insured. Air ambulance in an emergency up to ₹2,50,000 for each hospital stay. Both only if the hospital claim is paid."
 quotes = [
   "Road Ambulance: We will pay you up to Sum Insured",
   "Air Ambulance: Only in case of Emergency. Maximum INR 2,50,000 per hospitalization",
@@ -144,8 +147,16 @@ cirrhosis = "Ulcer, erosion or varices of gastro intestinal tract"
 
 [sublimits.cataract]
 value = { kind = "unknown" }
-summary = "No limit in rupees. But with a sum insured of up to ₹10 lakh only a mono-focal lens is paid."
+summary = "Up to the sum insured. But with a sum insured of up to ₹10 lakh only a mono-focal lens is paid."
 quotes = ["We will pay only for Mono-focal Lens for Sum Insured up to 10 lacs"]
+[sublimits.heart]
+value = { kind = "unknown" }
+summary = "Up to the sum insured, but not a CT angiogram or a stay only for tests. An invasive angiography is paid."
+quotes = ["We will pay for Invasive Angiography even though it is an investigation. But we will not pay for non-invasive angiography like CT angiogram"]
+[sublimits.kidney_failure]
+value = { kind = "unknown" }
+summary = "Up to the sum insured, but not the automation machine for peritoneal dialysis."
+quotes = ["We will NOT pay for Automation machine for peritoneal dialysis"]
 
 # Treatments of which this policy covers only a part. They never get a plain "Covered".
 [limited.modern_treatment]

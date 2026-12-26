@@ -100,6 +100,14 @@ cases = [
   ["gender_change", 1500, false, false, "full", "U"],      # the usual exclusion is missing in this policy
   ["thyroid", 300, false, false, "full", "U"],             # item ix lists lumps and nodules, not every thyroid surgery
   ["modern_treatment", 1000, false, false, "full", "U"],   # stem cells only for blood diseases
+  ["cancer", 20, false, false, "full", "N"],               # Excl02 a: "covered after 30-day waiting period"
+  ["hypertension", 1200, false, true, "full", "U"],        # 36 months are over, but 5.2.1 allows a personal wait of up to 48
+  ["hypertension", 1600, false, true, "full", "C"],        # past 48 months too, declared
+  ["jaundice", 300, false, false, "full", "U"],            # item i: only if a stone in the biliary system is the cause
+  ["joint_replacement", 900, false, false, "full", "C"],   # item vii is over
+  ["hernia", 300, true, false, "full", "C"],               # Excl02 a: "Accident (covered from day 1)"
+  ["maternity", 2000, false, false, "full", "N"],          # Excl18, and no benefit pays for it
+  ["prostate", 400, false, false, "full", "N"],            # item iii
 ]
 
 [tata_medicare_scan]
@@ -108,7 +116,7 @@ cases = [
   ["dengue", 60, false, false, "full", "C"],            # B1, on no list
   ["fracture", 5, true, false, "full", "C"],            # "except claims arising due to an accident"
   ["hernia", 500, false, false, "full", "N"],           # list XXXI, 24 months
-  ["hernia", 800, false, true, "full", "C"],            # existing conditions wait only 24 months here; declared
+  ["hernia", 800, false, true, "full", "U"],            # existing condition: the schedule may list it as a permanent exclusion
   ["diabetes", 500, false, true, "full", "N"],          # Excl01, 24 months
   ["maternity", 800, false, false, "full", "N"],        # B21: "waiting period of 3 years"
   ["maternity", 1200, false, false, "full", "U"],       # B21 pays up to a limit; Excl18 "stands deleted"
@@ -118,6 +126,14 @@ cases = [
   ["retina", 300, false, false, "day_care", "U"],       # list XVIII names only "Retinal detachment"
   ["modern_treatment", 900, false, false, "full", "U"], # robotic yes, most stem cell therapy no
   ["infertility", 2000, false, false, "full", "N"],     # Excl17
+  ["jaundice", 300, false, false, "full", "U"],         # list VII: "Cholelithiasis (yakrut roga)". Was C before the second reading
+  ["obesity", 300, false, false, "full", "N"],          # list XXXV, 24 months, whatever the BMI
+  ["osteoporosis", 900, false, false, "full", "U"],     # "Admission primarily for ... Zolendronic Acid" is excluded
+  ["arthritis", 900, false, false, "full", "U"],        # "Intra-articular ... injections" are excluded
+  ["congenital_internal", 500, false, false, "full", "N"], # list XIX
+  ["congenital_internal", 900, false, false, "full", "C"], # only external ones stay excluded
+  ["cirrhosis", 500, false, false, "full", "N"],        # list XII
+  ["miscarriage", 1500, false, false, "full", "U"],     # Excl18 is deleted, but B21 names only voluntary termination
 ]
 
 [ab_activ_one]
@@ -136,4 +152,13 @@ cases = [
   ["mood_disorder", 200, false, false, "full", "C"],    # C.1.1.1 g "stress, anxiety, depression"
   ["maternity", 2000, false, false, "full", "N"],       # Excl18, and no benefit pays for it
   ["joint_replacement", 300, true, false, "full", "C"], # list 4, accidents are exempt
+  ["ligament", 900, false, false, "full", "U"],         # D.2.6 "Bioabsorbable Implants", such as screws. Was C before the second reading
+  ["ligament", 300, true, false, "full", "U"],          # the wait is waived after an accident, D.2.6 is not
+  ["benign_tumour", 900, false, false, "full", "U"],    # D.2.6: RF probe and KTP laser, used for "certain tumors". Was C before
+  ["jaundice", 300, false, false, "full", "U"],         # list 5: only if a stone in the bile duct is the cause. Was C before
+  ["refractive", 500, false, false, "day_care", "N"],   # list 1, 24 months
+  ["refractive", 900, false, false, "day_care", "U"],   # Excl15 from 7.5 dioptres, D.2.6 no femto laser
+  ["retina", 300, false, false, "day_care", "C"],       # list 1 names cataract, glaucoma and refractive error only
+  ["joint_replacement", 900, false, false, "full", "C"], # C.1.1 h pays for prosthetics "implanted internally"
+  ["heart", 900, false, false, "full", "U"],            # D.2.6 "Bioabsorbable Stents", RF ablation, EECP
 ]

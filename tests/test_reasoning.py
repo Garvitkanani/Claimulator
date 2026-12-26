@@ -9,7 +9,14 @@ from tests.helpers import EXTRA, Scripted, document, policy
 from claimulator.dates import in_other_units
 from claimulator.knowledge import packs
 from claimulator.knowledge.clauses import Clause, Kind, cut
-from claimulator.knowledge.terms import PolicyRules, Status, Term, checked_facts, treatments
+from claimulator.knowledge.terms import (
+    PolicyRules,
+    Status,
+    Term,
+    checked_facts,
+    find_treatment,
+    treatments,
+)
 from claimulator.money import rupees as R
 from claimulator.reasoning.answer import Shape, answer, check, numbered, numbers_in, sentences
 from claimulator.reasoning.calculator import Head
@@ -907,3 +914,18 @@ def test_slipping_on_the_stairs_is_an_accident():
 def test_a_year_in_a_law_is_no_limit() -> None:
     quote = "A lump sum of 10% of Sum Insured is paid as the Organs Act 1994 allows"
     assert worked_out("You get ₹1,00,000", {"100000"}, "", [quote], R(1_000_000))
+
+
+def test_cancer_of_an_organ_is_cancer() -> None:
+    assert find_treatment("Is prostate cancer covered?") == "cancer"
+    assert find_treatment("Is a prostate operation covered?") == "prostate"
+
+
+def test_a_schedule_that_may_exclude_a_condition_for_good_leaves_it_open() -> None:
+    rules = packs.load(policy("tata_medicare_scan"))
+    assert rules
+    known = Situation("hernia", days_covered=2000, accident=False, pre_existing=True, declared=True,
+                      stay="full", special=False)  # fmt: skip
+    verdict = decide(rules, policy("tata_medicare_scan"), known)
+    assert verdict.outcome is Outcome.UNCLEAR
+    assert "for good" in verdict.reason

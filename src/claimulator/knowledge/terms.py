@@ -124,6 +124,8 @@ def treatments() -> dict[str, Treatment]:
 def find_treatment(message: str) -> str | None:
     """The treatment whose longest name stands in the message."""
     lowered = message.lower()
+    if re.search(r"\bcancer|\bmalignan", lowered):
+        return "cancer"  # cancer of the prostate does not wait like an enlarged prostate
     found = [
         (len(word), treatment.id)
         for treatment in treatments().values()

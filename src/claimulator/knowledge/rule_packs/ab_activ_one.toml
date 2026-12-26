@@ -27,7 +27,7 @@ value = { kind = "actuals" }
 summary = "No limit."
 quotes = ["ICU Charges | Actuals up to Sum Insured"]
 [terms.deductible]
-value = { optional = true }
+value = { optional = true, claim_note = "A deductible on your schedule is taken from every claim, not once a year. If it shows one and you did not name it, the result is lower." }
 summary = "Only if your schedule shows one. You then pay the first ₹15,000 or ₹25,000 of every claim."
 quotes = [
   "the Deductible specified in the Policy Schedule shall be applicable for each and every admissible claim made under this Policy",
@@ -46,7 +46,7 @@ quotes = [
 ]
 [terms.organ_donor]
 value = { covered = true }
-summary = "Paid: when you receive an organ, the policy pays the donor's hospital costs for removing it. The donor's costs before and after that are left out."
+summary = "Paid: when you receive an organ, the policy pays the donor's hospital costs for removing it. The donor's costs before and after that, and moving the organ, are left out."
 quotes = [
   "the organ donor’s Hospitalization for harvesting of the donated organ where an Insured Person is the recipient",
   "The organ donors Pre-Hospitalization Expenses and Post-Hospitalization Expenses",
@@ -64,8 +64,8 @@ value = { days = 180 }
 summary = "Costs in the 180 days after discharge."
 quotes = ["for up to 180 days from the date of discharge from the Hospital"]
 [terms.ambulance]
-value = { kind = "actuals" }
-summary = "Road ambulance is paid in full up to the sum insured, for an emergency, a transfer between hospitals or the way home."
+value = { kind = "actuals", claim_note = "Only a road ambulance is paid. If your bill has an air ambulance, the result is lower." }
+summary = "Only a road ambulance is covered. It is paid in full up to the sum insured, for an emergency, a transfer between hospitals or the way home."
 quotes = ["Road Ambulance Cover (per hospitalization) | Actuals up to Sum Insured"]
 [terms.bonus]
 value = { text = "100% a year, up to 500%" }
@@ -73,9 +73,10 @@ summary = "Cover grows by 100% a year, even after a claim, up to 500% and at mos
 quotes = ["100% of Base Sum Insured per year, up to 500% of Base Sum Insured (up to Max of INR 3 Crores under this benefit)"]
 [terms.restore]
 value = { text = "Unlimited, not for the first claim" }
-summary = "If the cover runs out, the base sum insured is refilled without a limit in the year. This does not help with the first claim in the life of the policy."
+summary = "If the cover runs out, the base sum insured is refilled without a limit in the year. For any single claim it adds at most the base sum insured. This does not help with the first claim in the life of the policy."
 quotes = [
   "We shall provide for a reload amounting to the Base Sum Insured (“Super Reload”), unlimited times during the Policy Year",
+  "maximum liability under a single claim under this Benefit shall not be more than the Base Sum Insured",
   "The Super Reload shall not become payable to the first claim in the life of the Policy",
 ]
 [terms.moratorium]
@@ -137,9 +138,44 @@ varicose = "Varicose Veins, Varicose Ulcers"
 [waits.maybe]
 appendicitis = "Chronic Appendicitis | Surgical Treatment"
 pancreatitis = "Pancreatitis | Surgical Treatment"
+jaundice = "Stone in Gall Bladder, Bile duct & other parts of Biliary System"
 food_poisoning = "Gastritis & Duodenitis & Colitis"
 hysterectomy = "Uterine Prolapse"
 thyroid = "Any Swelling, Tumour, Cyst, Nodule, Ulcer, Polyp Mass, Swelling, Lump, Granulomas, Benign Tumour anywhere in the body (Unless Malignant)"
+
+# Paid treatments with one method or device that section D.2 excludes.
+[sublimits.piles]
+value = { kind = "unknown" }
+summary = "Up to the sum insured, but not an operation with a radio frequency (RF) probe or a KTP laser."
+quotes = ["Use of Radio Frequency (RF) probe for ablation", "KTP Laser Surgeries, Cyber Knife Treatment, Femto Laser Surgeries"]
+[sublimits.tonsils]
+value = { kind = "unknown" }
+summary = "Up to the sum insured, but not an operation with a radio frequency (RF) probe or a KTP laser."
+quotes = ["Use of Radio Frequency (RF) probe for ablation", "KTP Laser Surgeries, Cyber Knife Treatment, Femto Laser Surgeries"]
+[sublimits.slipped_disc]
+value = { kind = "unknown" }
+summary = "Up to the sum insured, but not ablation with a radio frequency (RF) probe."
+quotes = ["Use of Radio Frequency (RF) probe for ablation"]
+[sublimits.thyroid]
+value = { kind = "unknown" }
+summary = "Up to the sum insured, but not ablation with a radio frequency (RF) probe."
+quotes = ["Use of Radio Frequency (RF) probe for ablation"]
+[sublimits.fibroids]
+value = { kind = "unknown" }
+summary = "Up to the sum insured, but not ablation with a radio frequency (RF) probe."
+quotes = ["Use of Radio Frequency (RF) probe for ablation"]
+[sublimits.skin]
+value = { kind = "unknown" }
+summary = "Up to the sum insured, but not an operation with a KTP laser."
+quotes = ["KTP Laser Surgeries, Cyber Knife Treatment, Femto Laser Surgeries"]
+[sublimits.kidney_failure]
+value = { kind = "unknown" }
+summary = "Up to the sum insured, but not the equipment for peritoneal dialysis (CAPD)."
+quotes = ["treatment of sleep apnea syndrome and other sleep disorders or continuous ambulatory"]
+[sublimits.asthma]
+value = { kind = "unknown" }
+summary = "Up to the sum insured, but not a nebuliser or an oxygen concentrator."
+quotes = ["nebulizers and oxygen concentrator for bronchial asthma / COPD conditions"]
 
 # Treatments of which this policy covers only a part. They never get a plain "Covered".
 [limited.cataract]
@@ -183,4 +219,22 @@ summary = "Cancer treatment is covered, but not Cyber Knife treatment or ablatio
 quotes = [
   "KTP Laser Surgeries, Cyber Knife Treatment, Femto Laser Surgeries",
   "Use of Radio Frequency (RF) probe for ablation",
+]
+[limited.benign_tumour]
+value = {}
+summary = "Covered after 24 months, but not with a radio frequency (RF) probe or a KTP laser. The method decides it."
+quotes = [
+  "Use of Radio Frequency (RF) probe for ablation",
+  "KTP Laser Surgeries, Cyber Knife Treatment, Femto Laser Surgeries",
+]
+[limited.ligament]
+value = {}
+summary = "Covered after 24 months, or at once after an accident, but not with bioabsorbable implants, such as screws that dissolve. Ask the surgeon what will be used."
+quotes = ["Bioabsorbable Stents, Bioabsorbable Valves, Bioabsorbable Implants"]
+[limited.refractive]
+value = {}
+summary = "Eye power correction is paid only after 24 months and from 7.5 dioptres, and never with a femto laser. The method decides it."
+quotes = [
+  "correction of eye sight due to refractive error less than 7.5 dioptres",
+  "KTP Laser Surgeries, Cyber Knife Treatment, Femto Laser Surgeries",
 ]

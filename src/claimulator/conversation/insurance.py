@@ -132,7 +132,8 @@ def _conditions(
     if check := checks.get("stay"):
         out.append(
             (
-                "You stay in hospital for at least 24 hours, or it is a day care treatment.",
+                f"You stay in hospital for at least {rules.term('min_hours').value.get('hours', 24)}"
+                " hours, or it is a day care treatment.",
                 check.evidence,
             )
         )

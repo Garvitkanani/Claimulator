@@ -313,3 +313,10 @@ say = ["My cover is 3 lakh. ICU 20,000 a day for 5 days, surgeon 2,00,000, medic
 low = "300000"
 high = "300000"
 why = "20000*5 = 100000. 100000+200000+100000 = 400000. Cover 300000. C.10 b: Super Reload is not for the first claim."
+
+[[claim]]
+policy = "reassure_2"
+say = ["My cover is 10 lakh. My schedule shows no deductible, no co-payment and no changed room type. Room 5,000 a day for 2 days, surgeon 60,000, air ambulance 4,00,000. How much of this bill will the policy pay?"]
+low = "320000"
+high = "320000"
+why = "10000+60000 = 70000. Air ambulance (4.1.2): at most 250000. 70000+250000 = 320000. Was 470000 before the second reading."

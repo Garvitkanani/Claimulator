@@ -6,7 +6,7 @@ uins = ["TATHLIP26052V052526"]
 checked = "2026-12-26"
 
 [terms.covering_clause]
-value = { text = "Hospital treatment" }
+value = { text = "Hospital treatment", claim_note = "For a stay of more than 10 days the policy also pays a fixed 1% of the sum insured. The sum does not include this." }
 summary = "Hospital treatment for illness or injury is covered up to the sum insured."
 quotes = ["We will cover for expenses for hospitalization due to disease/illness/Injury during the policy period that requires an Insured Person’s admission in a hospital as an inpatient"]
 # The wording states neither a limit nor that there is none, so the schedule decides.
@@ -25,8 +25,8 @@ quotes = [
   "only with respect to such and so many of the benefits upto the Sum Insured as mentioned in the Policy Schedule",
 ]
 [terms.non_medical]
-value = { covered = true, cover_name = "Consumables Benefit" }
-summary = "The Consumables Benefit pays for listed medical items used in hospital, such as gloves. Comfort items, toiletries and devices like a CPAP machine are not paid. The list is on the insurer's website."
+value = { covered = true, cover_name = "Consumables Benefit", claim_note = "Extras are paid only if they are on the insurer's list. Comfort items, toiletries, a dialyser and devices are not. If your bill has such items, the result is lower." }
+summary = "The Consumables Benefit pays for listed medical items used in hospital, such as gloves. Comfort items, toiletries, a dialyser and devices like a CPAP machine are not paid. The list is on the insurer's website."
 quotes = [
   "We will pay for expenses incurred, for specified consumables listed in",
   "Items of personal comfort, toiletries, cosmetics and convenience shall be excluded from scope of this coverage",
@@ -52,14 +52,16 @@ quotes = [
   "Rs.75 Lacs to Rs.3 Crore | 200 days",
 ]
 [terms.ambulance]
-value = { kind = "tiers", tiers = [{ up_to = 5000000, kind = "amount", max = 5000 }, { up_to = 7500000, kind = "amount", max = 7500 }, { up_to = 10000000, kind = "amount", max = 10000 }, { up_to = 20000000, kind = "amount", max = 20000 }, { up_to = 30000000, kind = "amount", max = 30000 }] }
-summary = "Up to ₹5,000 for each hospital stay. From a sum insured of ₹75 lakh it is ₹7,500 to ₹30,000."
+value = { kind = "tiers", tiers = [{ up_to = 5000000, kind = "amount", max = 5000 }, { up_to = 7500000, kind = "amount", max = 7500 }, { up_to = 10000000, kind = "amount", max = 10000 }, { up_to = 20000000, kind = "amount", max = 20000 }, { up_to = 30000000, kind = "amount", max = 30000 }], claim_note = "An air ambulance in a life-threatening emergency has its own, higher limit: ₹5,00,000, or the sum insured with a network provider from a sum insured of ₹75 lakh. The sum uses the limit for a road ambulance." }
+summary = "Road ambulance in an emergency, or between hospitals: up to ₹5,000 for each hospital stay. From a sum insured of ₹75 lakh it is ₹7,500 to ₹30,000. An air ambulance has its own limit of ₹5,00,000. From a sum insured of ₹75 lakh it goes up to the sum insured with a network provider."
 quotes = [
   "Up to Rs. 50 Lacs | Upto Rs. 5000 per hospitalization",
   "Rs. 75 Lacs | Upto Rs. 7500 per hospitalization",
   "Rs. 1 Crore | Upto Rs. 10000 per hospitalization",
   "Rs. 2 Crore | Upto Rs. 20000 per hospitalization",
   "Rs. 3 Crore | Upto Rs. 30000 per hospitalization",
+  "Up to Rs.50 Lacs | Up to Rs. 500,000",
+  "Up to Rs. 500,000 for Non Network; Upto Sum Insured for Network Provider",
 ]
 [terms.bonus]
 value = { text = "50% a year, up to 100%, if chosen" }
@@ -85,7 +87,7 @@ value = { days = 30 }
 summary = "Illness in the first 30 days is not covered. Accidents are."
 quotes = ["Expenses related to the treatment of any illness within 30 days from the first policy commencement date shall be excluded except claims arising due to an accident"]
 [terms.pre_existing_wait]
-value = { months = 24 }
+value = { months = 24, permanent = true, claim_note = "If your schedule lists the condition as a permanent exclusion, the policy pays nothing for it, however long you wait." }
 summary = "Conditions you already had are covered after 24 months, unless your schedule lists one as a permanent exclusion."
 quotes = [
   "Expenses related to the treatment of a pre-existing Disease (PED) and its direct complications shall be excluded until the expiry of 24 months of continuous coverage",
@@ -135,6 +137,7 @@ obesity = "Obesity / Weight control procedures including Gastric bypass surgerie
 [waits.maybe]
 retina = "Retinal detachment"
 sinusitis = "Surgery for Turbinate hypertrophy"
+jaundice = "Cholelithiasis (yakrut roga)"
 thyroid = "Tumors, Cysts, polyps including breast lumps (benign)"
 skin = "Tumors, Cysts, polyps including breast lumps (benign)"
 
@@ -150,10 +153,21 @@ miscarriage = "no coverage is available for voluntary termination of pregnancy d
 # A birth of a girl has a higher limit. The value holds the lower one, so it can never pay too much.
 [sublimits.maternity]
 value = { kind = "tiers", tiers = [{ up_to = 5000000, kind = "amount", max = 50000 }, { up_to = 30000000, kind = "amount", max = 100000 }], claim_note = "If the baby is a girl, this limit is higher: ₹60,000 in place of ₹50,000, and ₹1,20,000 in place of ₹1,00,000." }
-summary = "₹50,000, or ₹60,000 for the birth of a girl. From a sum insured of ₹75 lakh: ₹1,00,000, or ₹1,20,000 for a girl."
+summary = "For the whole policy ₹50,000, or ₹60,000 for the birth of a girl. From a sum insured of ₹75 lakh: ₹1,00,000, or ₹1,20,000 for a girl."
 quotes = [
   "A maximum of upto Rs 50,000/-. In case of birth of a girl child, the maximum limit under this coverage would be upto Rs 60,000/- per policy",
   "A maximum of upto Rs 1,00,000/-. In case of birth of a girl child, the maximum limit under this coverage would be upto Rs 1,20,000/- per policy",
+]
+[sublimits.kidney_failure]
+value = { kind = "unknown" }
+summary = "Up to the sum insured, but not the dialyser and the equipment for peritoneal dialysis, which the Consumables Benefit leaves out."
+quotes = ["Peritoneal Dialysis (PD) equipment and supplies"]
+[sublimits.skin]
+value = { kind = "unknown" }
+summary = "Up to the sum insured, but not hair loss treatment and a stay mainly for injections into the skin."
+quotes = [
+  "Any treatment and associated expenses for alopecia, baldness",
+  "Admission primarily for administration of Intra-articular or intra-lesional injections",
 ]
 
 # Treatments of which this policy covers only a part. They never get a plain "Covered".
@@ -173,7 +187,7 @@ quotes = [
 ]
 [limited.obesity]
 value = {}
-summary = "Weight-loss surgery is paid only on a doctor's advice, from age 18, with a BMI of 40 or more, or of 35 or more with a listed serious illness."
+summary = "Weight-loss surgery is paid only after 24 months, on a doctor's advice, from age 18, with a BMI of 40 or more, or of 35 or more with a listed serious illness."
 quotes = [
   "We will cover for reasonable and customary expenses for Bariatric Surgery if the insured fulfills all of the following conditions",
   "BMI is greater than or equal to 35 in conjunction with any of the following severe co-morbidities",
