@@ -70,7 +70,8 @@ Claimulator is built around one rule: **the model reads and explains, and code d
 
 ## How accurate is it?
 
-Each test was written straight from the policies, without seeing the code. Only the first run counts.
+Each test was written straight from the policies, without seeing the code. Only the first run counts, so repairs made after
+it are not in these figures.
 
 | New claims and cover questions, checked policies | Version before | First run |
 |---|---|---|
@@ -103,7 +104,7 @@ with 4 GB is recommended. Without one it works, but slowly.
 git clone https://github.com/Garvitkanani/Claimulator.git
 cd Claimulator
 uv sync
-uv run claimulator setup   # downloads the model and runtime once (about 3 GB) and checks their hashes
+uv run claimulator setup   # downloads about 3 GB once and checks every hash
 uv run claimulator         # opens the chat in your browser
 ```
 
@@ -135,10 +136,10 @@ Six layers, and each imports only from the ones below it. A test enforces this.
 `storage` keeps saved files in an encrypted SQLCipher database, whose key is protected by your Windows account.
 
 ```powershell
-uv run pytest                                        # about 850 tests in half a minute, no model needed
-uv run ruff check . ; uv run ruff format --check . ; uv run pyright
-uv run python -m evals.fetch_corpus                  # the public policies used for measuring
-uv run python -m evals.run claims                    # claims with an amount worked out by hand
+uv run pytest                         # about 850 tests in half a minute, without a model
+uv run ruff check . ; uv run pyright
+uv run python -m evals.fetch_corpus   # the public policies used for measuring
+uv run python -m evals.run claims     # claims with an amount worked out by hand
 uv run python -m evals.run answers --split opened --name mine
 ```
 
