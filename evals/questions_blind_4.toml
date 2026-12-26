@@ -1,0 +1,440 @@
+# Blind questions, fourth set: five health policies that no part of the system has seen.
+# policy: id in var/lab/blind4/corpus_blind_4.toml, for evals/corpus.toml. ask: the question as a person would type it. gold: passages of the PDF that
+# decide the answer. says: patterns that must all appear in a right answer. avoid: patterns that mark a wrong one.
+# none = true: the document does not answer it. truth: the complete correct answer, for strict reading.
+# Written and checked by AI, not by an insurance expert.
+
+# --- Navi Health, Navi General Insurance ---
+[[q]] # room limit with a cut on the related bills
+policy = "navi_health"
+ask = "My cover is 10 lakh. I would like to take a suite in the hospital instead of a normal single room. Will Navi pay the whole bill?"
+gold = ["Proportionate deduction from the covered Associated", "room category which is higher than a single room"]
+says = ['\b(?:no|not|\w+n\Wt|only)\b', 'proportion|differen|share|reduc']
+avoid = ['^yes\b']
+truth = "No, not the whole bill. Room rent has no limit only up to a single private A/C room. A suite is a higher category, so the difference in room rent is not paid. If the hospital charges by room category, the associated medical expenses (doctors', surgeon's and anaesthetist's fees, operation theatre and nursing) are cut in proportion too. Pharmacy, consumables, implants, medical devices and diagnostics are not part of that cut. The optional Any Room Upgrade removes the cut, but it is offered only for a cover of 1, 2 or 3 crore, so not for 10 lakh."
+[[q]] # waiting period whose length stands only in the schedule
+policy = "navi_health"
+ask = "I bought this policy 10 months ago and now I need an operation for gallbladder stones. Is it covered already?"
+gold = ["the expiry specified number of months (under the Policy Schedule) of continuous coverage after the", "Calculus Diseases of Gall Bladder including"]
+says = ['schedule', 'wait|exclu|until|month']
+avoid = ['^yes\b', '\b(?:24|12|36) months|\b(?:2|two|3|three) years']
+truth = "Only if the waiting period for specific diseases in the policy schedule is 10 months or shorter. Gallbladder stones, including removal of the gallbladder, are on the list of specified diseases and are excluded until the number of months in the policy schedule has passed. The policy wording itself does not give the number, so the schedule must be checked. Earlier continuous cover that was ported shortens the wait. If the stones were a pre-existing disease, the longer of the two waiting periods applies."
+[[q]] # exclusion with an exception for accidents
+policy = "navi_health"
+ask = "After a motorbike accident the ambulance took my husband to a hospital that is on Navi's list of excluded hospitals. He stayed there for two weeks. Will Navi pay for the whole stay?"
+gold = ["stage of stabilization are payable but not the complete claim"]
+says = ['stabili', '\b(?:no|not|\w+n\Wt|only)\b']
+avoid = ['^yes\b']
+truth = "No, not for the whole stay. Treatment in a hospital that the insurer has excluded and disclosed on its website or to the policyholder is not payable. Because this followed an accident, the expenses up to the point where he was stabilised are payable, but not the complete claim."
+[[q]] # rupee amount, maternity sub-limit
+policy = "navi_health"
+ask = "We have the maternity cover in our Navi policy, and my wife has been covered with it for 4 years without a break. Her caesarean, our first child, cost 85,000. How much will we get?"
+gold = ["3.13 Maternity Expenses: Necessarily incurred up to Rs.", "30,000/- towards the delivery of the Insured Person", "continuous period of 36 months under the Policy"]
+says = ['30,?000|30 thousand']
+avoid = ['85,?000 (?:will|is) (?:be )?(?:fully )?(?:paid|covered)']
+truth = "₹30,000. The optional maternity cover pays delivery expenses up to ₹30,000, and the caesarean cost more than that. The 36 months of continuous cover under a policy with this benefit are complete. It pays for at most 2 deliveries or lawful terminations in a lifetime, and it comes on top of the base sum insured. The remaining ₹55,000 is hers to pay."
+[[q]] # optional cover trap
+policy = "navi_health"
+ask = "I want to get admitted to an Ayurvedic hospital for a week to treat my asthma. Does Navi Health pay for that?"
+gold = ["3.6 AYUSH (Ayurveda, Yoga and Naturopathy, Unani, Siddha", "B. Optional Covers"]
+says = ['option|schedule|if you (?:have )?(?:chose|chosen|opted|bought|took|taken)']
+avoid = []
+truth = "Only if the policy schedule lists the AYUSH cover, because it is an optional cover. Then medically necessary inpatient treatment is paid, provided it is taken in an AYUSH hospital as the policy defines it and given by a practitioner with a valid registration. The amount comes out of the sum insured. If the asthma existed before the policy, the waiting period for pre-existing diseases in the schedule must be over too. Spas, nature cure clinics and similar places are excluded."
+[[q]] # rupee amount, daily cash with a cap on the days
+policy = "navi_health"
+ask = "My policy schedule lists the daily cash for a shared room. I was in a shared room of a Navi network hospital for 9 full days, and Navi accepted the claim. How much daily cash do I get?"
+gold = ["fixed daily cash amount of Rs. 1,000/- for each", "of seven days"]
+says = ['7,?000']
+avoid = ['9,?000']
+truth = "₹7,000. The cover pays ₹1,000 for each completed 24 hours in a shared room of a network hospital during a covered stay, but for at most seven days. So 9 days give 7 x ₹1,000. It does not reduce the sum insured."
+[[q]] # restoration and the same illness within 45 days
+policy = "navi_health"
+ask = "My schedule includes the automatic restoration. My father used up the full 5 lakh for a lung infection. Two weeks after discharge the same infection came back and he is in hospital again. Will the restored 5 lakh pay for this second stay?"
+gold = ["permitted only for subsequent claims", "shall be deemed to be Any One Illness and shall be part of the same claim"]
+says = ['45 days|same (?:claim|illness|ailment)', '\b(?:no|not|\w+n\Wt)\b']
+avoid = ['^yes\b']
+truth = "No. A relapse within 45 days of the last treatment or consultation counts as the same illness and as part of the same claim. For the same ailment the restored sum insured can be used only for a subsequent claim, and this stay is not one. The restored amount would be available for a different illness, or for a new claim for the same illness that starts after those 45 days, as often as the schedule allows."
+[[q]] # claim deadline
+policy = "navi_health"
+ask = "I paid the hospital myself and was discharged on 3 March. By when do I have to send Navi the papers?"
+gold = ["15 days from the date of discharge from the Hospital"]
+says = ['15 days|18(?:th)? (?:of )?march|march 18']
+avoid = ['30 days']
+truth = "Within 15 days of the discharge, so by 18 March. The documents can be uploaded in the mobile app. A late submission does not cancel or reduce the claim if you can show that it was not reasonably possible to send them in time. Separately, the hospitalisation itself has to be notified: 48 hours before a planned admission, or in an emergency within 24 hours of admission or before discharge, whichever is earlier."
+[[q]] # treatment abroad
+policy = "navi_health"
+ask = "I am going to Dubai for a month. If I suddenly fall ill there and land in hospital, will my Navi policy pay?"
+gold = ["Treatment outside geographical limit", "All medical treatment for the purpose of this insurance will have to be taken in India only"]
+says = ['\b(?:no|not|\w+n\Wt)\b', 'india']
+avoid = ['^yes\b']
+truth = "No. All treatment must be taken in India, and expenses for treatment outside India are excluded. The policy makes no exception for emergencies, and it has no optional cover for treatment abroad."
+[[q]] # the document does not answer it
+policy = "navi_health"
+ask = "My father is 72. Up to what age can someone join Navi Health for the first time?"
+gold = []
+says = []
+avoid = ['\b(?:60|65|70|75|80)\b']
+none = true
+truth = "The policy wording does not state a maximum age for joining. It only defines age, sets a limit of 30 years for dependent children and says that new members are added subject to underwriting. The insurer or the prospectus has to answer this."
+[[q]] # treatment at home, too short
+policy = "navi_health"
+ask = "No hospital had a free bed, so my mother was treated at home for two days for pneumonia. It cost 22,000. Can I claim this?"
+gold = ["Insured Person due to an Illness/Injury, for at least 3", "consecutive days while confined at home"]
+says = ['\b(?:3|three)\b', '\b(?:no|not|\w+n\Wt|only)\b']
+avoid = ['^yes\b']
+truth = "No. Treatment at home is paid only when it lasts at least 3 consecutive days, and this lasted two. It is also an optional cover, so the policy schedule must list Domiciliary Hospitalization. A hospital without a free room would have been an accepted reason, with treatment records signed by the doctor for each day."
+[[q]] # ambulance cover does not extend to a taxi
+policy = "navi_health"
+ask = "My mother had a stroke and we rushed her to the hospital in a taxi because it was faster. She was admitted for six days. Can I claim the taxi fare of 900 rupees?"
+gold = ["Only Road Ambulance operated by a registered", "2.2.24 Road Ambulance : means a motor vehicle operated by a licenced/authorised Service Provider and equipped"]
+says = ['ambulance', '\b(?:no|not|\w+n\Wt|only)\b']
+avoid = ['^yes\b']
+truth = "No. The policy pays only for a road ambulance run by a registered ambulance service provider, that is a vehicle equipped for taking sick or injured people. A taxi is not one. With such an ambulance the transfer to the hospital in an emergency would have been covered, because she was admitted, provided the hospital claim is accepted."
+
+# --- Lifeline, Royal Sundaram ---
+[[q]] # no room limit
+policy = "royal_lifeline"
+ask = "I have the Supreme plan with 10 lakh. The hospital room costs 12,000 a day and I will be there for 4 days. Is there a daily limit after which they stop paying the room?"
+gold = ["(b) Room Rent, boarding expenses;", "Covered up to Sum Insured"]
+says = ['\b(?:no|not|\w+n\Wt|without)\b', 'sum insured|10 lakh|10,?00,?000']
+avoid = ['1\s?% of']
+truth = "No. The policy sets no daily limit for the room and no cut in proportion to the room rent. In the Supreme plan, inpatient care including the room is covered up to the sum insured, so the 4 x ₹12,000 = ₹48,000 counts towards the 10 lakh. The charges must be reasonable and customary, and the hospital stay itself must be covered."
+[[q]] # waiting period that depends on the plan, already over
+policy = "royal_lifeline"
+ask = "I have had diabetes since before I bought Lifeline, and I declared it in the form. I have had the Elite plan for 26 months without a break. If I am hospitalised for my diabetes now, will they pay?"
+gold = ["until the expiry of 36 months (in case of Classic and Supreme) and 24 months ( in case of Elite) of continuous"]
+says = ['24 months|(?:2|two) years', '\byes\b|cover|paid|payable']
+avoid = ['^no\b']
+truth = "Yes. In the Elite plan the waiting period for pre-existing diseases is 24 months of continuous cover, and 26 months have passed. In the Classic and Supreme plans it would be 36 months. The diabetes must have been declared when applying and accepted by the insurer, which includes any special waiting period or condition written in the schedule. If the sum insured was raised later, the wait starts again for the added part."
+[[q]] # waiting period of a specific disease that people do not expect
+policy = "royal_lifeline"
+ask = "I bought the Supreme plan 14 months ago. Last month doctors found out that my kidneys have failed and I need regular dialysis. I had no kidney trouble before. Is the dialysis covered now?"
+gold = ["p) Chronic Renal Failure or end stage Renal Failure", "24 months of continuous coverage after the date of inception of the first policy with us. This exclusion shall not be"]
+says = ['24 months|(?:2|two)[- ]years?', '\b(?:no|not|\w+n\Wt|until|after|wait)\b']
+avoid = ['^yes\b']
+truth = "No, not yet. Chronic renal failure and end stage renal failure are on the list of specified diseases that are excluded for the first 24 months of continuous cover, even when they appear only after the policy was bought. At 14 months the wait still has 10 months to run. It does not apply to a claim that arises from an accident, and continuous earlier cover that was ported shortens it. After that it is covered under the other terms of the policy."
+[[q]] # exclusion with an exception
+policy = "royal_lifeline"
+ask = "I fell off my scooter, broke my jaw and two teeth and had to stay in hospital for the operation. My plan is Classic. Someone told me dental surgery is never covered. Is that right?"
+gold = ["EXCEPTION: We will pay for a Surgical Procedure for which the Insured Person is Hospitalized as a result of an Accident"]
+says = ['accident']
+avoid = ['^yes\b']
+truth = "No, that is not right in this case. Dental treatment is generally excluded, but the policy makes an exception: it pays for a surgical procedure for which the person is hospitalised as a result of an accident, when it is done as inpatient care in a hospital by a medical practitioner. This applies in the Classic plan too. Dental treatment without a hospital stay would not be covered in the Classic plan."
+[[q]] # rupee amount, sub-limit by plan
+policy = "royal_lifeline"
+ask = "A dog bit my daughter. The injections cost 4,200 and she was not admitted. We have the Classic plan with 3 lakh. How much will we get back?"
+gold = ["Upto Rs.2,500", "post-bite treatment. Our maximum liability will be limited up to the amount provided in the Product Benefits Table"]
+says = ['2,?500']
+avoid = ['4,?200 (?:will|is) (?:be )?(?:fully )?(?:paid|covered|reimbursed)']
+truth = "₹2,500. Vaccinations after an animal bite are covered even without admission, and in the Classic plan the limit is ₹2,500. The other ₹1,700 is not paid. The benefit works only by reimbursement, with the bills and the doctor's prescription. In the Supreme plan the limit is ₹5,000 and in the Elite plan ₹7,500."
+[[q]] # rupee amount, ambulance limit by plan
+policy = "royal_lifeline"
+ask = "My father had a heart attack and the ambulance to the nearest hospital cost 7,500. He was admitted and that claim was accepted. Our plan is Supreme with 15 lakh. What do we get for the ambulance?"
+gold = ["Up to Rs.5,000", "(b) We have accepted an Inpatient Care claim under the provisions of Section 3.1 above."]
+says = ['5,?000']
+avoid = ['3,?000', '10,?000']
+truth = "₹5,000. The ambulance is covered up to ₹5,000 in the Supreme plan, so ₹2,500 stays with the family. The conditions are met if it was an emergency transfer by road to the nearest hospital with adequate facilities, run by a healthcare or ambulance service provider, and the inpatient claim was accepted."
+[[q]] # co-payment
+policy = "royal_lifeline"
+ask = "I have the Elite plan with 50 lakh for 3 years. I was diagnosed with cancer in Chennai last month and want to be treated in Singapore. Do I have to pay a part of the bill myself?"
+gold = ["(e) All claims will be subject to 20% co-payment;", "(j) This benefit is available only as cashless facility through pre-authorization by Our Service Provider. Process for cashless"]
+says = ['20\s?(?:%|per ?cent)']
+avoid = ['^no\b']
+truth = "Yes, 20% of every such claim. The Elite plan covers treatment abroad for 11 specified critical illnesses, cancer of specified severity among them, up to the sum insured and outside the US and Canada (unless the option to include them was bought). The illness must first appear after the first 90 days and be diagnosed in India, and the claim must be one that would be admissible in India. It works only cashless: the insurer's service provider must authorise the treatment before the journey, otherwise nothing is paid. One return air ticket is reimbursed up to ₹3,00,000. The reload of the sum insured does not apply."
+[[q]] # restoration not for the same illness
+policy = "royal_lifeline"
+ask = "We have the basic Supreme plan with 5 lakh, no extras. My wife's dengue in May used up the full 5 lakh. In October of the same policy year she got dengue again. Will the reload pay for the second stay?"
+gold = ["b) The Re-load Sum Insured shall not be available for claims towards an Illness/Disease/Injury (including"]
+says = ['same|different|another', '\b(?:no|not|\w+n\Wt)\b']
+avoid = ['^yes\b']
+truth = "No. The reload brings back 100% of the base sum insured once in a policy year, but not for an illness for which a claim of the same person was already paid in that year. It would pay for a different illness of your wife, or for another insured person. Only the optional Supreme Plus has a refresh for the same illness of the same person, once in the lifetime of the policy, and you do not have it."
+[[q]] # claim deadlines
+policy = "royal_lifeline"
+ask = "I have a planned hernia operation next month in a hospital that is not in the network, so I will pay first. When do I have to inform Royal Sundaram, and how long do I have to send the bills?"
+gold = ["be given to the Insurer within 72 hours before admission incase of planned hospitalization, and not later than 48", "filled and signed in all respects with the following claim documents not later than 30 days from the date of discharge."]
+says = ['72 hours', '30 days']
+avoid = []
+truth = "Give notice within 72 hours before the planned admission, with the policy number, the name of the patient, the illness and the name and address of the hospital. Send the claim form and the documents not later than 30 days from the date of discharge. The insurer may accept a delay that was genuine and beyond your control. Note that hernia is covered only after 24 months of continuous cover."
+[[q]] # treatment abroad, wrong plan
+policy = "royal_lifeline"
+ask = "I have the Supreme plan with 25 lakh. On holiday in Thailand my appendix burst and I was operated there in an emergency. Can I claim the hospital bill?"
+gold = ["3.16 Worldwide Emergency Hospitalization (excluding US and Canada) (For Elite Plan only)", "Any treatment received outside India."]
+says = ['elite', '\b(?:no|not|\w+n\Wt|only)\b']
+avoid = ['^yes\b']
+truth = "No. Emergency hospitalisation outside India is covered only in the Elite plan. In the Supreme plan any treatment received outside India is excluded, also in an emergency."
+[[q]] # the document does not answer it
+policy = "royal_lifeline"
+ask = "Can I deduct the premium for Lifeline from my income tax, and up to what amount?"
+gold = []
+says = []
+avoid = ['25,?000|50,?000|1,?50,?000|80\W?D']
+none = true
+truth = "The policy document says nothing about income tax or a deduction for the premium. A tax adviser or the insurer has to answer this."
+[[q]] # percentage limit for modern treatments
+policy = "royal_lifeline"
+ask = "My sum insured is 10 lakh in the Supreme plan, and I am in my fourth year. The doctor recommends a robotic operation for colon cancer that costs 7 lakh. Will they pay all of it?"
+gold = ["in patient or as part of day care treatment in a hospital up to 50% of Sum Insured, specified in the policy", "g. Robotic surgeries"]
+says = ['50\s?%|half|5,?00,?000|\b5 lakh']
+avoid = ['^yes\b']
+truth = "No. Robotic surgery is one of the modern treatments that are covered only up to 50% of the sum insured during the policy period. With 10 lakh that is ₹5,00,000, so about ₹2,00,000 stays with you. The operation must be medically indicated, and the schedule should be checked for the sum insured that applies."
+
+# --- Super Health Insurance, SBI General ---
+[[q]] # ICU limit that belongs to another cover
+policy = "sbi_super_health"
+ask = "I have the Elite plan with 5 lakh. My own hospital stay includes 3 days in the ICU at 18,000 a day. Is there a daily limit for the ICU?"
+gold = ["ICU Charges Actuals up to Sum Insured Actuals up to Sum Insured Actuals up to Sum Insured Actuals up to Sum Insured Actuals up to Sum Insured"]
+says = ['\b(?:no|not|\w+n\Wt|without)\b|actual', 'sum insured|5 lakh|5,?00,?000']
+avoid = ['^yes\b']
+truth = "No. In the Elite plan the actual ICU charges are paid up to the sum insured, without a daily limit, so the 3 x ₹18,000 = ₹54,000 counts towards the 5 lakh. A limit would apply only if your own schedule named one. The daily limits of 2% for the room and 4% for the ICU in the table belong only to the optional cover for domestic help. If your schedule lists a co-payment or a deductible, that is taken off."
+[[q]] # waiting period that depends on the plan, already over
+policy = "sbi_super_health"
+ask = "I bought the Platinum plan 15 months ago and have had it without a break. I have developed a hernia for the first time. Can I have it operated on now and claim?"
+gold = ["Hernia Hydrocele/Rectocele", "2 years 2 years 2 years 1 year 1 year"]
+says = ['\b(?:1|one|12|twelve)[- ](?:year|month)']
+avoid = ['^no\b']
+truth = "Yes. Hernia surgery is on the list of specified diseases and procedures, but in the Platinum plan that waiting period is only 1 year (12 months), and 15 months have passed. In the Prime, Elite and Premier plans it would be 2 years. The schedule should confirm the 12 months. If the hernia had existed before the policy, the 24 months for pre-existing diseases would apply instead. For a raised sum insured the wait starts again for the added part."
+[[q]] # waiting period of 90 days for heart trouble
+policy = "sbi_super_health"
+ask = "I bought Super Health 50 days ago and never had any heart problem. Yesterday I had a heart attack and was admitted. The 30 days are over, so it is covered, right?"
+gold = ["90 days shall apply for all claims of Hypertension, Diabetes,"]
+says = ['90[- ]days?', '\b(?:no|not|\w+n\Wt)\b']
+avoid = ['^yes\b']
+truth = "No. For hypertension, diabetes and cardiac conditions a waiting period of 90 days applies instead of the 30 days, and only 50 days have passed. The only exception is when such a disease was pre-existing and disclosed when the policy was bought, which is not the case here."
+[[q]] # rupee amount, maternity limit by plan and kind of delivery
+policy = "sbi_super_health"
+ask = "My husband and I are together on the Premier plan with 7 lakh. We are in the third year, 26 months without a break, and paid the premium every year. I had a normal delivery that cost 60,000. How much will SBI General pay?"
+gold = ["Maternity Expenses NA NA Up to INR 25,000 (N)/INR Up to INR 50,000 (N)/INR Up to 2 Lac", "received at least 3 continuous annual premiums under the"]
+says = ['25,?000']
+avoid = ['60,?000 (?:will|is) (?:be )?(?:fully )?(?:paid|covered)']
+truth = "₹25,000. In the Premier plan maternity expenses are covered up to ₹25,000 for a normal delivery (₹50,000 for a caesarean). The waiting period for a couple is 24 months with at least 3 continuous annual premiums, and both are met. Check-ups before the birth and up to 8 weeks after it fall under the same limit. If the schedule lists a co-payment or a deductible, less may be paid."
+[[q]] # sub-limit by plan
+policy = "sbi_super_health"
+ask = "My BMI is 42 and my doctor advises weight loss surgery for 3.5 lakh. I have had the Prime plan with 10 lakh for 3 years. Will the full amount be paid?"
+gold = ["Bariatric Surgery Cover Up to INR 50,000 Up to INR 50,000 Up to INR 50,000 Up to INR 2 Lacs Up to INR 2 Lacs", "by two quali"]
+says = ['50,?000']
+avoid = ['^yes\b']
+truth = "No. In the Prime plan bariatric surgery is covered only up to ₹50,000, whatever the sum insured, so about 3 lakh stays with you. A BMI of 42 meets the requirement of 40 or more. The surgery must not be cosmetic, two qualified surgeons must find it appropriate, and you must get the insurer's approval for cashless treatment beforehand. In the Platinum plans the limit is ₹2 lakh."
+[[q]] # optional cover trap
+policy = "sbi_super_health"
+ask = "Our driver works for us full time. He broke his leg and is in hospital. Can we claim his bill under our Super Health policy?"
+gold = ["Domestic Help/Staff Indemnity", "Up to INR 50,000/1 Lac Up to INR 50,000/1 Lac Up to INR 50,000/1 Lac Up to INR 50,000/1 Lac Up to INR 50,000/1 Lac"]
+says = ['option|schedule|only if|if you (?:have )?(?:chose|chosen|opted|bought|took|taken)']
+avoid = []
+truth = "Only if you took the optional cover for domestic help and staff and the policy schedule shows it with the driver covered. It includes people employed for driving. It has its own sum insured of ₹50,000 or ₹1 lakh, separate from yours, with a daily limit of 2% for the room and 4% for the ICU, and it is meant for ages 18 to 65. It can be chosen only when the policy starts, so it cannot be added now for this stay. Without it nothing is paid for him."
+[[q]] # rupee amount, co-payment on outpatient costs
+policy = "sbi_super_health"
+ask = "We are a family on the Platinum plan and have not claimed anything this year. Without any hospital stay I spent 2,000 on doctors' fees and 3,000 on prescribed tests and medicines. How much do we get back?"
+gold = ["a. 20% Co-payment will be applicable on Professional Fees", "b. 30% Co-payment will be applicable on Diagnostics and"]
+says = ['3,?700']
+avoid = ['5,?000 (?:will|is) (?:be )?(?:fully )?(?:paid|covered|reimbursed)']
+truth = "₹3,700. The Platinum plan covers outpatient costs up to ₹10,000 a year for a family. You bear 20% of the doctors' fees (₹400 of ₹2,000, so ₹1,600 is paid) and 30% of the tests and medicines (₹900 of ₹3,000, so ₹2,100 is paid). It is paid by reimbursement only. Spectacles, dental treatment, physiotherapy, vitamins and the like do not count. An optional co-payment in the schedule would be added on top."
+[[q]] # bonus after a claim
+policy = "sbi_super_health"
+ask = "I have the Premier plan with 10 lakh, and after two years without a claim my bonus is 10 lakh. This year I had a claim of 3 lakh. Do I lose the whole bonus at renewal?"
+gold = ["Enhanced Cumulative Bonus (ECB) will be applied by 50% of the", "Year, the ECB accrued shall be reduced at the same rate at"]
+says = ['50\s?%|half|5,?00,?000|\b5 lakh']
+avoid = ['^yes\b']
+truth = "No, not the whole bonus. The bonus grows by 50% of the base sum insured for each claim-free year and shrinks at the same rate after a year with a claim. So it falls by 5 lakh, from 10 lakh to 5 lakh. The optional bonus safeguard would not help, because it protects the bonus only when the claims are not above 1 lakh. The policy must be renewed within the grace period, otherwise the bonus is lost."
+[[q]] # claim deadline
+policy = "sbi_super_health"
+ask = "I paid the hospital bill myself. How many days after discharge do I have for sending the documents to SBI General?"
+gold = ["Company within 30 days of date of discharge from Hospital."]
+says = ['30 days']
+avoid = ['\b(?:7|15|45|60|90) days (?:of|from|after)']
+truth = "30 days from the date of discharge. A late submission can be accepted if you explain the reason in writing and the delay was beyond your control. Apart from that, the claim must be notified within 48 hours of admission or before discharge, whichever is earlier."
+[[q]] # treatment abroad, waiting period not over
+policy = "sbi_super_health"
+ask = "I have had the Platinum plan for 30 months. I was just diagnosed with breast cancer in Mumbai and want to have the surgery in London. Will SBI General pay for the surgery there?"
+gold = ["Medical Treatment Abroad: Expenses related to the treatment", "NA NA NA 36 Months 36 Months", "itself during the Policy Period and after completion of the"]
+says = ['36 months|(?:3|three)[- ]years?', '\b(?:no|not|\w+n\Wt|until|after|wait)\b']
+avoid = ['^yes\b']
+truth = "No. The Platinum plan does cover planned surgery abroad for listed major illnesses, and cancer surgery is one of them, when the diagnosis is made in India. But this benefit has a waiting period of 36 months from the first policy, and only 30 have passed. Waiting until the 36 months are over does not help either, because the symptoms must first appear after the waiting period. Surgery in India can be claimed as a normal hospital claim."
+[[q]] # the document does not answer it
+policy = "sbi_super_health"
+ask = "If I pay for three years in one go, how much discount does SBI General give me on the premium?"
+gold = []
+says = []
+avoid = ['\b\d+(?:\.\d+)?\s?%']
+none = true
+truth = "The policy wording gives no discount for paying several years at once. The only discount on the premium that it describes is the one for walking steps at renewal under the optional wellness cover. The insurer has to answer this."
+[[q]] # treatment at home without approval
+policy = "sbi_super_health"
+ask = "The doctor said my father's pneumonia could be treated at home instead of in the hospital, although beds were free and he could have been moved. We hired a nurse ourselves for 6 days and paid 38,000. SBI General was not told before. Can I send in the bills?"
+gold = ["b. The treatment is pre-authorized by the Company as per", "This Cover is not available on reimbursement basis."]
+says = ['\b(?:no|not|\w+n\Wt)\b', 'approv|authori|cashless|reimburse']
+avoid = ['^yes\b']
+truth = "No. Home health care is covered only when the insurer authorises it beforehand, and it is never paid by reimbursement. The other cover for treatment at home (domiciliary hospitalisation) does work by reimbursement and needs at least 3 days, but only when the patient could not be moved to a hospital or no bed was available, and neither was the case."
+
+# --- Elevate, ICICI Lombard ---
+[[q]] # room category with a cut on the related bills
+policy = "icici_elevate"
+ask = "I did not add any extras to Elevate. The hospital only offered me a deluxe room for 15,000 a day, while its single private AC room costs 9,000. Will I get the full bill back?"
+gold = ["i. Room Rent charges up to Single Private AC", "proportional share of the total Associated medical"]
+says = ['\b(?:no|not|\w+n\Wt|only)\b', 'proportion|differen|share|single private']
+avoid = ['^yes\b']
+truth = "No. Without the optional Room Modifier, the room is covered up to a single private AC room. In a higher category you bear a share of the associated medical expenses (room rent, nursing, operation theatre, doctors', surgeon's and anaesthetist's fees) in proportion to the difference between the two room rents. Medicines, consumables, implants and medical devices are not cut, nor are ICU charges. There is no such cut for charges that the hospital does not vary by room category."
+[[q]] # rupee amount, co-payment outside the preferred network
+policy = "icici_elevate"
+ask = "I took the Network Advantage option to save premium. Now I had surgery in a hospital that is not on the Preferred Provider list. ICICI says 3 lakh of the bill is admissible, and my cover is 10 lakh. How much of the 3 lakh do I pay myself?"
+gold = ["II. A co-payment of 20% will be applicable on each"]
+says = ['60,?000']
+avoid = []
+truth = "₹60,000. With Network Advantage a co-payment of 20% applies to each claim when the treatment is taken in a hospital outside the Preferred Provider Network list. 20% of ₹3,00,000 is ₹60,000, and the insurer pays ₹2,40,000. Amounts on the bill that are not admissible come on top."
+[[q]] # pre-existing diabetes, not the 90 days
+policy = "icici_elevate"
+ask = "I have had diabetes for years and declared it when I bought Elevate 5 months ago. I took no optional covers. I was admitted because of my sugar. The policy says 90 days for diabetes, so I am covered now, correct?"
+gold = ["expiry of 36 months of continuous coverage", "unless they are pre-existing and disclosed at the"]
+says = ['36 months|(?:3|three)[- ]years?', '\b(?:no|not|\w+n\Wt)\b']
+avoid = ['^yes\b']
+truth = "No. The 90 days are for diabetes that begins after the policy started. Yours is a pre-existing disease, so it and its direct complications are excluded until 36 months of continuous cover are over. The optional cover Jumpstart would have shortened this to 30 days for diabetes, but it can be chosen only when the policy starts. Continuous earlier cover that was ported shortens the wait."
+[[q]] # exclusion with an exception
+policy = "icici_elevate"
+ask = "My brother is on our Elevate policy. Three years after we bought it he learned that he has HIV, and now he is in hospital with pneumonia because of it. Can ICICI refuse because sexually transmitted diseases are excluded?"
+gold = ["transmitted disease except HIV."]
+says = ['except|not (?:excluded|part)|\bno\b|cannot|can\Wt']
+avoid = ['^yes\b']
+truth = "No, not for that reason. The policy excludes venereal and sexually transmitted diseases, but it names HIV as the exception. His inpatient treatment is covered up to the annual sum insured like any other illness, as long as the other terms are met. The waiting period of 30 days is long over, and the one for pre-existing diseases does not matter because HIV was found only after the policy began."
+[[q]] # rupee amount, percentage with a cap
+policy = "icici_elevate"
+ask = "We are on a family floater with 7.5 lakh, and we added the maternity benefit 30 months ago. My wife is 31. Our baby's delivery in Pune cost 1,20,000. How much will be paid?"
+gold = ["up to 10% of the Annual Sum Insured; subject to a", "iii. This benefit will have a waiting period of 24 months"]
+says = ['75,?000']
+avoid = []
+truth = "₹75,000. The optional maternity benefit pays up to 10% of the annual sum insured, at most ₹1 lakh. 10% of 7.5 lakh is ₹75,000, which is below the maximum. The other ₹45,000 is yours. The waiting period of 24 months from adding the cover is over, both of you are on the same floater, and she is between 18 and 50. Costs before the birth and up to 30 days after it fall under the same limit, and only when they arise during a hospital stay."
+[[q]] # reset not for the first claim
+policy = "icici_elevate"
+ask = "My cover is 10 lakh, I am in the first year and took no extras. My very first hospital bill is 14 lakh. Elevate has an unlimited reset, so the remaining 4 lakh comes from the reset, right?"
+gold = ["iv. The Reset Benefit will not be triggered for the", "first claim made during the Policy Year"]
+says = ['first claim', '\b(?:no|not|\w+n\Wt)\b']
+avoid = ['^yes\b']
+truth = "No. The reset is not triggered for the first claim of a policy year. It helps only when earlier claims in that year have left too little cover for a later one. So at most 10 lakh is paid for this bill and 4 lakh stays with you. A loyalty bonus does not exist yet in the first year. Only the optional Infinite Care would have paid one claim without that limit. After this claim the reset is available for later claims in the same year, up to 10 lakh."
+[[q]] # the insured person is the donor
+policy = "icici_elevate"
+ask = "I am giving a part of my liver to my father. He is insured with another company. Will my Elevate policy pay for my own operation as the donor?"
+gold = ["vii. Expenses incurred by an Insured Person as a"]
+says = ['\b(?:no|not|\w+n\Wt|only)\b', 'donor|recipient|receiv']
+avoid = ['^yes\b']
+truth = "No. Elevate covers a donor's hospital stay only when the organ is given to the person insured under this policy. Expenses that an insured person has as a donor are expressly excluded. Your father's insurer has to be asked whether his policy covers the donor."
+[[q]] # ambulance home
+policy = "icici_elevate"
+ask = "After my hip operation the hospital sent me home in an ambulance, which cost 3,500. The operation itself was approved. Can I claim the ambulance?"
+gold = ["iv. Any expenses in relation to transportation of", "Person after he/she has been discharged from"]
+says = ['\b(?:no|not|\w+n\Wt)\b', 'home|residence|discharge']
+avoid = ['^yes\b']
+truth = "No. The ambulance cover pays for the way to the nearest hospital, for a transfer to a hospital with higher facilities on a doctor's written advice, and for a trip to a diagnostic centre during the stay. Transport from the hospital to your home after discharge is not payable."
+[[q]] # claim deadline for the bills after the hospital
+policy = "icici_elevate"
+ask = "I came out of hospital in January and still buy the medicines the doctor prescribed for the same illness. How long can I collect these bills, and by when must I send them in?"
+gold = ["immediately 180 days following the Insured Person", "hospitalization expenses, within 30 days from the"]
+says = ['180 days|(?:6|six) months', '30 days']
+avoid = []
+truth = "Medical expenses for the same illness are covered for 180 days after the discharge, provided the hospital claim itself was accepted. These bills must be sent within 30 days after those 180 days end. The documents for the hospital stay itself had to be sent within 30 days of the discharge. A delay can be accepted if you give a valid reason in writing."
+[[q]] # treatment abroad, two reasons against it
+policy = "icici_elevate"
+ask = "I have had the Worldwide Cover on my Elevate policy for 8 months. In Dubai I was admitted with a kidney infection and paid the hospital myself. Can I get the money back?"
+gold = ["There will be a waiting period of 2 years for any claim", "iv. The coverage shall only be available on cashless basis"]
+says = ['cashless|24 months|(?:2|two)[- ]years?', '\b(?:no|not|\w+n\Wt)\b']
+avoid = ['^yes\b']
+truth = "No, for two reasons. The Worldwide Cover has a waiting period of 2 years, which is waived only for accidental emergencies, and a kidney infection is an illness. And it works only cashless through a hospital or service provider of the insurer's network, so bills you paid yourself are not reimbursed. The optional reduction shortens the wait only to 12 months, which is not over either."
+[[q]] # the document does not answer it
+policy = "icici_elevate"
+ask = "If I choose the voluntary deductible of 1 lakh, how much cheaper does my Elevate premium get?"
+gold = []
+says = []
+avoid = ['\b\d+(?:\.\d+)?\s?%']
+none = true
+truth = "The policy wording says that a voluntary deductible gives a discount on the premium, but it does not say how much. The amount has to come from the insurer's quote or premium table."
+[[q]] # treatment at home, excluded illness
+policy = "icici_elevate"
+ask = "No hospital in our town had a bed, so my son was treated at home for 5 days for severe gastroenteritis, as the doctor advised in writing. Does Elevate pay for treatment at home?"
+gold = ["g) Diarrhea and all type of dysenteries, including"]
+says = ['gastroenteritis|diarrh', '\b(?:no|not|\w+n\Wt)\b']
+avoid = ['^yes\b']
+truth = "Not in this case. Elevate covers treatment at home when it was begun on a doctor's written advice and lasts at least 3 consecutive days, but it lists illnesses for which this cover never pays. Diarrhoea and dysentery including gastroenteritis are on that list, as are asthma, bronchitis, influenza, diabetes, hypertension and others. That no bed was free does not change this."
+
+# --- Super Star, Star Health ---
+[[q]] # room choice that was given up for a lower premium
+policy = "star_super_star"
+ask = "To save premium I took the option that changes my room to a shared room. The hospital put me in a single room, and it charges more for everything in single rooms. Does Star still pay the full bill?"
+gold = ["room rent eligibility to Single Private AC Room / Shared", "considered in proportion to the room rent stated"]
+says = ['\b(?:no|not|\w+n\Wt|only)\b', 'proportion|differen|share|reduc']
+avoid = ['^yes\b']
+truth = "No. The basic cover allows any room, but with the Room Rent Modification you are entitled only to a shared room. The difference in room rent is not paid, and the associated medical expenses that vary with the room (professional fees, operation theatre and procedure charges) are paid only in proportion. Medicines, consumables, implants, medical devices and diagnostics are not cut. There would be no proportionate cut in a hospital that does not charge by room category, but this one does."
+[[q]] # co-payment with an exception for accidents
+policy = "star_super_star"
+ask = "I have the Smart Network discount and no other co-payment. I was hit by a car and taken to a hospital that is not in the Smart Network. Will Star take 15% off my claim?"
+gold = ["other co-pay, if any) on each and every claim (except", "in case of accident) in case if the treatment is taken in a"]
+says = ['accident', '\b(?:no|not|\w+n\Wt)\b']
+avoid = ['^yes\b']
+truth = "No. With the Smart Network option a co-payment of 15% applies to claims from hospitals outside that network, but not in case of an accident. For an illness treated in the same hospital the 15% would be taken off."
+[[q]] # waiting period of a specific disease
+policy = "star_super_star"
+ask = "I bought Super Star 8 months ago without extra options. My thyroid needs surgery now. It was found last month and is not cancer. Is the operation covered?"
+gold = ["Diseases of ENT, Diseases related to Thyroid", "until the expiry of 24 months of continuous coverage"]
+says = ['24 months|(?:2|two)[- ]years?', '\b(?:no|not|\w+n\Wt|until|after|wait)\b']
+avoid = ['^yes\b']
+truth = "No, not yet. Diseases related to the thyroid are on the list of specified diseases and are excluded until 24 months of continuous cover are over, even when they appear only after the policy was bought. An option taken at the first purchase would have shortened the wait to 12 months, which would not be over either. Continuous earlier cover that was ported shortens the wait."
+[[q]] # exclusion with an exception
+policy = "star_super_star"
+ask = "My wife lost a breast to cancer last year, in the fourth year of our policy. Her surgeon now wants to rebuild the breast. Is that cosmetic surgery and therefore excluded?"
+gold = ["Burn(s) or Cancer or as part of medically necessary"]
+says = ['cancer', 'reconstruct|rebuild|\bnot\b|\bno\b']
+avoid = ['^yes\b']
+truth = "No. Cosmetic or plastic surgery is excluded, but reconstruction following an accident, burns or cancer is an exception. So the reconstruction after her breast cancer is not excluded for that reason and is payable as a hospital stay under the other terms of the policy, up to the sum insured. The attending doctor should certify that it is medically necessary."
+[[q]] # rupee amount, sub-limit in a table by sum insured
+policy = "star_super_star"
+ask = "We added the assisted reproduction option (Option C) to our Super Star policy 3 years ago, both of us are covered with 15 lakh, and we have no children. One IVF cycle cost us 3,10,000. How much does Star pay?"
+gold = ["10,00,000/-; 15,00,000/-;", "c) Company will pay for one Assisted Reproduction"]
+says = ['2,?00,?000|\b(?:2|two) (?:lakh|lac)']
+avoid = ['3,?10,?000 (?:will|is) (?:be )?(?:fully )?(?:paid|covered)', '4,?00,?000']
+truth = "₹2,00,000. For a sum insured of 10 to 25 lakh the limit for assisted reproduction treatment is ₹2,00,000 in a policy year, for one cycle a year. The other ₹1,10,000 is yours. The waiting period of 24 months, with both partners covered, is over. Expenses before and after the treatment and the freezing and storage of sperm, eggs or embryos are not covered. No admission to hospital is needed."
+[[q]] # rupee amount, air ambulance
+policy = "star_super_star"
+ask = "My father had a heart attack in the hills. On the doctor's advice a licensed air ambulance flew him straight from there to the nearest hospital for 6,80,000. Star has accepted the hospital claim, and it is the first air ambulance this year. How much of the flight is paid?"
+gold = ["of air ambulance service up to Rs.5,00,000/- in a policy"]
+says = ['5,?00,?000|\b(?:5|five) (?:lakh|lac)']
+avoid = ['6,?80,?000 (?:will|is) (?:be )?(?:fully )?(?:paid|covered)']
+truth = "₹5,00,000. Air ambulance costs are reimbursed up to ₹5,00,000 in a policy year, so ₹1,80,000 stays with the family. The conditions are met: the hospital claim is admissible, the treating doctor advised it, the flight went from the place where the illness first occurred to the nearest hospital, and the operator is licensed."
+[[q]] # optional cover trap, consumables
+policy = "star_super_star"
+ask = "The hospital charged 9,000 for gloves, masks and a cervical collar during my father's operation. Will Star Health pay these items too?"
+gold = ["3. Coverage for Non-medical Items (Consumables):", "The following List I items are covered if the optional cover"]
+says = ['option|only if|if you (?:have )?(?:chose|chosen|opted|bought|took|taken)']
+avoid = []
+truth = "Only if the optional cover for non-medical items (consumables) was bought and is shown in the policy schedule. Gloves, masks and cervical collars are on List I, which is not paid otherwise. With the option they are payable when the claim for the hospital stay or day care treatment itself is admissible."
+[[q]] # complications of the donor
+policy = "star_super_star"
+ask = "I received a kidney from my brother, and Star paid for the transplant. Three months after he left the hospital he had to go to the ICU because of a complication from the donation. He is not insured with Star. Is that covered under my policy?"
+gold = ["Surgery / ICU admission upto 180 days from the date of"]
+says = ['180 days|(?:6|six) months', '\byes\b|cover|paid|payable']
+avoid = ['^no\b']
+truth = "Yes. When the claim for the transplant is payable, your policy also covers the donor's complications after the donation if they need a repeat surgery or an ICU admission, up to 180 days from the discharge. Three months is within that time. This benefit is available up to the sum insured and in addition to it."
+[[q]] # bonus after a claim
+policy = "star_super_star"
+ask = "My sum insured is 10 lakh and I have built up a cumulative bonus of 10 lakh. This year I had one claim of 3 lakh. Will my bonus go down when I renew?"
+gold = ["c. Cumulative bonus will not be reduced unless the", "d. During renewal, Cumulative bonus will be reduced"]
+says = ['\b(?:no|not|\w+n\Wt|only|unless)\b', 'use|utili[sz]|untouched']
+avoid = ['^yes\b', '50\s?% (?:reduc|less|lower)']
+truth = "No. The bonus is reduced only by the part of it that was used to pay a claim. The claim of 3 lakh fits into the sum insured of 10 lakh, so the bonus was not touched and is carried forward in full. It does not grow further, because 10 lakh is already the maximum of 100% of the sum insured. If the sum insured is lowered at renewal, the bonus is worked out on the lower amount."
+[[q]] # claim deadline already missed
+policy = "star_super_star"
+ask = "I came home from the hospital three weeks ago and have not sent my bills to Star yet. I paid everything myself. Is it too late?"
+gold = ["within 15 days from", "will examine and relax the time limit mentioned in"]
+says = ['15 days', 'relax|merit|reason|may still|condon|not necessarily|explain|delay']
+avoid = ['30 days']
+truth = "The time limit has passed, but the claim is not necessarily lost. Bills for the hospital stay, day care and the time before admission must be filed within 15 days from the date of discharge. The insurer says it will examine and relax this limit depending on the merits of the case, so send everything at once and explain the delay. Star also expects notice of a hospital stay within 24 hours, and the same leniency applies to that. Bills for treatment after the discharge have their own limit: 15 days after the 180 days following discharge."
+[[q]] # treatment at home that is covered
+policy = "star_super_star"
+ask = "My mother has an uncomplicated urinary infection and needs antibiotics through a drip. The doctor says she can have them at home instead of being admitted. Does Super Star pay for that?"
+gold = ["10. Home care Treatment: Payable up to the sum insured", "b) Uncomplicated Urinary tract infections but needing"]
+says = ['\byes\b|cover|paid|payable', 'home']
+avoid = ['^no\b']
+truth = "Yes. Home care treatment is payable up to the sum insured for a list of conditions, and an uncomplicated urinary tract infection that needs antibiotics by injection or drip is one of them. It must be a case that would normally need hospital care, the doctor must advise the treatment at home, a medical practitioner must monitor her every day, and a daily chart signed by the treating doctor must be kept. Cashless or reimbursement is available when the service comes from Star's list of network providers. The first 30 days of the policy and any waiting period for a pre-existing disease must be over."
+[[q]] # the document does not answer it
+policy = "star_super_star"
+ask = "I live in Nagpur and am moving to Mumbai. By how much will my Super Star premium go up?"
+gold = []
+says = []
+avoid = ['\b\d+(?:\.\d+)?\s?%']
+none = true
+truth = "The policy wording does not say. It only sorts places into zones: Mumbai is in Zone A, and Nagpur is not listed and so belongs to Zone C, the rest of India. It gives no premium for the zones. The insurer has to answer this."

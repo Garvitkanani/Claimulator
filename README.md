@@ -23,7 +23,7 @@ a claim would pay, in rupees. The language model, the search and your files all 
 ## What makes it different
 
 **The model reads. Code decides.** Language models are good at finding and explaining a clause, and bad at saying
-"covered" or getting an amount right. So for the four checked policies, fixed code gives the verdict and works out the
+"covered" or getting an amount right. So for the seven checked policies, fixed code gives the verdict and works out the
 claim, from rules whose quotes are looked up again in your own file. The model explains the text.
 
 <p align="center">
@@ -42,6 +42,16 @@ claim, from rules whose quotes are looked up again in your own file. The model e
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/proof-dark.png">
   <img src="docs/images/proof-light.png" alt="An answer about a rental deposit, with the three highlighted lines of the agreement below it.">
+</picture>
+
+### Tell it what happened, in your own words
+
+"SI 5 lakh, dengue, 5 nights, room 6,000 a day, total bill 1,32,000." The model only says which figure is which. Code
+checks that, adds up, applies the policy's rules in rupees, and shows you what it read.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/claim-dark.png">
+  <img src="docs/images/claim-light.png" alt="A claim told in one sentence, with the lowest and the highest payout and the steps between bill and payout.">
 </picture>
 
 ### Cover checks name the conditions
@@ -92,8 +102,9 @@ After `setup` the app needs no internet connection. Then try:
 - "Summarise it." and then "Shorter, please."
 - "Write an email that asks for a later start date."
 
-Four policies have checked rules: Arogya Sanjeevani, HDFC ERGO Optima Secure, Care Supreme and New India Mediclaim. Any
-other policy can be asked about, but it gets no cover verdict.
+Seven policies have checked rules: Arogya Sanjeevani, HDFC ERGO Optima Secure, Care Supreme, New India Mediclaim,
+Niva Bupa ReAssure 2.0, Tata AIG Medicare and ABHI Activ One. Any other policy can be asked about, but it gets no cover
+verdict.
 
 ## Under the hood
 
@@ -115,10 +126,11 @@ Six layers, and each imports only from the ones below it. A test enforces this.
 - [Evaluation](docs/evaluation.md): results, method and known mistakes
 
 ```powershell
-uv run pytest                                             # about 490 tests, no model needed
+uv run pytest                                             # about 780 tests in half a minute, no model needed
 uv run ruff check . ; uv run ruff format --check . ; uv run pyright
 uv run python -m evals.fetch_corpus                       # the public policies used for measuring
-uv run python -m evals.run answers --split blind_3 --name mine
+uv run python -m evals.run words                          # claims in free words, with the model
+uv run python -m evals.run answers --split blind_4 --name mine
 ```
 
 ## Please note

@@ -40,7 +40,7 @@ A layer imports only from the layers below it. A test enforces this. Encrypted s
   definitions, numbered references and standard exclusion codes. A missed link hides an exception, which causes the
   most dangerous mistakes.
 - Policy facts have a value, a status, a quote and a page. The status can be "not stated" or "conflicting".
-- For four policies the facts are stored in checked rule packs, matched by the policy's official version number (UIN).
+- For seven policies the facts are stored in checked rule packs, matched by the policy's official version number (UIN).
   On loading, each quote is looked up again in the person's own file. A quote that is missing switches its fact off.
 
 ### 3 Retrieval
@@ -48,7 +48,7 @@ A layer imports only from the layers below it. A test enforces this. Encrypted s
 2. SQLite FTS5 searches by keyword, and a small embedding model on the processor searches by meaning.
 3. The lists are merged by rank: keywords count 1, meaning 0.6, the model's words 0.5.
 4. Definitions, exceptions and referenced clauses are added.
-5. The best clauses are packed whole into 9,000 characters. Short documents are always given in full.
+5. The best clauses are packed whole into 10,000 characters. Short documents are always given in full.
 
 Rerankers, late interaction and heading vectors were measured and did not earn their place. See
 [ADR 0003](adr/0003-retrieval.md).
@@ -72,6 +72,11 @@ Rerankers, late interaction and heading vectors were measured and did not earn t
 ### 5 Conversation
 - Fixed rules decide what a message wants: a question, a cover check, a claim, a comparison, a longer text or a sum. An
   agent loop would cost seconds for each step on a small model, and it could not be tested as well.
+- **Claims in free words:** code finds every figure of the message, the model gives each one a label from a fixed list, and
+  code checks the labels, multiplies and adds up. The person sees what was read. See
+  [ADR 0005](adr/0005-reading-what-people-tell.md).
+- An illness that our list does not know is looked up in the policy's own waiting list and exclusions. When it stands
+  there, the doubt comes before the amount.
 - There is no interview. A claim is answered at once with a range, and then the one question that changes most is asked.
 - Memory holds facts, the current case and the last subject, not a growing transcript.
 

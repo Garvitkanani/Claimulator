@@ -66,6 +66,7 @@ SPLITS = {
     "blind": "questions_blind.toml",
     "blind_2": "questions_blind_2.toml",
     "blind_3": "questions_blind_3.toml",
+    "blind_4": "questions_blind_4.toml",
     "long_tune": "questions_long_tune.toml",
     "long": "questions_long.toml",
 }
