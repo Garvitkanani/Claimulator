@@ -31,6 +31,9 @@ _EACH = re.compile(  # "two stents 45,000 each", "10 sessions at 600 each"
     r"(?:each|apiece|per (?:unit|session|visit|piece|bottle|sitting))\b",
     re.IGNORECASE,
 )
+_A_READING = re.compile(
+    r"\b(?:bp|sugar|fever|pressure|weigh\w*|bmi|pulse|count)\b[^.,;\d]{0,25}$", re.I
+)
 _WORDS = ("one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten")
 
 
@@ -49,6 +52,7 @@ class Told:
 
     wants: str = "other"  # "amount", "covered" or "other"
     treatment: str | None = None
+    illness: str = ""  # in the model's words
     charges: dict[Head, int] = field(default_factory=dict)
     days: dict[Head, int] = field(default_factory=dict)
     total: int = 0
@@ -84,6 +88,8 @@ def figures_in(message: str) -> list[Figure]:
         around = message[max(0, m.start("number") - 2) : m.end() + 2]
         if re.search(r"^\d/|/\d$", around):  # a date or the number of a policy
             continue
+        if amount < 100_000 and _A_READING.search(message[: m.start("number")]):
+            continue  # "BP shot up to 220"
         if amount and named and free(m.start("number"), m.end()):
             found.append(Figure(m[0].strip(), "money", amount, m.start("number"), m.end()))
     return sorted(found, key=lambda f: f.start)
@@ -104,7 +110,7 @@ def _days(match: re.Match[str]) -> int:
     if nth := match["nth"]:
         order = ("first", "second", "third", "fourth", "fifth", "sixth")
         number = int(nth[0]) if nth[0].isdigit() else order.index(nth.lower()) + 1
-        return round((number - 1) * 365.25) or 1  # the first year: only that it has begun
+        return round((number - 1) * 365.25)  # nothing for the first year, which may have just begun
     if match["unit"].lower().startswith("h"):
         return 1 if (read_number(match[0]) or 0) >= 24 else 0
     text = re.sub(
@@ -222,7 +228,9 @@ def _checked(
     for_one_day = bool(_ONE_DAY.match(message, figure.end)) or bool(
         re.match(r"\W*(?:per day|daily|each day)\b", sentence, re.I)
     )
-    if _TAKEN_BACK.search(message[: figure.start]):  # "they were 5,800, not 4,800"
+    if _TAKEN_BACK.search(message[: figure.start]) or re.match(
+        r"\s*nahin?\b", message[figure.end :], re.I
+    ):  # "they were 5,800, not 4,800"
         return "not_used", False
     if role == "whole_bill" and _EARLIER.search(
         sentence
@@ -248,7 +256,7 @@ def _checked(
 
 
 def _told(message: str, found: list[Figure], said: Mapping[str, Any]) -> Told:
-    told = Told(wants=said["wants"])
+    told = Told(wants=said["wants"], illness=said["illness"])
     told.treatment = find_treatment(said["illness"]) or find_treatment(message)
     roles = [said[f"{number}: {figure.text}"] for number, figure in enumerate(found, start=1)]
     parts = {*_HEADS, "room_for_one_day", "icu_for_one_day"}
@@ -280,7 +288,9 @@ def _told(message: str, found: list[Figure], said: Mapping[str, Any]) -> Told:
     _add_daily(told, message, found, daily, stay)
     listed = sum(told.charges.values()) - outside
     if told.total and _ON_TOP.search(message):
-        told.charges[Head.OTHER] = told.charges.get(Head.OTHER, 0) + told.total
+        inside = told.charges.get(Head.ROOM, 0) + told.charges.get(Head.ICU, 0)
+        rest = max(0, told.total - inside)
+        told.charges[Head.OTHER] = told.charges.get(Head.OTHER, 0) + rest
     elif told.total > listed:
         told.charges[Head.OTHER] = told.charges.get(Head.OTHER, 0) + told.total - listed
     if stay:
@@ -329,7 +339,7 @@ def together(message: str, ruled: Told, read: Told) -> Told:
     if (time := ruled.situation.get("days_covered")) and _agrees(message, time):
         situation["days_covered"] = time
     return Told(
-        read.wants, read.treatment or ruled.treatment, read.charges, read.days, read.total,
+        read.wants, read.treatment or ruled.treatment, read.illness, read.charges, read.days, read.total,
         read.figures, situation, ruled.options | read.options, read.outside, read.instead,
     )  # fmt: skip
 

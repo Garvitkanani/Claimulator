@@ -1,10 +1,13 @@
 """What the model says about the figures of a message, and what code makes of it."""
 
+from dataclasses import replace
+
 import pytest
 from tests.helpers import Scripted, doc, policy
 
 from claimulator.conversation.assistant import Chat
 from claimulator.conversation.telling import figures_in, tell
+from claimulator.knowledge.clauses import Kind
 from claimulator.money import rupees as R
 from claimulator.reasoning.calculator import Head
 
@@ -90,3 +93,33 @@ def test_a_refill_makes_a_range_and_never_a_promise():
     low, high = turn.estimates[0].simulation.low.insurer, turn.estimates[0].simulation.high.insurer
     assert (low, high) == (R(50_000), R(380_000))
     assert "whether a bonus or a refill adds to your cover" in turn.text
+
+
+def test_an_illness_that_only_the_policy_names_comes_with_a_doubt():
+    message = "5 lakh cover. Varicocele operation 74,000 all in. What will they pay?"
+    reply = {
+        "1: 5 lakh": "sum_insured",
+        "2: 74,000": "whole_bill",
+        "illness": "varicocele",
+        "wants": "amount",
+    }
+    chat = Chat([doc(policy("arogya_digit"))], Scripted(reply))  # pyright: ignore[reportArgumentType]
+    first, *rest = chat.shelf.index.clauses
+    listed = replace(first, kind=Kind.WAITING, text="24 months: hydrocele, varicocele")
+    chat.shelf.index.clauses = [listed, *rest]
+    turn = chat.say(message)
+    assert turn.parts[0].text.startswith("It may pay nothing.") and turn.parts[0].sources
+    assert turn.parts[1].text.startswith("If it is covered: of your")
+
+
+def test_another_fact_is_no_reply_to_our_question():
+    talk = Chat([doc(policy("care_supreme"))], None)
+    talk.say("5 lakh cover, dengue, bill 80,000. What will they pay?")
+    talk.session.asking = "copay"
+    turn = talk.say("the deductible is 25,000")
+    assert turn.estimates[0].simulation.high.insurer == R(55_000)
+
+
+def test_the_first_year_says_nothing_about_the_first_days():
+    assert [f.text for f in figures_in("first year of the policy, 8 months gone")] == ["8 months"]
+    assert figures_in("BP shot up to 220") == []

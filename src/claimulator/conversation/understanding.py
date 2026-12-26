@@ -837,6 +837,10 @@ _ELIGIBLE_ROOM = re.compile(  # "the hospital's twin sharing is 6,000"
 )
 
 
+_DEARER = re.compile(  # "bills doctors higher for the costlier rooms"
+    r"\b(?:higher|more|extra|dearer)\b[^.]{0,45}\b(?:costl\w+|higher|bigger|better|dearer|expensive)\s+rooms?\b",
+    re.I,
+)
 _SAME_PRICE = re.compile(
     r"\bsame\b[^.]{0,30}\b(?:fees?|prices?|charges?|rates?)\b[^.]{0,40}\b(?:rooms?|icu|wards?)\b",
     re.I,
@@ -871,6 +875,8 @@ def read_own_covers(message: str) -> dict[str, Any]:
         same = _SAME_PRICE.search(part)
         if same and not _DENIED.search(part):
             found["same_price"] = True
+        elif _DEARER.search(part) and not _DENIED.search(part):
+            found["same_price"] = False
         if named := _EXTRAS_COVER.search(part):
             denied = bool(_DENIED.search(part[max(0, named.start() - 40) : named.start()]))
             general = re.match(r"add|extra|optional", named[0], re.I)
@@ -915,7 +921,7 @@ _YEAR_OF = re.compile(
 )
 _YEARS = ("first", "second", "third", "fourth", "fifth", "sixth")
 _HAS_POLICY = re.compile(
-    r"\b(?i:polic(?:y|ies)|insur\w+|cover(?:ed)?|plan|bought|took|taken|renew\w*|joined|purchased"
+    r"\b(?i:polic(?:y|ies)|insur\w+|cover(?:ed)?|plan|bought|took|taken|renew\w*|joined|purchased|start(?:ed)? date"
     r"|with (?:them|you)|supreme|secure|sanjeevani|mediclaim|medicare|reassure|activ)\b|\bwith [A-Z]\w+"
 )
 _OF_THE_POLICY = re.compile(
@@ -930,7 +936,7 @@ _OTHER_LENGTH = re.compile(  # how long a stay, an illness or a rule lasts
 )
 _BARE = re.compile(
     r"\W*(?:(?:only|now|just|about|over|nearly|almost|already|it|is|its|old|gone|done|over|completed?|running|still|since|for|in"
-    r"|and|we|i|am|are|so|far|this|year|of|the|my|first|second|third)\W*)*",
+    r"|and|we|i|am|are|so|far|this|year|of|the|my|one|first|second|third)\W*)*",
     re.I,
 )
 
@@ -1028,7 +1034,7 @@ _NONE_BEFORE = re.compile(
 )
 _ACCIDENT = re.compile(
     r"\b(?:accident|fell(?! (?:ill|sick))|falling (?:off|from|down)|crash(?:ed)?|collision|hit by|slipped(?! dis[ck])"
-    r"|tripped|skidded|knocked down)\b",
+    r"|tripped|skidded|knocked down|burst|exploded|explosion|electric shock|bitten|(?:snake|dog) ?bite|hit (?:our|my|his|her) (?:car|bike|scooter|auto))\b",
     re.I,
 )
 

@@ -20,7 +20,7 @@ from claimulator.conversation.library import PROFILE_KEYS, Doc, Shelf, remembere
 from claimulator.conversation.session import Session, Turn
 from claimulator.conversation.telling import Told, by_rules, figures_in, tell, together
 from claimulator.conversation.understanding import Meaning
-from claimulator.knowledge.clauses import Clause
+from claimulator.knowledge.clauses import Clause, Kind
 from claimulator.knowledge.nature import Nature
 from claimulator.knowledge.terms import Evidence, checked_facts, find_treatment, locate, treatments
 from claimulator.money import format_rupees
@@ -58,6 +58,11 @@ TOPICS = (
 )  # fmt: skip
 
 
+# Words of an illness that say too little to look for.
+_VAGUE = frozenset({
+    "surgery", "operation", "treatment", "disease", "illness", "infection", "severe", "acute", "injury", "problem",
+    "admission", "hospital", "stomach", "fever", "accident", "pain", "removal", "condition", "medical", "newly",
+})  # fmt: skip
 # Parts of a bill that stay the same when the person corrects its total.
 _PARTS = frozenset({Head.ROOM, Head.ICU, Head.NON_MEDICAL, Head.AMBULANCE})
 
@@ -135,6 +140,10 @@ class Chat:
             return _text(HELLO if read.understand(message).kind == "chat" else NOTHING_YET)
         policies = self.shelf.of(Nature.POLICY)
         session = self.session
+        if session.asking and _names_another(session.asking, message):
+            session.asking = (
+                None  # "the deductible is 25,000" does not answer "what is the co-payment?"
+            )
         if session.asking and (reply := read_reply(session.asking, message)):
             if len(message.split()) > 2:  # "no, never, and I stayed two nights" holds more facts
                 self._change(message)
@@ -427,12 +436,25 @@ class Chat:
         session.daily = read.names_a_daily_price(message)
         for fact, value in told.figures.items():
             session.learn(fact, value)
+        session.illness, session.named_in = told.illness, self._names(told.illness)
         self._learn_options(told)
         if "accident" in told.situation:
             session.learn("accident", told.situation["accident"])
         time = told.situation.get("days_covered") if self._told else read.read_time_covered(message)
         if time is not None:
             session.learn("days_covered", time)
+
+    def _names(self, illness: str) -> Evidence | None:
+        """The waiting list or exclusion that names an illness which our own list does not know."""
+        words = [w for w in re.findall(r"[a-z]{5,}", illness.lower()) if w not in _VAGUE]
+        if not words:
+            return None
+        for doc in self.shelf.of(Nature.POLICY):
+            for clause in self.shelf.clauses(doc):
+                text = clause.text.lower()
+                if clause.kind in (Kind.WAITING, Kind.EXCLUSION) and all(w in text for w in words):
+                    return _whole(clause)
+        return None
 
     def _in_time(self, told: Told) -> dict[Head, int]:
         """The charges without tests and medicines that came too long before or after the stay."""
@@ -978,6 +1000,23 @@ def starters(docs: Sequence[Doc]) -> list[str]:
     if others or Nature.POLICY in kinds:
         out += ["Summarise it", "What should I watch out for?"]
     return list(dict.fromkeys(out))[:4]
+
+
+_FACT_WORDS = {
+    "deductible": r"deductible",
+    "copay": r"co-?\s?pay",
+    "room_limit": r"\broom",
+    "sum_insured": r"sum insured|\bsi\b|cover",
+}
+
+
+def _names_another(asked: str, message: str) -> bool:
+    """Whether the message names another fact than the one we asked for."""
+    if asked not in _FACT_WORDS or re.search(_FACT_WORDS[asked], message, re.I):
+        return False
+    return any(
+        re.search(words, message, re.I) for fact, words in _FACT_WORDS.items() if fact != asked
+    )
 
 
 def _what_i_read(session: Session) -> str:

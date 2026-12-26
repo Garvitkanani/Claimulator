@@ -191,6 +191,9 @@ def claim(docs: Sequence[Doc], session: Session) -> Turn:
             if fact == "ward_days" and _within_the_limit(doc.rules, money):
                 money = replace(money, ward_days=1)  # the days change nothing then
                 continue
+            if fact == "icu_days" and _within_the_limit(doc.rules, money, Head.ICU):
+                money = replace(money, icu_days=1)
+                continue
             if fact in ("ward_days", "icu_days"):
                 _ask(turn, session, fact)
                 return turn
@@ -213,7 +216,7 @@ def claim(docs: Sequence[Doc], session: Session) -> Turn:
     if treatment:
         for case in cases:
             _only_if(turn, case.doc, treatments()[treatment], session, len(docs) > 1)
-    elif not accident and all(case.doc.verified for case in cases):
+    elif not accident and not session.named_in and all(case.doc.verified for case in cases):
         turn.add(
             "text",
             "I do not know what was treated. So I have not checked whether the policy covers it. Tell me the"
@@ -244,6 +247,14 @@ def _single(turn: Turn, case: _Case, total: int, what: str, session: Session) ->
         turn.add("waiting", text, early.evidence)
     if doubt:
         turn.add("open", f"It may pay nothing. {doubt.text}", doubt.evidence)
+    named = session.named_in if not session.situation.treatment else None
+    if named and not session.situation.accident:
+        text = (
+            f"It may pay nothing. This part of the policy names it: {session.illness}. Check whether its"
+            " waiting time is over and whether an exclusion applies."
+        )
+        turn.add("open", text, (named,))
+        doubt = True
     only_if = "If an accident caused it" if early else "If it is covered" if doubt else ""
     _one(turn, case, total, what, only_if)
     _more_cover(turn, case)
@@ -266,18 +277,18 @@ def _more_cover(turn: Turn, case: _Case) -> None:
         )
 
 
-def _within_the_limit(rules: PolicyRules, money: Money) -> bool:
+def _within_the_limit(rules: PolicyRules, money: Money, head: Head = Head.ROOM) -> bool:
     """One day's room rent that the policy pays in full, inside a bill whose total is known."""
     if not money.charges.get(Head.OTHER) or money.sum_insured is None:
         return False
-    term = rules.term("room_limit")
-    if isinstance(money.room_limit, int):
+    term = rules.term("room_limit" if head is Head.ROOM else "icu_limit")
+    if head is Head.ROOM and isinstance(money.room_limit, int):
         cap = money.room_limit
     elif term.known and term.value.get("kind") in ("tiers", "amount", "percent"):
         cap = limit_for(term, money.sum_insured)
     else:
         return False
-    return cap is not None and money.charges.get(Head.ROOM, 0) <= cap
+    return cap is not None and money.charges.get(head, 0) <= cap
 
 
 def _too_early(doc: Doc, session: Session) -> Check | None:
