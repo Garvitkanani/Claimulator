@@ -10,6 +10,7 @@ from claimulator.knowledge.terms import find_treatment
 from claimulator.money import AMOUNT, parse_amount
 from claimulator.reasoning.calculator import Head
 from claimulator.reasoning.claim import UNSURE
+from claimulator.reasoning.personal import time_covered
 from claimulator.retrieval.search import ABROAD, search_words
 
 
@@ -432,12 +433,19 @@ def read_charges(
     cover = read_sum_insured(message)
     waiting: Head | None = None  # the "gloves" of "gloves and masks 5,000"
     named = 0
+    other = False  # the "total" of "total: 48,000"
     for part in _CHARGE_ENDS.split(message):
         head = next(
             (h for h, words in _HEAD_WORDS.items() if re.search(rf"\b(?:{words})", part, re.I)),
             None,
         )
-        if _LIMIT.search(part) or (head is None and _NO_CHARGE.search(part)):
+        priced = AMOUNT.search(part)
+        label, other = other, bool(head is None and _NO_CHARGE.search(part) and not priced)
+        if (
+            _LIMIT.search(part)
+            or (_TOTAL.search(part) and priced)
+            or (head is None and (label or _NO_CHARGE.search(part) or _NO_MONEY.search(part)))
+        ):
             continue
         if head is None:
             # A charge we have no group for. Leaving it out in silence would make the bill too small.
@@ -458,6 +466,12 @@ def read_charges(
     return charges, days
 
 
+_TOTAL = re.compile(r"\btotal\b", re.I)
+_NO_MONEY = re.compile(  # "I am 65", "admitted on 12 March 2026"
+    r"\b(?:years?|months?|weeks?|old|aged?|ago|years'?)\b|\bam \d|\bis \d{1,2}\b(?!,)"
+    r"|\b\d{1,2}(?:st|nd|rd|th)?\s+(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)|\b(?:19|20)\d\d\b",
+    re.I,
+)
 _TIMES_DAYS = re.compile(r"\d\s*[x×*]\s*\d{1,3}\s*(?:days?|nights?)\b", re.I)  # "5,000 x 4 days"
 _LIMIT = re.compile(r"\blimit|\ballowed\b|\bentitled\b", re.I)  # "my room limit is 4,000"
 # An amount beside these words is no charge of the hospital.
@@ -519,7 +533,8 @@ _RUPEES = r"(?P<amount>(?:₹|rs\.?|inr)?\s*\d[\d,]*(?:\.\d+)?\s*(?:k|thousand|l
 _USED = re.compile(  # "4 lakh is already used", "we have used up 4 lakh"
     rf"{_RUPEES}(?: of (?:it|my cover|the cover|this))?(?: (?:is|are|was|were|has|have|been|already|got))*"
     r" (?:used|claimed|spent|utili[sz]ed|gone)\b"
-    rf"|\b(?:already|have|has|we|i) (?:used|claimed|spent|utili[sz]ed)(?: up)? {_RUPEES.replace('amount', 'after')}",
+    rf"|\b(?:already|have|has|we|i) (?:used|claimed|spent|utili[sz]ed)(?: up)? (?>{_RUPEES.replace('amount', 'after')})"
+    r"(?! (?:on|for) (?:this|the|my|a|an)\b)",
     re.IGNORECASE,
 )
 _LEFT = re.compile(  # "only 1 lakh is left"
@@ -573,12 +588,8 @@ _DENIED = re.compile(
 
 def read_time_covered(message: str) -> int | None:
     """How long the cover has run, in days, from a message that also holds the days of a stay."""
-    for part in re.split(r"[,;:.]\s+|\bbut\b", message):
-        if re.search(
-            r"\b(?:polic(?:y|ies)|cover(?:ed)?|insured|insurance|bought)\b", part, re.I
-        ) and (re.search(r"\b(?:month|year|yr)s?\b", part, re.I)):
-            return read_duration(part)
-    return None
+    found = time_covered(message)
+    return found[0] if found else None
 
 
 def read_situation(message: str) -> dict[str, Any]:

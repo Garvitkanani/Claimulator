@@ -173,7 +173,10 @@ class Chat:
             return turn
         bills = self.shelf.of(Nature.BILL)
         share = _MY_SHARE.search(message) and bills
-        if meaning.kind == "claim" and not checked and not bills and not read.is_a_stay(message):
+        priced = read.is_a_stay(message) and (
+            read.read_charges(message)[0] or read.read_total(message)
+        )
+        if meaning.kind == "claim" and not checked and not bills and not priced:
             # An unchecked policy may have a limit for this one cost that the calculator cannot know.
             meaning = replace(meaning, kind="ask")
         if (meaning.kind == "claim" or share) and policies:

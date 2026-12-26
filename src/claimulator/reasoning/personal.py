@@ -36,22 +36,23 @@ class Person:
 
 def read_person(question: str, clauses: Iterable[Clause], sum_insured: int | None) -> Person:
     plan = plan_for(clauses, sum_insured) if sum_insured else ""
-    return Person(question, sum_insured, _covered(question), _ages(question), plan)
+    return Person(question, sum_insured, time_covered(question), _ages(question), plan)
 
 
 def remark(clause: Clause, text: str, person: Person) -> str:
     """The remark beside one line, or nothing."""
     said = [*_shares(text, person.sum_insured), *_in_age(text, person.ages)]
-    said += _daily(text, clause.text, person.question)
+    said += _daily(text, clause.text, person)
     said += _other_plan(text, person)
     if clause.kind is Kind.WAITING or _WAITS.search(text):
         said += _waited(text, person.covered)
     return f" [FOR THIS PERSON: {'; '.join(dict.fromkeys(said))}]" if said else ""
 
 
-def settles_no(clause: Clause, text: str, person: Person) -> bool:
-    """Whether code itself found that a condition of this line is not met."""
-    return " NOT " in remark(clause, text, person)
+def settles_no(lines: Iterable[tuple[Clause, str]], person: Person) -> bool:
+    """Whether code itself found that a condition of these lines is not met, and none that is."""
+    said = " ".join(remark(clause, text, person) for clause, text in lines)
+    return bool(re.search(r"\bare NOT over\b|\bis NOT for\b", said)) and "are over" not in said
 
 
 # --- Shares of the sum insured --------------------------------------------------------------------
@@ -70,10 +71,15 @@ def _shares(text: str, sum_insured: int | None) -> Iterator[str]:
         if base != "cover" or float(percent) >= 100:
             continue
         share = round(sum_insured * float(percent) / 100)
-        found = re.search(
-            rf"(?<![\d.]){re.escape(percent)}\s*(?:%|per\s?cent)", text, re.IGNORECASE
-        )
+        written = rf"(?<![\d.]){re.escape(percent)}\s*(?:%|per\s?cent)"
+        found = re.search(written, text, re.IGNORECASE)
         assert found  # noqa: S101 - `shares` has just read it there
+        if len(re.findall(written, text, re.IGNORECASE)) > 1 and re.search(
+            r"(?:₹|rs\.?)\s*\d", text, re.I
+        ):
+            continue  # one row for several plans, each with a cap of its own
+        if re.search(r"(?:₹|rs\.?|inr)\s*[\d,]+[^.;|%]{0,25}\bor\s*$", text[: found.start()], re.I):
+            continue  # "Rs. 5,000 or 1% of the sum insured": which one counts is said elsewhere
         rest = re.split(r"\d+(?:\.\d+)?\s*%|;", text[found.end() : found.end() + 160])[0]
         cap = _CAP.search(rest)
         most = parse_amount(cap[1]) if cap else None
@@ -95,13 +101,26 @@ _ONLY_PLANS = re.compile(
 _OWN_PLAN = re.compile(r"\b([A-Z][a-z]+)\s+(?:plan|variant)\b|\b(?:plan|variant)\s+([A-Z][a-z]+)\b")
 
 
+def _own_plan(person: Person) -> str:
+    found = _OWN_PLAN.search(person.plan) or _OWN_PLAN.search(person.question)
+    return (found[1] or found[2]) if found else ""
+
+
 def _other_plan(text: str, person: Person) -> Iterator[str]:
     """ "Applicable only in Diamond and Platinum Plan", for a person who has the Gold plan."""
-    own = _OWN_PLAN.search(person.plan) or _OWN_PLAN.search(person.question)
-    found = _ONLY_PLANS.search(text)
-    if not own or not found or not (found["only"] or "only" in found[0].lower()):
+    mine = _own_plan(person)
+    if not mine:
         return
-    mine = own[1] or own[2]
+    if re.search(
+        rf"\bnot (?:applicable|available|covered|payable) (?:in|for|under|to) (?:the )?{mine}\b",
+        text,
+        re.I,
+    ):
+        yield f"this is NOT for their {mine} plan"
+        return
+    found = _ONLY_PLANS.search(text)
+    if not found or not (found["only"] or "only" in found[0].lower()):
+        return
     names = set(re.findall(r"\b[a-z]{4,}\b", found["names"].lower())) - {"only", "sum", "insured"}
     if (
         names
@@ -111,16 +130,22 @@ def _other_plan(text: str, person: Person) -> Iterator[str]:
         yield f"this is NOT for their {mine} plan"
 
 
-def _daily(text: str, clause: str, question: str) -> Iterator[str]:
+def _daily(text: str, clause: str, person: Person) -> Iterator[str]:
     """ "₹1,000 a day" for a stay of five days, less the days that the clause leaves out."""
     if not (_A_DAY.search(text) and _CASH.search(text)) or _CHOICES.search(text):
         return
     rates = {
         amount
         for match in AMOUNT.finditer(text)
-        if (match["sign"] or match["unit"]) and (amount := parse_amount(match[0]))
+        if (match["sign"] or match["unit"])
+        and (amount := parse_amount(match[0]))
+        and (_own_plan(person) or _A_DAY.match(text[match.end() :].lstrip(" /-.")))
     }
-    days = paid_days(question, clause)
+    days = paid_days(person.question, clause)
+    mine = _own_plan(person)
+    if len(rates) > 1 and mine:  # "silver Rs.500/-, gold Rs.1000/- and platinum Rs.2000/-"
+        own = re.search(rf"\b{mine}\b[^\d,;]{{0,20}}(\d[\d,]*)", text, re.IGNORECASE)
+        rates = {parse_amount(own[1]) or 0} if own else rates
     if len(rates) == 1 and days:
         rate = min(rates)
         yield f"{days} paid days × {format_rupees(rate)} is {format_rupees(days * rate)}"
@@ -149,18 +174,28 @@ _TIME = re.compile(
 )
 _POLICY = r"(?:policy|insurance|insured|cover(?:ed|age)?|plan|joined)"
 _SPAN = r"((?:\d+(?:\.\d+)?|an?|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)(?:\s+and\s+a\s+half)?[\s-]+(?:days?|weeks?|months?|years?))"
+_SOME = r"(?:(?:only|now|about|just|over|nearly|almost|already)\s+)*"
 _COVERED = (
     # "I bought this policy 14 months ago", "I joined 8 months ago"
     re.compile(
         rf"\b(?:bought|took|taken|joined|started|purchased|got)\b[^.?!]{{0,60}}?{_SPAN}\s+(?:ago|back)\b",
         re.I,
     ),
-    # "the policy is only 7 months old", "we have had the policy for 3 years", "insured for two years"
+    # "the policy is only 7 months old". "He is insured and is 62 years old" tells an age.
+    re.compile(rf"\b(?:policy|cover|insurance|plan)\s+is\s+{_SOME}{_SPAN}\s+old\b", re.I),
+    # "we have had the policy for 3 years", "insured for two years"
     re.compile(
-        rf"\b{_POLICY}\b[^.?!\d]{{0,45}}?\b(?:for|is|since|now|about|only|over)\s+{_SPAN}\b(?!\s+(?:before|of\s+age|after|deductible))",
+        r"\b(?:have|had|has|held|been|running|run|insured|covered|with|since)\b"
+        rf"(?:(?!\b(?:pays?|paid|claim|cover for|old|stay|admitted|hospital)\b)[^.?!;\d]){{0,45}}?\b(?:for|since)\s+{_SOME}{_SPAN}"
+        r"\b(?!\s+(?:in\s+(?:the\s+|a\s+)?hospital|before|of\s+age|after|deductible|old|each|every))",
         re.I,
     ),
-    re.compile(rf"\b{_SPAN}\s+(?:old\s+)?{_POLICY}\b", re.I),
+    # "after 4 years with this policy", "my 2 year old policy"
+    re.compile(
+        rf"\b{_SPAN}\s+(?:with|of|in|on|under)\s+(?:this\s+|the\s+|my\s+|our\s+)?(?:continuous\s+)?{_POLICY}\b",
+        re.I,
+    ),
+    re.compile(rf"\b{_SPAN}\s+old\s+{_POLICY}\b", re.I),
 )
 _NTH = re.compile(
     r"\bin (?:my|our|the|its) (first|second|third|fourth|fifth|sixth) (?:policy )?year\b", re.I
@@ -168,14 +203,14 @@ _NTH = re.compile(
 _ORDER = ["first", "second", "third", "fourth", "fifth", "sixth"]
 
 
-def _covered(question: str) -> tuple[int, int] | None:
+def time_covered(question: str) -> tuple[int, int] | None:
     if nth := _NTH.search(question):
         years = _ORDER.index(nth[1].lower())
         return round(years * 365.25), round((years + 1) * 365.25) - 1
     for number, pattern in enumerate(_COVERED):
         if found := pattern.search(question):
             sentence = _around(question, found)
-            if number == 0 and not re.search(rf"\b{_POLICY}\b", sentence, re.I):
+            if number in (0, 2) and not re.search(rf"\b{_POLICY}\b", sentence, re.I):
                 continue  # "He got ill two days ago"
             if re.search(r"\bbought\b[^.?!]*\bfor\b", sentence, re.I) and number:
                 continue  # "I bought it for three years" says how long it will run

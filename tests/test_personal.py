@@ -90,3 +90,35 @@ def test_daily_cash_counts_only_the_paid_days() -> None:
 def test_a_benefit_of_another_plan(question: str, expected: str) -> None:
     found = said("Maternity is applicable only in Diamond and Platinum Plan", question)
     assert expected in found if expected else not found
+
+
+def test_daily_cash_from_the_fourth_day_in_the_own_plan() -> None:
+    text = (
+        "Hospital cash. We pay from the 4th day till the 10th day of a stay.\n"
+        "The daily cash limit per day is silver Rs.500/-, gold Rs.1000/- and platinum Rs.2000/-."
+    )
+    clause = cut(document(f"1. Benefits\n{text}\n"))[0]
+    person = read_person("I was in hospital for 6 days and have the Gold plan", [clause], None)
+    assert "3 paid days × ₹1,000 is ₹3,000" in remark(clause, text.split("\n")[1], person)
+
+
+def test_a_plan_that_a_line_leaves_out() -> None:
+    line = "The limits are as follows: not applicable in silver variant, for gold Rs.1,00,000"
+    assert "NOT for their Silver plan" in said(line, "I am on the Silver plan")
+    assert not said(line, "I am on the Gold plan")
+
+
+@pytest.mark.parametrize(
+    ("line", "question"),
+    [
+        (
+            "Daily cash. For a sum insured above Rs. 3,00,000 we pay 0.1% per day",
+            "5 days in hospital",
+        ),
+        ("Daily cash allowance for a sum insured above Rs. 3,00,000", "I stayed 5 days"),
+        ("1% of Sum Insured max Rs. 3,000 | 1% of Sum Insured max Rs. 5,000", ""),
+        ("Rs. 5,000 or 1% of the sum insured per day", ""),
+    ],
+)
+def test_no_remark_where_a_line_holds_several_rules(line: str, question: str) -> None:
+    assert not said(line, question, 1_000_000)

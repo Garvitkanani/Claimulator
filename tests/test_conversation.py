@@ -753,3 +753,52 @@ def test_an_amount_names_what_must_be_true() -> None:
 )
 def test_the_sum_insured_in_a_sentence(message, expected):
     assert read.read_sum_insured(message) == expected
+
+
+@pytest.mark.parametrize(
+    ("message", "charges"),
+    [
+        ("Room: 4,000 a day for 2 days, surgeon: 30,000, medicines: 10,000, total: 48,000", 48_000),
+        ("total bill for surgery was 2 lakh, room 20,000, medicines 30,000", 50_000),
+        ("Room 4,000 a day for 2 days, surgeon 30,000. I am 65", 38_000),
+        ("Surgeon 30,000, medicines 10,000. Deductible: 25,000", 40_000),
+        ("Surgeon 30,000, medicines 10,000, admitted on 12 March 2026", 40_000),
+        ("Surgeon 30,000, medicines 10,000, scan 5,000", 45_000),
+    ],
+)
+def test_a_total_an_age_or_a_date_is_no_charge(message, charges):
+    assert sum(read.read_charges(message)[0].values()) == R(charges)
+
+
+@pytest.mark.parametrize(
+    ("message", "days"),
+    [
+        ("Cataract surgery 40,000. I bought the policy 2 months ago", 60),
+        ("My father is 62 years old and is insured with us", None),
+        ("My father is insured and is 62 years old", None),
+        ("I bought a 3 year policy last week", None),
+        ("How much does my policy pay for 5 days in hospital?", None),
+        ("I have a policy and stayed for 5 days in hospital", None),
+        ("After 4 years with this policy: room 5,000 a day for 4 days", 1460),
+        ("The policy is only 7 months old", 213),
+        ("we have had the policy for 3 years", 1095),
+    ],
+)
+def test_only_the_time_of_the_cover_counts(message, days):
+    found = read.read_time_covered(message)
+    assert found == days or (found and days and abs(found - days) <= 4)
+
+
+def test_the_later_word_on_used_cover_counts():
+    talk = chat()
+    talk.say(
+        "My cover is 5 lakh. Room 4,000 a day for 2 days, surgeon 1,00,000. How much do they pay?"
+    )
+    talk.say("only 1 lakh is left")
+    turn = talk.say("Actually 4.9 lakh is already used")
+    assert turn.estimates[0].simulation.high.insurer <= R(10_000)
+
+
+def test_money_spent_on_this_surgery_is_no_used_cover():
+    assert "cover_used" not in read.read_figures("I spent 2 lakh on this surgery")
+    assert read.read_figures("I have used 2 lakh this year")["cover_used"] == R(200_000)

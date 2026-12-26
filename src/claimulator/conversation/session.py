@@ -74,6 +74,8 @@ class Session:
             self.situation = replace(self.situation, **{fact: value})
         else:
             self.money = replace(self.money, **{fact: value})
+            if other := {"cover_used": "cover_left", "cover_left": "cover_used"}.get(fact):
+                self.money = replace(self.money, **{other: None})  # the later sentence counts
 
     def learn_bill(self, charges: Mapping[Head, int], days: Mapping[Head, int]) -> None:
         self.money = replace(

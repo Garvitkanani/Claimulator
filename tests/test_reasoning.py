@@ -22,7 +22,7 @@ from claimulator.reasoning.answer import Shape, answer, check, numbered, numbers
 from claimulator.reasoning.calculator import Head
 from claimulator.reasoning.claim import UNSURE, Money, estimate, next_figure
 from claimulator.reasoning.extraction import read_terms
-from claimulator.reasoning.sums import more_than_the_bill, worked_out
+from claimulator.reasoning.sums import days_left, more_than_the_bill, worked_out
 from claimulator.reasoning.verdict import Outcome, Situation, State, decide, waiting_answer
 
 
@@ -929,3 +929,22 @@ def test_a_schedule_that_may_exclude_a_condition_for_good_leaves_it_open() -> No
     verdict = decide(rules, policy("tata_medicare_scan"), known)
     assert verdict.outcome is Outcome.UNCLEAR
     assert "for good" in verdict.reason
+
+
+def test_what_is_left_to_pay_is_worked_out_again() -> None:
+    quote = "Room rent: 1% of the Sum Insured per day"
+    question = "The room was 6,000 a day. Will they pay all of it?"
+    text = "No. They pay ₹4,000 a day, and you pay the remaining ₹2,000."
+    assert worked_out(text, {"4000", "2000"}, question, [quote], R(400_000)).keys() == {
+        "4000",
+        "2000",
+    }
+    wrong = text.replace("₹2,000", "₹3,000")
+    assert "3000" not in worked_out(wrong, {"4000", "3000"}, question, [quote], R(400_000))
+
+
+def test_days_past_a_limit_only_as_days_past_the_limit() -> None:
+    quote = "Daily cash is paid for at most 10 days."
+    question = "I was in hospital for 14 days"
+    assert days_left("The remaining 4 days are not paid.", {"4"}, question, [quote]) == {"4"}
+    assert not days_left("You get daily cash for 4 days.", {"4"}, question, [quote])

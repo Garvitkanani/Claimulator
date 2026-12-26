@@ -29,16 +29,29 @@ _YEARS = ["two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"
 
 
 def worked_out(
-    text: str, missing: set[str], question: str, quotes: Sequence[str], sum_insured: int | None
+    text: str,
+    missing: set[str],
+    question: str,
+    quotes: Sequence[str],
+    sum_insured: int | None,
+    rules: str = "",
 ) -> dict[str, str]:
-    """For each missing number of the text that code can reach as well: the sum in words."""
+    """For each missing number of the text that code can reach as well: the sum in words. `rules` holds
+    the whole clauses, because the days that are left out often stand in another sentence."""
     sums: dict[int, str] = {}
     unsure = (
         set() if _HIGHER_OF.search(text) else _unsure(quotes)
     )  # "the higher of ₹10,000 and ..."
     for quote in quotes:
-        for amount, line in _possible(question, quote, unsure, sum_insured):
+        for amount, line in _possible(question, quote, unsure, sum_insured, rules or quote):
             sums.setdefault(amount, line)
+    if _REST.search(text):  # "they pay ₹4,000, and you pay the remaining ₹2,000"
+        limits = {*sums, *(amount for quote in quotes for amount in _amounts(quote))}
+        for bill in _amounts(question):
+            for limit in limits & set(_amounts(text)):
+                if bill != sum_insured and bill > limit:
+                    line = f"{format_rupees(bill)} − {format_rupees(limit)} is {format_rupees(bill - limit)}"
+                    sums.setdefault(bill - limit, line)
     found: dict[str, str] = {}
     unproven: set[str] = set()
     for match in AMOUNT.finditer(text):
@@ -48,6 +61,12 @@ def worked_out(
         else:  # "2 lakh" may be right while "2 days" in the same text is not
             unproven.add(number)
     return {number: found[number] for number in missing & found.keys() - unproven}
+
+
+_REST = re.compile(
+    r"\b(?:remaining|rest|difference|balance|yourself|you (?:must |will |have to )?(?:pay|bear))\b",
+    re.I,
+)
 
 
 def too_high(text: str, quotes: Sequence[str], sum_insured: int | None) -> str:
@@ -134,7 +153,7 @@ def _unsure(quotes: Sequence[str]) -> set[str]:
 
 
 def _possible(
-    question: str, quote: str, unsure: set[str], sum_insured: int | None
+    question: str, quote: str, unsure: set[str], sum_insured: int | None, rules: str
 ) -> Iterator[tuple[int, str]]:
     limits = _amounts(quote)
     bills = [amount for amount in _amounts(question) if amount != sum_insured]
@@ -149,7 +168,7 @@ def _possible(
                 yield whole - share, f"{of}, which leaves {format_rupees(whole - share)}"
             elif _GROWS.search(quote):
                 yield whole + share, f"{of}, and together that is {format_rupees(whole + share)}"
-    days = paid_days(question, quote)
+    days = paid_days(question, rules)
     if days and _PER_DAY.search(quote):
         for rate in limits:
             if all(rate <= amount for amount in bills):  # a cheaper room is paid as it is
@@ -159,6 +178,11 @@ def _possible(
 _SKIPPED = re.compile(  # "from the 3rd day", "in excess of 24 hours", "a deductible of 2 days"
     r"\b(?:deductible of|in excess of|excess of|after|beyond|excluding|except) (?:the )?(?:first )?"
     r"(\d{1,2}|one|two|three) (?:consecutive |continuous |completed )?(days?|hours)\b",
+    re.IGNORECASE,
+)
+_FROM_DAY = re.compile(  # "from the 4th day till the 10th day"
+    r"\bfrom (?:the )?(\d{1,2})(?:st|nd|rd|th) day(?:\s+(?:till|to|until|upto|up to)\s+(?:the )?(\d{1,3})"
+    r"(?:st|nd|rd|th) day)?",
     re.IGNORECASE,
 )
 _MOST_DAYS = re.compile(
@@ -174,6 +198,9 @@ def paid_days(question: str, quote: str) -> int:
     if len(stays) != 1:
         return 0
     days = int(min(stays))
+    if span := _FROM_DAY.search(quote):
+        last = min(days, int(span[2])) if span[2] else days
+        return max(0, last - int(span[1]) + 1)
     for number, unit in _SKIPPED.findall(quote)[:1]:
         skipped = {"one": 1, "two": 2, "three": 3}.get(number.lower()) or int(number)
         days -= skipped // 24 if unit.lower() == "hours" else skipped
@@ -187,7 +214,16 @@ def days_left(text: str, missing: set[str], question: str, quotes: Sequence[str]
     said = {int(n) for n in _DAYS.findall(question)}
     ruled = {int(n) for quote in quotes for n in _DAYS.findall(quote)}
     over = {str(stay - limit) for stay in said for limit in ruled if stay > limit}
-    counts = set(re.findall(r"\b(\d{1,3})(?=(?: \w+){0,2} (?:days|nights)\b)", text))
+    counts = {
+        number
+        for part in re.split(r"[.;]\s", text)
+        if re.search(
+            r"\b(?:more|beyond|extra|remaining|rest|other|last|not (?:paid|covered)|yourself)\b",
+            part,
+            re.I,
+        )
+        for number in re.findall(r"\b(\d{1,3})(?=(?: \w+){0,2} (?:days|nights)\b)", part)
+    }
     return missing & over & counts
 
 

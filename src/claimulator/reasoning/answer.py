@@ -313,9 +313,8 @@ def answer(
         reply = _ask(model, prompt, request, pieces, progress)
         result = _read(reply, question, pieces, known, earlier, sum_insured)
         progress.note("checked", shape=result.shape, refused=result.refused)
-        if _NO.match(result.text) and any(
-            settles_no(p.clause, p.view or p.quote, person) for p in result.proof if not p.fact
-        ):
+        cited = [(p.clause, p.view or p.quote) for p in result.proof if not p.fact]
+        if _PLAIN_NO.match(result.text) and settles_no(cited, person):
             return result  # code found the same "no", and the second look sometimes doubts it
         return review(model, asked, result, progress)
 
@@ -483,7 +482,8 @@ def check(
     titles = [p.title for p in proof if p.title and p.title not in proof]
     proof = [*proof, *dict.fromkeys(titles)][:5]
     quotes = [_with_heading(p) for p in proof]
-    sums = worked_out(text, missing, question, quotes, sum_insured)
+    rules = " ".join(dict.fromkeys(p.clause.text for p in proof))
+    sums = worked_out(text, missing, question, quotes, sum_insured, rules)
     missing -= sums.keys() | years_as_months(text, missing, quotes)
     missing -= days_left(text, missing, question, quotes)
     if missing:
@@ -505,6 +505,9 @@ def check(
     if _OPEN.search(question) and not _CLOSED.search(question):
         # "How long is the wait?" - "No, it is 12 months."
         text = _START.sub(lambda m: m[1].upper(), text)
+    gives = [p.clause for p in proof if p.clause.kind not in _LIMITS_COVER and not p.fact]
+    if _YES.match(text) and gives and all(c.optional for c in gives) and not _TOOK.search(question):
+        text = f"If your policy schedule lists this cover: {text[0].lower()}{text[1:]}"
     return Answer(text, tuple(proof), sums=tuple(dict.fromkeys(sums.values())))
 
 
@@ -627,6 +630,10 @@ def has_condition(text: str) -> bool:
     return bool(_LIMITED.search(text))
 
 
+_TOOK = re.compile(  # "I added the Worldwide cover"
+    r"\b(?:added|opted|bought|chose|took|have|with)\b[^.?!]{0,60}\b(?:cover|option\w*|add-?on|rider|booster)\b",
+    re.IGNORECASE,
+)
 _NO_PROOF = "These numbers have no proof:"
 PAID = "Paid: "  # a checked fact that starts like this rules out a plain "No"
 _NUMBERED = re.compile(
@@ -695,6 +702,7 @@ _EVERYWHERE = set(_COMMON.split())
 _PROFESSIONAL = re.compile(r"\bprofessional", re.IGNORECASE)
 _YES = re.compile(r"yes\b", re.IGNORECASE)
 _NO = re.compile(r"no\b", re.IGNORECASE)
+_PLAIN_NO = re.compile(r"no\s*[.,;:–—-]", re.IGNORECASE)  # and not "No waiting period applies"
 _ASKS_COVER = re.compile(
     r"\b(?:cover\w*|paid|pay for|they pay|payable|claim|allowed)\b", re.IGNORECASE
 )
