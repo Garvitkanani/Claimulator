@@ -1126,3 +1126,12 @@ def test_nobody_knows_what_a_schedule_does_not_list() -> None:
     assert check(
         [1], "There is no cap unless your schedule does list a limit.", asked, room
     ).in_words
+
+
+def test_a_late_fee_is_worked_out_from_the_day_of_payment():
+    quote = "If the rent is paid after the 10th day of the month, a late fee of Rs. 200 for each\nday of delay applies."
+    late = "What would I lose if I pay the rent on the 20th?"
+    assert worked_out("You pay ₹2,000.", {"2000"}, late, [quote], None)
+    assert not worked_out("You pay ₹4,000.", {"4000"}, late, [quote], None)
+    early = late.replace("20th", "8th")
+    assert not worked_out("You pay ₹400.", {"400"}, early, [quote], None)

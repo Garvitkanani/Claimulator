@@ -544,6 +544,8 @@ class Chat:
         first = None
         if not earlier or not read.builds_on(message):
             first, shape = self._find(message, "", docs, progress)
+            if shape is Shape.NOTHING and len(docs) < len(self.shelf.docs):
+                first, shape = self._find(message, "", self.shelf.docs, progress)
             if not earlier or shape is not Shape.NOTHING:
                 return first
         together, shape = self._find(message, earlier, docs, progress)

@@ -1109,3 +1109,19 @@ def test_a_fall_is_an_accident(message, accident):
 def test_a_room_is_named_by_its_price_for_one_day(message, room, days):
     charges, length = read.read_charges(message)
     assert (charges[Head.ROOM], length[Head.ROOM]) == (room * 100, days)
+
+
+@pytest.mark.parametrize(
+    ("message", "names"),
+    [
+        ("How much notice must I give to leave after eight months?", ["Contract"]),
+        ("Write a short email to the owner that asks for the deposit back.", ["Contract"]),
+        ("How long before a planned operation must I tell the hospital?", ["Policy", "Contract"]),
+        ("What is not covered?", ["Policy", "Contract"]),
+    ],
+)
+def test_a_policy_beside_a_contract_does_not_join_its_questions(message, names):
+    shelf = Shelf(
+        [doc(policy("arogya_digit"), "Policy"), doc(sample("rental_agreement"), "Contract")]
+    )
+    assert [d.id for d in shelf.about(message)] == names

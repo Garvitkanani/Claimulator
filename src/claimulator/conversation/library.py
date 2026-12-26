@@ -277,13 +277,24 @@ class Shelf:
             (doc, doc.document.text.lower()) for doc in self.docs if len(doc.document.text) < SHORT
         ]
         holds = [doc for doc, text in texts if all(re.search(rf"\b{w}", text) for w in subject)]
-        return holds if subject and len(holds) == 1 else self.docs
+        if subject and len(holds) == 1:
+            return holds
+        # "How much notice must I give?" finds its answer in the contract. The policy beside it only
+        # leads a small model astray.
+        best = self.index.search(message, limit=1)
+        own = [doc for doc in self.docs if best and doc.id == best[0].clause.document]
+        contract = own and own[0].nature is Nature.OTHER and not _MEDICAL.search(message)
+        return own if contract else self.docs
 
 
 _WHOLE = re.compile(r"\b(?:summar\w+|overview|sum up|key points|main points)\b", re.IGNORECASE)
 _KIND = re.compile(r"\b(policy|bill)\b", re.IGNORECASE)
 _INSURED = re.compile(
     r"\b(?:cover\w*|insur\w+|polic(?:y|ies)|claim\w*|reimburs\w+|limit|waiting|they pay|both|each|compare)\b",
+    re.IGNORECASE,
+)
+_MEDICAL = re.compile(
+    r"\b(?:hospital\w*|doctors?|surger\w+|operat(?:ion|ed)\w*|treat\w*|premium|deductible|co-?pay\w*|ill|illness)\b",
     re.IGNORECASE,
 )
 _ASKED = frozenset(

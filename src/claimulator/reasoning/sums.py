@@ -53,6 +53,8 @@ def worked_out(
             sums.setdefault(
                 total, f"{min(stays)} × {format_rupees(rate)} is {format_rupees(total)}"
             )
+    for total, line in _late_fees(question, quotes):
+        sums.setdefault(total, line)
     if _REST.search(text):  # "they pay ₹4,000, and you pay the remaining ₹2,000"
         limits = {*sums, *(amount for quote in quotes for amount in _amounts(quote))}
         for bill in _amounts(question):
@@ -69,6 +71,24 @@ def worked_out(
         else:  # "2 lakh" may be right while "2 days" in the same text is not
             unproven.add(number)
     return {number: found[number] for number in missing & found.keys() - unproven}
+
+
+_A_DAY_LATE = re.compile(  # a line of the document may end anywhere, so no plain spaces here
+    rf"{AMOUNT.pattern}\s+(?:for\s+)?(?:each|every|per|a)\s+day\b", re.IGNORECASE
+)
+_DAY_OF_MONTH = re.compile(r"\b(\d{1,2})(?:st|nd|rd|th)\b", re.IGNORECASE)
+
+
+def _late_fees(question: str, quotes: Sequence[str]) -> Iterator[tuple[int, str]]:
+    """ "₹200 for each day after the 10th" for a person who pays on the 20th is 10 times ₹200."""
+    paid = [int(day) for day in _DAY_OF_MONTH.findall(question)]
+    for quote in quotes:
+        due = [int(day) for day in _DAY_OF_MONTH.findall(quote)]
+        rate = _A_DAY_LATE.search(quote)
+        if rate and len(paid) == len(due) == 1 and paid[0] > due[0]:
+            price = parse_amount(quote[rate.start() : rate.end("number")]) or 0
+            days = paid[0] - due[0]
+            yield price * days, f"{days} × {format_rupees(price)} is {format_rupees(price * days)}"
 
 
 _DAILY_PRICE = re.compile(
