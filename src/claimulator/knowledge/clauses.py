@@ -107,7 +107,7 @@ _ONLY_FOR = re.compile(
 )
 _OPTED = re.compile(
     r"\b(?:if|by choosing|on opting for|on availing)\s+this\s+optional\s+(?:cover|benefit)"
-    r"|\bthis\s+optional\s+(?:cover|benefit),?\s+if\s+opted"
+    r"|\bthis\s+optional\s+(?:cover|benefit),?\s+(?:if\s+opted|allows|provides|gives|waives|removes)\b"
     r"|\bif\s+(?:you\s+avail\s+)?this\s+(?:benefit|cover|option|add-?\s?on)(?:\s+is\s+(?:in\s+force|opted)|\s+by\b|,)"
     r"|\bon\s+payment\s+of\s+(?:an?\s+|the\s+|necessary\s+)*additional\s+premium",
     re.IGNORECASE,

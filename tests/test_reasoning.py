@@ -957,3 +957,19 @@ def test_a_bonus_grows_and_falls_in_steps() -> None:
     assert bonus_steps(text, {"20", "15"}, question, [quote]).keys() == {"20", "15"}
     assert not bonus_steps("Your bonus is 25%.", {"25"}, question, [quote])
     assert not bonus_steps("It is 20%.", {"20"}, "Is my bonus gone?", [quote])
+
+
+def test_good_news_from_an_optional_cover_names_its_condition() -> None:
+    waiver = cut(
+        document(
+            "17. Removal of Mandatory Co Payment\nThis optional benefit allows the Insured Person to get a"
+            " waiver of mandatory co-payment if at policy inception the person is aged 61 years or more.\n"
+        )
+    )[0]
+    assert waiver.optional
+    text = "No, your father will not have to pay the co-payment because he was 63."
+    question = (
+        "My father was 63 when he took this policy. Will he have to pay a part of every bill?"
+    )
+    reply = check([1], text, question, sentences(waiver))
+    assert reply.text.startswith("If your policy schedule lists this cover: no,")

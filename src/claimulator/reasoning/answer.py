@@ -516,7 +516,8 @@ def check(
         # "How long is the wait?" - "No, it is 12 months."
         text = _START.sub(lambda m: m[1].upper(), text)
     gives = [p.clause for p in proof if p.clause.kind not in _LIMITS_COVER and not p.fact]
-    if _YES.match(text) and gives and all(c.optional for c in gives) and not _TOOK.search(question):
+    good_news = _YES.match(text) or _SPARED.search(text)
+    if good_news and gives and all(c.optional for c in gives) and not _TOOK.search(question):
         text = f"If your policy schedule lists this cover: {text[0].lower()}{text[1:]}"
     return Answer(text, tuple(proof), sums=tuple(dict.fromkeys(sums.values())))
 
@@ -712,6 +713,9 @@ _EVERYWHERE = set(_COMMON.split())
 _PROFESSIONAL = re.compile(r"\bprofessional", re.IGNORECASE)
 _YES = re.compile(r"yes\b", re.IGNORECASE)
 _NO = re.compile(r"no\b", re.IGNORECASE)
+_SPARED = re.compile(  # "No, he does not have to pay a share"
+    r"^no\b.{0,60}\bnot (?:have to|need to|be required to) (?:pay|bear)\b", re.IGNORECASE
+)
 _PLAIN_NO = re.compile(r"no\s*[.,;:–—-]", re.IGNORECASE)  # and not "No waiting period applies"
 _ASKS_COVER = re.compile(
     r"\b(?:cover\w*|paid|pay for|they pay|payable|claim|allowed)\b", re.IGNORECASE
