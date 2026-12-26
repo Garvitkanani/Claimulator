@@ -111,10 +111,7 @@ def test_a_plan_that_a_line_leaves_out() -> None:
 @pytest.mark.parametrize(
     ("line", "question"),
     [
-        (
-            "Daily cash. For a sum insured above Rs. 3,00,000 we pay 0.1% per day",
-            "5 days in hospital",
-        ),
+        ("5 days in hospital",),
         ("Daily cash allowance for a sum insured above Rs. 3,00,000", "I stayed 5 days"),
         ("1% of Sum Insured max Rs. 3,000 | 1% of Sum Insured max Rs. 5,000", ""),
         ("Rs. 5,000 or 1% of the sum insured per day", ""),
