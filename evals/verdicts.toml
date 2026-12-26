@@ -83,3 +83,57 @@ cases = [
   ["maternity", 2000, false, false, "full", "N"],
   ["appendicitis", 100, false, false, "full", "C"],
 ]
+
+[reassure_2]
+cases = [
+  ["malaria", 20, false, false, "full", "N"],              # Excl03
+  ["cancer", 60, false, false, "full", "C"],               # Excl02 a: cancer is covered after the 30 days
+  ["pneumonia", 500, false, false, "short", "U"],          # 4.2.1 needs 2 hours, "short" says only under 24
+  ["retina", 300, false, false, "day_care", "U"],          # only retinal detachment is listed
+  ["glaucoma", 300, false, false, "day_care", "N"],        # item ii
+  ["gallstones", 400, false, false, "full", "N"],          # item i
+  ["ligament", 300, false, false, "full", "U"],            # item vii names only "arthroscopic surgeries for ligament repair", not meniscus or open surgery. Was N before the review
+  ["ligament", 300, true, false, "full", "C"],             # accidents are exempt
+  ["congenital_internal", 200, false, false, "full", "C"], # 5.2.3 excludes only external ones
+  ["hypertension", 500, false, true, "full", "N"],         # Excl01, 36 months
+  ["infertility", 2000, false, false, "full", "N"],        # Excl17
+  ["gender_change", 1500, false, false, "full", "U"],      # the usual exclusion is missing in this policy
+  ["thyroid", 300, false, false, "full", "U"],             # item ix lists lumps and nodules, not every thyroid surgery
+  ["modern_treatment", 1000, false, false, "full", "U"],   # stem cells only for blood diseases
+]
+
+[tata_medicare_scan]
+cases = [
+  ["dengue", 10, false, false, "full", "N"],            # Excl03, first 30 days
+  ["dengue", 60, false, false, "full", "C"],            # B1, on no list
+  ["fracture", 5, true, false, "full", "C"],            # "except claims arising due to an accident"
+  ["hernia", 500, false, false, "full", "N"],           # list XXXI, 24 months
+  ["hernia", 800, false, true, "full", "C"],            # existing conditions wait only 24 months here; declared
+  ["diabetes", 500, false, true, "full", "N"],          # Excl01, 24 months
+  ["maternity", 800, false, false, "full", "N"],        # B21: "waiting period of 3 years"
+  ["maternity", 1200, false, false, "full", "U"],       # B21 pays up to a limit; Excl18 "stands deleted"
+  ["pancreatitis", 900, false, false, "full", "U"],     # list VIII is over, "Alcoholic pancreatitis" stays excluded
+  ["ligament", 300, true, false, "full", "C"],          # list V, "not be applicable for claims arising due to an accident"
+  ["obesity", 900, false, false, "full", "U"],          # B14 depends on the BMI
+  ["retina", 300, false, false, "day_care", "U"],       # list XVIII names only "Retinal detachment"
+  ["modern_treatment", 900, false, false, "full", "U"], # robotic yes, most stem cell therapy no
+  ["infertility", 2000, false, false, "full", "N"],     # Excl17
+]
+
+[ab_activ_one]
+cases = [
+  ["typhoid", 20, false, false, "full", "N"],           # Excl03
+  ["typhoid", 45, false, false, "full", "C"],
+  ["cataract", 500, false, false, "day_care", "N"],     # list 1, 24 months
+  ["cataract", 900, false, false, "day_care", "U"],     # D.2.6 "Femto Laser Surgeries", D.2.4 "multifocal lens"
+  ["appendicitis", 100, false, false, "full", "U"],     # list 5 names "Chronic Appendicitis", not an acute one
+  ["skin", 300, false, false, "full", "N"],             # list 7 "All Skin Diseases"
+  ["skin", 900, false, false, "full", "C"],
+  ["pancreatitis", 400, false, false, "full", "U"],     # list 5: "Pancreatitis | Surgical Treatment" only
+  ["varicose", 800, false, false, "day_care", "U"],     # D.2.6 "Radio Frequency (RF) probe for ablation"
+  ["diabetes", 500, false, true, "full", "N"],          # 3 years; Chronic Care is optional
+  ["hypertension", 800, false, true, "full", "N"],      # 3 years, not 2; the shorter wait is optional
+  ["mood_disorder", 200, false, false, "full", "C"],    # C.1.1.1 g "stress, anxiety, depression"
+  ["maternity", 2000, false, false, "full", "N"],       # Excl18, and no benefit pays for it
+  ["joint_replacement", 300, true, false, "full", "C"], # list 4, accidents are exempt
+]

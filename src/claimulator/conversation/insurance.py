@@ -1,7 +1,8 @@
 """Coverage and claims as chat replies. Fixed rules decide and calculate, and nothing here guesses.
 
-Besides the usual parts it uses "verdict" (a few words), "split" (the share of the policy in a bill:
-lowest | highest | bill, in paise) and "ask" (one question back).
+Besides the usual parts it uses "verdict" (a few words), "passed", "waiting" and "open" (one check of
+a verdict), "split" (the share of the policy in a bill: lowest | highest | bill, in paise) and "ask"
+(one question back). A step of a claim is a "row" that starts with its name and the reason for it.
 
 There is no interview. The reply uses what is known at once: a condition for every open point, or a
 range for every open figure. Then it asks the one question that would sharpen it most.
@@ -58,9 +59,7 @@ def _verdict(
     if verdict.outcome is Outcome.COVERED:
         turn.add("verdict", "Yes")
         turn.add("text", f"With what you told me, this policy covers {name}.")
-        for check in verdict.checks:
-            if check.evidence and check.key not in ("policy", "treatment"):
-                turn.add("bullet", check.text, check.evidence)
+        _passed(turn, verdict)
     elif not verdict.open_facts:
         blocking = next(c for c in verdict.checks if c.state is State.UNKNOWN and c.asks is None)
         turn.add("verdict", "Not certain")
@@ -71,7 +70,7 @@ def _verdict(
         # The person told us the time, and it is too short. Only an accident could change that.
         early = [c for c in verdict.checks if c.state is State.UNKNOWN and c.asks == "accident"]
         for check in early:
-            turn.add("text", check.text, check.evidence)
+            turn.add("waiting", check.text, check.evidence)
         rest = [c for c in _conditions(doc, verdict, treatment, session) if c[1] not in
                 [check.evidence for check in early]]  # fmt: skip
         if early:
@@ -81,11 +80,19 @@ def _verdict(
         if rest:
             turn.add("text", lead)
         for text, evidence in rest:
-            turn.add("bullet", text, evidence)
+            turn.add("open", text, evidence)
+        _passed(turn, verdict)
     assert doc.rules  # noqa: S101
     limit = doc.rules.sublimits.get(treatment.id)
     if limit and limit.known:
         turn.add("text", f"The most it pays: {limit.summary}", limit.evidence)
+
+
+def _passed(turn: Turn, verdict: Verdict) -> None:
+    for check in verdict.checks:
+        proven = check.state is State.PASS and check.evidence
+        if proven and check.key not in ("policy", "treatment"):
+            turn.add("passed", check.text, check.evidence)
 
 
 def _called(treatment: Treatment) -> str:
@@ -217,14 +224,16 @@ def _one(turn: Turn, case: _Case, total: int, what: str) -> None:
         "text",
         f"Of your {format_rupees(total)} bill{what}, the policy pays {result.text}. You pay {pays}.",
     )
-    turn.add("split", f"{low.insurer} | {high.insurer} | {total}")
+    turn.add("split", f"{low.insurer} | {high.insurer} | {total}", result.proof.get("cover", ()))
     columns = [low] if exact else [low, high]
-    turn.add("columns", " | ".join(["Step", "Amount"] if exact else ["Step", "Lowest", "Highest"]))
+    amounts = ["Amount"] if exact else ["Lowest", "Highest"]
+    turn.add("columns", " | ".join(["From the bill to the payout", *amounts]))
     turn.add("row", " | ".join(["Hospital bill", *[format_rupees(total)] * len(columns)]))
     for key, detail in _steps(columns):
         removed = [next((s.removed for s in c.steps if s.key == key), 0) for c in columns]
-        cells = [f"− {format_rupees(r)}" if r else "none" for r in removed]
-        turn.add("row", " | ".join([detail, *cells]), result.proof.get(key, ()))
+        cells = [f"−\u00a0{format_rupees(r)}" if r else "none" for r in removed]
+        name = _in_words(key, result) or detail
+        turn.add("row", " | ".join([name, *cells]), result.proof.get(key, ()))
     turn.add("row", " | ".join(["The policy pays", *(format_rupees(c.insurer) for c in columns)]))
     if causes := [CAUSES[c.key] for c in result.simulation.causes]:
         open_things = "one thing is" if len(causes) == 1 else "several things are"
@@ -262,7 +271,8 @@ def _only_if(turn: Turn, doc: Doc, treatment: Treatment, session: Session, sever
             return
     early = [c for c in verdict.checks if c.state is State.UNKNOWN and c.asks == "accident"]
     for check in early:
-        turn.add("text", f"{lead}It pays this only after an accident. {check.text}", check.evidence)
+        text = f"{lead}It pays this only after an accident. {check.text}"
+        turn.add("waiting", text, check.evidence)
     if early:
         return
     checks = tuple(c for c in verdict.checks if c.key not in ("stay", "special"))
@@ -270,7 +280,51 @@ def _only_if(turn: Turn, doc: Doc, treatment: Treatment, session: Session, sever
     if rest:
         turn.add("text", f"{lead}It pays this only if:")
     for text, evidence in rest:
-        turn.add("bullet", text, evidence)
+        turn.add("open", text, evidence)
+
+
+def _in_words(key: str, result: Estimate) -> str:
+    """A step as its name and the reason. It names only figures that hold for the whole range."""
+    case = result.base
+    match key:
+        case "non_medical":
+            return "Items the policy does not pay for: gloves, kits and other non-medical items."
+        case "room_limit" if case.ward_cap is not None:
+            return f"Room above the daily limit: {_per_day(case.ward_cap, case.bill.ward_days)}"
+        case "icu_limit" if case.icu_cap is not None:
+            return f"ICU above the daily limit: {_per_day(case.icu_cap, case.bill.icu_days)}"
+        case "ambulance" if case.ambulance_cap is not None:
+            most = format_rupees(case.ambulance_cap)
+            return f"Ambulance above its limit: the policy pays at most {most} for it."
+        case "proportionate":
+            return (
+                "Other charges, because of the room: the daily rate is above the limit, so the"
+                " policy pays only a part of the charges that go with the room."
+            )
+        case "room_share":
+            return (
+                "Higher room: the daily rate is above the limit, so the policy takes a fixed share"
+                " off the whole claim."
+            )
+        case "deductible":
+            return f"Deductible: you pay the first {format_rupees(case.deductible)} yourself."
+        case "copay":
+            open_share = any(cause.key == "zone_copay" for cause in result.simulation.causes)
+            share = "a fixed share" if open_share else f"{float(case.copay_percent):g}%"
+            return f"Your share (co-payment): you pay {share} of the claim yourself."
+        case "sublimit" if case.sublimit is not None:
+            most = format_rupees(case.sublimit)
+            return f"Limit for this treatment: the policy pays at most {most} for it."
+        case "cover":
+            left = format_rupees(case.cover_left)
+            return f"Limit of your cover: the policy pays at most {left} more this year."
+        case _:
+            return ""
+
+
+def _per_day(cap: int, days: int) -> str:
+    text = f"the policy pays at most {format_rupees(cap)} a day"
+    return f"{text}, so {format_rupees(cap * days)} for {days} days." if days > 1 else f"{text}."
 
 
 def _several(turn: Turn, cases: Sequence[_Case], total: int, what: str) -> None:

@@ -1,5 +1,6 @@
 """Chat turns. Most of them need no language model."""
 
+import re
 from datetime import date, timedelta
 
 import pytest
@@ -165,7 +166,7 @@ def test_a_coverage_question_gets_its_conditions_at_once_and_ends_covered():
     talk = chat()
     turn = talk.say("Is dengue covered?")
     assert outcomes(turn) == ["Unclear"]
-    assert sum(part.kind == "bullet" for part in turn.parts) >= 3  # no interview first
+    assert sum(part.kind == "open" for part in turn.parts) >= 3  # no interview first
     assert sum(part.kind == "ask" for part in turn.parts) == 1
     replies = {"days_covered": "5 years", "accident": "no", "pre_existing": "no", "stay": "2 days",
                "special": "no"}  # fmt: skip
@@ -195,6 +196,18 @@ def test_an_exclusion_needs_no_questions():
     assert outcomes(turn) == ["Not covered"]
     assert not any(part.kind == "ask" for part in turn.parts)
     assert any(part.sources for part in turn.parts)
+
+
+def test_each_check_of_a_verdict_shows_its_state_and_its_proof():
+    def checks(message):
+        shown = [p for p in chat().say(message).parts if p.kind in ("passed", "waiting", "open")]
+        assert all(part.sources for part in shown)
+        return [part.kind for part in shown]
+
+    # Eight months: the 30 days are over, the 24 months are not, and three things are open.
+    early = checks("Is cataract covered? I bought it 8 months ago")
+    assert early == ["waiting", "open", "open", "open", "passed"]
+    assert checks("Is maternity covered?") == []  # beside a "No", a tick would mislead
 
 
 def test_not_sure_is_never_covered():
@@ -251,6 +264,22 @@ def test_a_claim_is_a_range_at_once_and_exact_after_one_reply():
     assert "₹2,00,000" in turn.text
     assert any(part.kind == "split" for part in turn.parts)
     assert any(part.kind == "row" and part.sources for part in turn.parts)
+
+
+@pytest.mark.parametrize("name", ["arogya_digit", "care_supreme", "new_india_mediclaim"])
+@pytest.mark.parametrize("cover", ["5 lakh", "1 lakh"])
+def test_the_steps_of_a_claim_lead_from_the_bill_to_the_payout(name, cover):
+    talk = chat(name)
+    turn = talk.say(f"How much of my bill will they pay for cataract? {CHARGES}, cover {cover}")
+    while turn:
+        rows = [part.text.split(" | ") for part in turn.parts if part.kind == "row"]
+        for amounts in list(zip(*rows, strict=True))[1:]:
+            paise = [read.read_amount(a) or 0 for a in amounts]
+            assert paise[0] - sum(paise[1:-1]) == paise[-1], amounts
+        steps = [row[0] for row in rows[1:-1]]
+        assert steps
+        assert all(re.match(r"[^:.]{2,44}: \S", step) for step in steps), steps  # name and reason
+        turn = talk.say("No") if talk.session.asking else None
 
 
 def test_what_if_changes_one_fact_and_keeps_the_rest():

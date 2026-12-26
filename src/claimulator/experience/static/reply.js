@@ -20,10 +20,13 @@ export function exchange(text) {
   const words = el("span", {}, "Looking through your documents");
   const extra = el("span", {});
   const passages = el("div", { className: "passages", "aria-hidden": "true" });
-  const status = el("div", { className: "status" }, el("p", {}, words, extra), passages);
+  const clock = el("span", { className: "clock", "aria-hidden": "true" });
+  const status = el("div", { className: "status" }, el("p", {}, words, extra, clock), passages);
   reply.append(status);
   const node = el("article", { className: "turn" }, el("h2", { className: `said${text.length > 180 ? " long" : ""}` }, text), reply);
-  const clear = () => status.remove();
+  const since = Date.now();
+  const tick = setInterval(() => { const s = Math.floor((Date.now() - since) / 1000); if (s > 3) clock.textContent = `${s} s`; }, 1000);
+  const clear = () => { clearInterval(tick); status.remove(); };
   let shown = 0;
   return {
     node,
@@ -50,36 +53,45 @@ export function exchange(text) {
 
 // A passage of the document as a slip of paper: the letter of its document, the page, and the words.
 function passage(place, chosen, onclick) {
-  const [first, second] = label(place).split(" ");
   const whole = place.quote.replace(/\s+/g, " ").trim();
   return el(onclick ? "button" : "div", { type: onclick ? "button" : null, className: `passage ${ink(place.document)}${chosen ? " chosen" : ""}`, onclick },
-    el("span", { className: "where" }, el("span", { className: "mark" }, el("i", {}, first), second), el("span", { className: "title" }, place.heading ?? "")),
+    el("span", { className: "where" }, el("span", { className: "mark" }, ...label(place)), el("span", { className: "title" }, place.heading ?? "")),
     el("span", { className: "words" }, el("span", {}, whole.length > 220 ? `${whole.slice(0, 220)}…` : whole)));
 }
 
-const label = (place) => (docs.length > 1 ? `${letter(place.document)} ${place.page}` : `p. ${place.page}`);
+const label = (place) => [docs.length > 1 && el("i", {}, letter(place.document)), `p. ${place.page}`].filter(Boolean);
 const inside = (node) => (node.lastElementChild?.classList.contains("status") ? node.children[node.children.length - 2] : node.lastElementChild);
+
+// The state of one check, in words and as a sign. The colour only repeats it.
+const CHECKS = { passed: "Fine", waiting: "Too early", open: "To check" };
+const SUBJECT = /^([^:.]{2,44}):\s+(?=\S)/;
 
 function draw(reply, part, live) {
   const last = inside(reply);
   const { kind } = part;
   if (kind === "bullet") {
     const list = last?.tagName === "UL" && !last.className ? last : reply.appendChild(el("ul"));
-    const subject = part.text.match(/^([^:.]{2,44}):\s+(?=\S)/);
+    const subject = part.text.match(SUBJECT);
     const item = el("li", {}, subject && el("b", {}, `${subject[1]}: `));
     write(item, subject ? part.text.slice(subject[0].length) : part.text, part.sources, live);
     list.append(item);
+  } else if (CHECKS[kind]) {
+    const list = last?.className === "checks" ? last : reply.appendChild(el("ul", { className: "checks" }));
+    const words = el("div", {});
+    write(words, part.text, part.sources, live);
+    list.append(el("li", { className: kind }, el("span", { className: "sign" }, CHECKS[kind], el("span", { className: "sr" }, ": ")), words));
   } else if (kind === "columns" || kind === "row") {
     const table = last?.className === "sheet" ? last.firstChild : reply.appendChild(el("div", { className: "sheet", tabIndex: 0, role: "region", "aria-label": "Table" }, el("table"))).firstChild;
     const line = row(part, live);
-    table.append(line);
+    (kind === "columns" ? table.createTHead() : table.tBodies[0] ?? table.createTBody()).append(line);
+    if (line.querySelector(".why")) table.classList.add("steps");
     // A heading stands above its figures on the same side.
     line.querySelectorAll("td.n").forEach((cell) => table.tHead?.rows[0].cells[cell.cellIndex]?.classList.add("n"));
   } else if (kind === "run" && last?.tagName === "P") {
     last.append(" ");
     write(last, part.text, part.sources, live);
   } else if (kind === "split") {
-    reply.append(split(part.text));
+    reply.append(split(part));
   } else {
     const [tag, className] = { heading: ["h3", ""], quote: ["blockquote", part.sources[0] ? ink(part.sources[0].document) : ""], verdict: ["p", `verdict ${TONE[part.text] ?? "maybe"}`], ask: ["p", "question"] }[kind] ?? ["p", ""];
     const node = reply.appendChild(el(tag, { className }));
@@ -114,11 +126,10 @@ function marks(sources, words) {
   }
   return [...pages.values()].map((place) => {
     if (!place.document) return el("span", { className: "small" }, " (source removed)");
-    const text = label(place).split(" ");
     const button = el("button", {
       type: "button", className: `mark ${ink(place.document)}`, "aria-label": `Source: ${named(place.document)}, page ${place.page}`,
-      onclick: () => { clearTimeout(timer); peek(place, button); },
-    }, el("i", {}, text[0]), text[1]);
+      onclick: (event) => { clearTimeout(timer); peek(place, button, event.detail === 0); },
+    }, ...label(place));
     const light = (on) => { words.className = on ? `lit ${ink(place.document)}` : ""; };
     let timer;
     button.addEventListener("pointerenter", (event) => { light(true); if (event.pointerType === "mouse") timer = setTimeout(() => peek(place, button), 260); });
@@ -137,25 +148,41 @@ function row(part, live) {
   const line = el("tr", { className: live ? "fresh" : "" }, ...cells.map((text, n) => {
     const figure = n > 0 && FIGURE.test(text.trim());
     const cell = el(head || n === 0 ? "th" : "td", { scope: head ? "col" : n === 0 ? "row" : null, className: figure ? "n" : "" });
-    const words = el("span", {}, text);
-    cell.append(words, ...marks(part.cells.length ? part.cells[n - 1] ?? [] : n === 0 ? part.sources : [], words));
+    const subject = !head && n === 0 && text.match(SUBJECT); // a step: its name, and the reason below
+    const words = el("span", {}, subject ? text[subject[0].length].toUpperCase() + text.slice(subject[0].length + 1) : text);
+    const place = subject ? cell.appendChild(el("span", { className: "why" })) : cell;
+    if (subject) cell.prepend(el("b", {}, subject[1]), el("span", { className: "sr" }, ": "));
+    place.append(words, ...marks(part.cells.length ? part.cells[n - 1] ?? [] : n === 0 ? part.sources : [], words));
     return cell;
   }));
-  return head ? el("thead", {}, line) : el("tbody", {}, line);
+  return line;
 }
 
-function split(text) {
+// A bill as one bar. The part of the insurer has the colour of its policy. What is still open is
+// striped, so a range is never drawn as a promise.
+function split({ text, sources }) {
   const [low, high, bill] = text.split(" | ").map(Number);
-  const rupees = (paise) => `₹${(paise / 100).toLocaleString("en-IN", { minimumFractionDigits: paise % 100 ? 2 : 0 })}`;
-  const bar = el("div", { className: "bar", role: "img", "aria-label": `The policy pays ${rupees(low)}${high > low ? ` to ${rupees(high)}` : ""} of ${rupees(bill)}` });
-  for (const [name, share] of [["pays", low], ["open", high - low]]) {
-    const piece = el("span", { className: name });
-    piece.style.width = `${(share / bill) * 100}%`;
-    bar.append(piece);
-  }
-  const range = (a, b) => (a === b ? rupees(a) : `${rupees(a)} – ${rupees(b)}`);
-  const side = (name, amount) => el("span", {}, el("span", {}, name), el("b", {}, amount));
-  return el("div", { className: "split" }, el("p", { "aria-hidden": "true" }, side("The policy pays", range(low, high)), side("You pay", range(bill - high, bill - low))), bar);
+  const percent = (paise) => Math.max(paise > 0 ? 1 : 0, Math.min(paise < bill ? 99 : 100, Math.round((paise / bill) * 100)));
+  const [least, most] = [percent(low), percent(high)]; // the other shares follow, so that all add up to 100
+  const range = (a, b, show) => (a === b ? [show(a)] : [show(a), " to ", show(b)]);
+  const amount = (paise) => el("span", {}, `₹${Math.floor(paise / 100).toLocaleString("en-IN")}`, paise % 100 > 0 && el("small", {}, `.${String(paise % 100).padStart(2, "0")}`));
+  const parts = [["pays", "Paid either way", low, least], ["unsure", "Not certain yet", high - low, most - least], ["yours", "Yours either way", bill - high, 100 - most]].filter(([, , paise]) => paise > 0);
+  const said = (paise) => amount(paise).textContent;
+  const bar = el("div", { className: "bar", role: "img", "aria-label": `The bill of ${said(bill)}. ${parts.map(([kind, name, paise, share]) => `${high > low ? name : { pays: "Insurer pays", yours: "You pay" }[kind]}: ${said(paise)}, ${share}%`).join(". ")}` },
+    ...parts.map(([kind, name, paise, share]) => {
+      const piece = el("span", { className: kind, title: `${said(paise)}, ${share}% of the bill` }, share > 9 && (kind === "unsure" ? el("b", {}, `${share}%`) : `${share}%`));
+      piece.style.flexGrow = paise / bill;
+      return piece;
+    }));
+  const side = (kind, name, a, b, from, to, places) => {
+    const words = el("span", {}, name);
+    return el("div", {}, el("p", { className: `key ${kind}` }, words, ...marks(places, words)), el("p", { className: "amount" }, ...range(a, b, amount)),
+      el("p", { className: "share" }, ...range(from, to, (n) => `${n}%`), " of the bill"));
+  };
+  return el("div", { className: `split ${ink(sources[0]?.document)}` },
+    el("div", { className: "sides" }, side("pays", "Insurer pays", low, high, least, most, sources), side("yours", "You pay", bill - high, bill - low, 100 - most, 100 - least, [])),
+    bar,
+    high > low && el("ul", { className: "legend" }, ...parts.map(([kind, name, paise]) => el("li", { className: `key ${kind}` }, `${name}: `, amount(paise)))));
 }
 
 function after(reply, data, onReply) {
@@ -174,14 +201,37 @@ function after(reply, data, onReply) {
   if (onReply && data.suggestions.length) {
     reply.append(el("div", { className: "replies" }, ...data.suggestions.map((text) => el("button", { type: "button", onclick: () => onReply(text) }, text))));
   }
+  const paper = el("button", { type: "button", onclick: () => print(node, reply, data) }, icon(PAPER), "Print");
   const copy = el("button", { type: "button", onclick: async () => {
     await navigator.clipboard.writeText(plain(data));
     copy.textContent = "Copied";
     setTimeout(() => { copy.replaceChildren(icon(COPY), "Copy"); }, 1500);
   } }, icon(COPY), "Copy");
-  (node ?? reply).append(el("div", { className: "tools" }, copy));
+  (node ?? reply).append(el("div", { className: "tools" }, copy, paper));
 }
 
+// One question on paper, for the hospital desk. The marks cannot be pressed there, so the lines of the
+// documents follow in full.
+function print(node, reply, data) {
+  const places = new Map(data.parts.flatMap((part) => [...part.sources, ...part.cells.flat()]).filter((p) => p.document).map((p) => [`${p.document} ${p.page} ${p.quote}`, p]));
+  const day = new Date().toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" });
+  const paper = el("section", { className: "paper" },
+    places.size > 0 && el("h3", {}, "What the documents say"),
+    ...[...places.values()].map((p) => el("div", {}, el("b", {}, docs.length > 1 && `${letter(p.document)}: `, `${named(p.document)}, page ${p.page}`), el("blockquote", {}, p.quote.replace(/\s+/g, " ").trim()))),
+    el("p", { className: "small" }, `Printed from Claimulator on ${day}. Answers can be wrong. The insurer decides.`));
+  // "No" says little on its own, so the questions that led to it stand above it.
+  const before = el("div", { className: "before" });
+  for (let turn = node.previousElementSibling; turn?.querySelector(".question"); turn = turn.previousElementSibling) {
+    before.prepend(el("p", {}, turn.querySelector(".said").textContent), el("p", {}, turn.querySelector(".question").textContent));
+  }
+  node.prepend(before);
+  reply.append(paper);
+  node.classList.add("printing");
+  addEventListener("afterprint", () => { before.remove(); paper.remove(); node.classList.remove("printing"); }, { once: true });
+  window.print();
+}
+
+const PAPER = "M6 7V3.5h8V7M6 14H3.5V7h13v7H14M6 11.5h8v5H6z";
 const COPY = "M7 7V3.5h9.5V13H13M3.5 7H13v9.5H3.5z";
 function icon(path) {
   const NS = "http://www.w3.org/2000/svg";
@@ -195,5 +245,5 @@ function icon(path) {
 }
 
 const plain = (data) => data.parts.filter((p) => p.kind !== "split").map((p, n) =>
-  (n === 0 ? "" : p.kind === "run" ? " " : ["bullet", "row"].includes(p.kind) ? "\n" : "\n\n")
-  + (p.kind === "bullet" ? `- ${p.text}` : ["row", "columns"].includes(p.kind) ? p.text.replaceAll(" | ", "\t") : p.text)).join("");
+  (n === 0 ? "" : p.kind === "run" ? " " : ["bullet", "row", ...Object.keys(CHECKS)].includes(p.kind) ? "\n" : "\n\n")
+  + (p.kind === "bullet" ? `- ${p.text}` : CHECKS[p.kind] ? `- ${CHECKS[p.kind]}: ${p.text}` : ["row", "columns"].includes(p.kind) ? p.text.replaceAll(" | ", "\t") : p.text)).join("");

@@ -96,16 +96,22 @@ function drawTray() {
 
 // --- Menus -------------------------------------------------------------------------------------
 
+let opener = null;
+
 function show(menu, anchor) {
-  menu.showPopover();
+  opener?.removeAttribute("aria-expanded");
+  opener = anchor;
+  anchor.setAttribute("aria-expanded", "true");
+  menu.showPopover({ source: anchor });
   const at = anchor.getBoundingClientRect();
   const { offsetWidth: w, offsetHeight: h } = menu;
-  menu.style.left = `${Math.max(12, Math.min(at.left, document.documentElement.clientWidth - w - 12))}px`;
+  menu.style.left = `${Math.max(12, Math.min(at.left, document.body.clientWidth - w - 12))}px`;
   const above = at.top - h - 8;
   const below = at.bottom + 8;
   menu.style.top = `${above > 8 && (menu.id === "menu" || below + h > innerHeight - 8) ? above : Math.min(below, Math.max(8, innerHeight - h - 8))}px`;
 }
 
+for (const id of ["peek", "menu"]) $(id).addEventListener("toggle", (event) => { if (event.newState === "closed" && !document.querySelector(":popover-open")) opener?.removeAttribute("aria-expanded"); });
 addEventListener("scroll", () => $("peek").matches(":popover-open") && $("peek").hidePopover(), { passive: true });
 
 function aboutDocument(doc, anchor) {
@@ -189,7 +195,8 @@ function crop(place) {
   return frame;
 }
 
-export function peek(place, anchor) {
+// With the keyboard the focus goes into the cut-out. Escape brings it back to the mark.
+export function peek(place, anchor, enter = false) {
   const flags = place.marks ?? [];
   const cut = crop({ ...place, anchor });
   const words = el("blockquote", { className: cut ? "sr" : "" }, place.quote);
@@ -200,6 +207,7 @@ export function peek(place, anchor) {
     place.heading && el("span", { className: "small" }, place.heading.slice(0, 90)),
     ...flags.map((flag) => el("span", { className: "flag" }, flag)), words)].filter(Boolean));
   show($("peek"), anchor);
+  if (enter) $("peek").querySelector(".open")?.focus();
 }
 
 export function openPage(id, page, boxes) {
@@ -207,13 +215,15 @@ export function openPage(id, page, boxes) {
   if (!doc) return;
   const dialog = $("page");
   const go = (to) => openPage(id, to, boxes);
+  const at = dialog.contains(document.activeElement) ? document.activeElement.ariaLabel : null;
   dialog.replaceChildren(
-    el("div", { className: "bar-top" }, el("p", {}, `${doc.name}, page ${page} of ${doc.pages}`),
+    el("div", { className: "bar-top" }, el("p", { role: "status" }, el("span", { className: "title" }, doc.name), el("span", {}, `page ${page} of ${doc.pages}`)),
       el("button", { type: "button", "aria-label": "Page before", disabled: page <= 1, onclick: () => go(page - 1) }, "←"),
       el("button", { type: "button", "aria-label": "Next page", disabled: page >= doc.pages, onclick: () => go(page + 1) }, "→"),
       el("button", { type: "button", onclick: () => dialog.close() }, "Close")),
     leaf({ document: id, page, boxes }, page, (box) => box.querySelector("i")?.scrollIntoView({ block: "center", behavior: "instant" })));
   if (!dialog.open) dialog.showModal();
+  if (at) (dialog.querySelector(`[aria-label="${at}"]:enabled`) ?? dialog.querySelector("button:last-child")).focus(); // it was drawn anew
   dialog.scrollTop = 0;
 }
 

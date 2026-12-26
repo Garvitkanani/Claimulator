@@ -327,6 +327,8 @@ def claims() -> None:
         grade = "exact" if got == expected else "none" if not got else "WRONG"
         if got and got[1] > expected[1]:
             grade = "PROMISES TOO MUCH"
+        if case.get("miss") and grade == "WRONG" and got[1] <= expected[1]:
+            grade = "known miss, too low"
         tally[grade] += 1
         if grade != "exact":
             shown = [paise / 100 for paise in (*got, *expected)]

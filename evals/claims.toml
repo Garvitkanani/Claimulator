@@ -202,3 +202,114 @@ say = ["cover 5 lakh, cataract 60,000 how much do they pay"]
 low = "40000 * 95/100"
 high = "40000"
 why = "at most 40,000 an eye. The policy does not say if the co-pay comes before or after this cap"
+
+# --- ReAssure 2.0, Tata AIG MediCare Premier and Activ One MAX ---
+[[claim]]
+policy = "reassure_2"
+say = ["My cover is 10 lakh. My schedule shows no deductible, no co-payment and no changed room type. Room 9,000 a day for 4 days, surgeon 70,000, medicines 30,000. How much of this bill will the policy pay?"]
+low = "136000"
+high = "136000"
+why = "36000+70000+30000 = 136000. No room limit (4.2.1), nothing to deduct."
+[[claim]]
+policy = "reassure_2"
+say = ["My cover is 10 lakh. I do not know if I have the Safeguard. Room 8,000 a day for 2 days, doctor 25,000, medicines 12,000, gloves 4,000. How much of this bill will the policy pay?"]
+low = "53000"
+high = "57000"
+why = "16000+25000+12000+4000 = 57000. Gloves are on List I: paid only with Safeguard (4.16.1). Without it 57000-4000 = 53000."
+[[claim]]
+policy = "reassure_2"
+say = ["My cover is 10 lakh. My deductible is 50,000 and this is my first bill this year. Room 10,000 a day for 3 days, surgeon 90,000, tests 15,000. How much of this bill will the policy pay?"]
+low = "85000"
+high = "85000"
+why = "30000+90000+15000 = 135000. Aggregate deductible (4.18): 135000-50000 = 85000."
+[[claim]]
+policy = "reassure_2"
+say = ["My cover is 5 lakh. My schedule shows a co-payment of 10%. ICU 20,000 a day for 2 days, doctor 35,000, medicines 45,000. How much of this bill will the policy pay?"]
+low = "108000"
+high = "108000"
+why = "40000+35000+45000 = 120000. ICU has no daily limit (4.21). Co-payment 10% = 12000 (4.19). 120000-12000 = 108000."
+[[claim]]
+policy = "reassure_2"
+say = ["My cover is 10 lakh. My deductible is 1 lakh. My schedule shows a co-payment of 20%. Room 10,000 a day for 5 days, surgeon 2,50,000, medicines 1,00,000. How much of this bill will the policy pay?"]
+low = "220000"
+high = "240000"
+why = "50000+250000+100000 = 400000. The policy does not say which comes first. Deductible first: 300000-60000 = 240000. Co-payment first: 320000-100000 = 220000."
+[[claim]]
+policy = "reassure_2"
+say = ["My cover is 5 lakh. I bought the policy this year and never had a claim. Room 10,000 a day for 5 days, surgeon 4,00,000, medicines 2,00,000. How much of this bill will the policy pay?"]
+low = "500000"
+high = "500000"
+why = "50000+400000+200000 = 650000. ReAssure+ starts only after the first paid claim (4.7.1) and there is no Booster+ yet. So the limit is the base cover of 500000."
+[[claim]]
+policy = "tata_medicare_scan"
+say = ["My cover is 5 lakh. Room 6,000 a day for 4 days, surgeon 40,000, medicines 20,000. How much will the policy pay?"]
+low = "84000"
+high = "84000"
+why = "6000*4 = 24000. 24000+40000+20000 = 84000. No room limit, co-payment or deductible in the wording. Below 500000."
+[[claim]]
+policy = "tata_medicare_scan"
+say = ["My cover is 10 lakh. Caesarean delivery of a boy after 4 years with this policy: room 5,000 a day for 3 days, surgeon 60,000, operation theatre 20,000, medicines 15,000. How much will the policy pay?"]
+low = "50000"
+high = "50000"
+why = "5000*3 = 15000. 15000+60000+20000+15000 = 110000. B21, up to Rs. 50 Lacs: at most 50000."
+[[claim]]
+policy = "tata_medicare_scan"
+say = ["My cover is 1 crore. Caesarean delivery of a boy after 4 years with this policy: room 10,000 a day for 4 days, surgeon 90,000, medicines 20,000. How much will the policy pay?"]
+low = "100000"
+high = "100000"
+why = "10000*4 = 40000. 40000+90000+20000 = 150000. B21, Rs.75 Lacs to Rs.3 Crore: at most 100000."
+[[claim]]
+policy = "tata_medicare_scan"
+say = ["My cover is 10 lakh. Caesarean delivery of a girl after 4 years with this policy: room 5,000 a day for 3 days, surgeon 60,000, operation theatre 20,000, medicines 15,000. How much will the policy pay?"]
+low = "60000"
+high = "60000"
+why = "15000+60000+20000+15000 = 110000. B21 for a girl child: at most 60000. The pack can only hold 50000."
+miss = "The reply gives the lower limit of ₹50,000 and names the higher one in a note."
+[[claim]]
+policy = "tata_medicare_scan"
+say = ["My cover is 5 lakh. Room 8,000 a day for 5 days, doctor 50,000, medicines 30,000, gloves and masks 6,000. How much will the policy pay?"]
+low = "120000"
+high = "126000"
+why = "8000*5 = 40000. 40000+50000+30000 = 120000. B12 pays listed consumables, but the list is only on the website: 0 to 6000 more."
+[[claim]]
+policy = "tata_medicare_scan"
+say = ["My cover is 5 lakh. ICU 25,000 a day for 6 days, surgeon 3,00,000, medicines 1,50,000. This is my first claim this year. How much will the policy pay?"]
+low = "500000"
+high = "500000"
+why = "25000*6 = 150000. 150000+300000+150000 = 600000. Cover 500000. B7: restore does not trigger for the first claim."
+[[claim]]
+policy = "ab_activ_one"
+say = ["My cover is 10 lakh. Room 12,000 a day for 4 days, surgeon 70,000, medicines 30,000. How much will the policy pay?"]
+low = "148000"
+high = "148000"
+why = "12000*4 = 48000. 48000+70000+30000 = 148000. Room: actuals up to the sum insured."
+[[claim]]
+policy = "ab_activ_one"
+say = ["My cover is 5 lakh. Room 5,000 a day for 3 days, surgeon 40,000, medicines 15,000, gloves and masks 4,000. How much will the policy pay?"]
+low = "70000"
+high = "74000"
+why = "5000*3 = 15000. 15000+40000+15000 = 70000. Claim Protect pays the 4000 if the schedule lists it."
+[[claim]]
+policy = "ab_activ_one"
+say = ["My cover is 10 lakh and my deductible is 25,000. Room 7,000 a day for 5 days, surgeon 80,000, medicines 35,000. How much will the policy pay?"]
+low = "125000"
+high = "125000"
+why = "7000*5 = 35000. 35000+80000+35000 = 150000. 150000-25000 = 125000."
+[[claim]]
+policy = "ab_activ_one"
+say = ["My cover is 10 lakh and my co-pay is 10%. Room 5,000 a day for 4 days, surgeon 60,000, medicines 20,000. How much will the policy pay?"]
+low = "90000"
+high = "90000"
+why = "5000*4 = 20000. 20000+60000+20000 = 100000. 10% outside the preferred network = 10000. 100000-10000 = 90000."
+[[claim]]
+policy = "ab_activ_one"
+say = ["My cover is 5 lakh and my deductible is 25,000. Room 20,000 a day for 5 days, surgeon 3,50,000, medicines 1,50,000. How much will the policy pay?"]
+low = "475000"
+high = "500000"
+why = "20000*5 = 100000. 100000+350000+150000 = 600000. Deductible first: 575000, then the cover 500000. Cover first: 500000-25000 = 475000. The wording does not give the order in full."
+[[claim]]
+policy = "ab_activ_one"
+say = ["My cover is 3 lakh. ICU 20,000 a day for 5 days, surgeon 2,00,000, medicines 1,00,000. This is my first claim with this policy. How much will the policy pay?"]
+low = "300000"
+high = "300000"
+why = "20000*5 = 100000. 100000+200000+100000 = 400000. Cover 300000. C.10 b: Super Reload is not for the first claim."
