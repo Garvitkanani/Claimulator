@@ -503,6 +503,10 @@ def check(
             why += " The limit is the higher of two amounts, so name both."
         return _quotes(proof, why)
 
+    asks_limit = _OPEN.search(question) or re.search(r"\blimit\b", question, re.IGNORECASE)
+    asks_limit = asks_limit and not _CLOSED.search(question)
+    if asks_limit and said:  # "Which limit?" - "Yes, it is ₹5,000." This yes promises nothing
+        text = _START.sub(lambda m: m[1].upper(), text)
     problem = (
         too_high(text, quotes, sum_insured)
         or more_than_the_bill(text, question, sum_insured)
@@ -512,8 +516,7 @@ def check(
     )
     if problem:
         return _quotes(proof, problem)
-    if _OPEN.search(question) and not _CLOSED.search(question):
-        # "How long is the wait?" - "No, it is 12 months."
+    if asks_limit:  # "How long is the wait?" - "No, it is long."
         text = _START.sub(lambda m: m[1].upper(), text)
     text = re.sub(r"^yes, (?=there (?:is|are) no\b)", "No, ", text, flags=re.IGNORECASE)
     gives = [p.clause for p in proof if p.clause.kind not in _LIMITS_COVER and not p.fact]
@@ -552,7 +555,8 @@ def _false_promise(
         limited = kinds & _LIMITS_COVER or any(
             _NEGATIVE.search(_COUNT.sub(" ", p.fact or p.quote)) for p in proof
         )
-        if limited and not _LIMITED.search(text):
+        asks_most = _MOST.search(question) and not _CLOSED.search(question)
+        if limited and not asks_most and not _LIMITED.search(text):
             return "It promises cover without the policy's condition."
         # One exclusion that does not apply leaves all others open: "Dengue is new, so yes."
         denies = _NO.match(text) or _REFUSAL.search(text)
@@ -717,6 +721,7 @@ _NO = re.compile(r"no\b", re.IGNORECASE)
 _SPARED = re.compile(  # "No, he does not have to pay a share"
     r"^no\b.{0,60}\bnot (?:have to|need to|be required to) (?:pay|bear)\b", re.IGNORECASE
 )
+_MOST = re.compile(r"\b(?:limit|maximum|max|most)\b", re.IGNORECASE)  # asks how much, not whether
 _PLAIN_NO = re.compile(r"no\s*[.,;:–—-]", re.IGNORECASE)  # and not "No waiting period applies"
 _ASKS_COVER = re.compile(
     r"\b(?:cover\w*|paid|pay for|they pay|payable|claim|allowed)\b", re.IGNORECASE

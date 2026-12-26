@@ -991,3 +991,13 @@ def test_two_daily_prices_in_the_question_give_the_payment_and_the_bill() -> Non
         "20000",
     }
     assert not worked_out("You get 30,000.", {"30000"}, question, [quote], None)
+
+
+def test_the_yes_before_a_limit_is_no_promise() -> None:
+    limit = clause("Cataract: at most Rs. 50,000 for each eye.", kind=Kind.WAITING)
+    reply = check(
+        [1], "Yes, the limit is ₹50,000 per eye.", "Cataract limit per eye", sentences(limit)
+    )
+    assert reply.text == "The limit is ₹50,000 per eye."
+    asked = "Is cataract covered?"
+    assert not check([1], "Yes, it is covered up to ₹50,000.", asked, sentences(limit)).in_words
