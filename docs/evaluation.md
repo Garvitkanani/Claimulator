@@ -369,6 +369,20 @@ documents:
 The other questions still go to all documents. A question that finds nothing in one document is asked again over all of them. The
 rule was tuned on these same questions.
 
+Claims and cover questions never go by the best search result, so that they keep their policy.
+
+## Found by a last look at the running app
+
+No test set had shown these. All are repaired and have tests:
+
+- "What if the room was 4,000 a day?" after a bill of five days counted one day. The model reads such a message, and the days stood
+  only in the bill. The app said ₹1,15,900 in place of ₹1,31,100.
+- A new claim for another illness took over the days of the last stay. And the number of days, once asked for, was not
+  multiplied with the price for one day.
+- A page cut-out stayed empty when the page scrolled just after the click.
+- The same policy, added twice, was saved twice, and the second copy did not know what the person had said.
+- The sum insured was told to the model in a question about a rental contract, and it then found no answer.
+
 ## Scans
 
 A 25-page policy was turned into slightly tilted, compressed page photos and read with OCR. This took
