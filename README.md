@@ -8,6 +8,7 @@
   <img src="https://img.shields.io/badge/runs-100%25%20locally-0d6b43" alt="Runs fully locally">
   <img src="https://img.shields.io/badge/graphics%20memory-4%20GB-7c5300" alt="4 GB of graphics memory">
   <img src="https://img.shields.io/badge/Windows-11-5a657a" alt="Windows 11">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/licence-MIT-5a657a" alt="MIT licence"></a>
 </p>
 
 Claimulator is a private chat about your own documents. Drop in a health policy, a hospital bill or a contract, and
@@ -125,7 +126,9 @@ uv run python -m evals.run answers --split blind_3 --name mine
 Claimulator gives estimates, not guarantees. The insurer decides every claim. It is not medical, legal or financial
 advice, and it has no connection to the insurers named here. Word files are not supported yet: save them as PDF first.
 
-No licence has been chosen yet, so all rights are reserved for now. The downloaded models and libraries keep their own
-licences.
+## Licence
+
+[MIT](LICENSE). The downloaded models and libraries keep their own licences, and the short policy quotes in the rule packs
+and tests belong to their insurers.
 
 <p align="center">Built by <a href="https://github.com/Garvitkanani">Garvitkanani</a></p>

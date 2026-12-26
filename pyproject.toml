@@ -4,7 +4,9 @@ version = "0.1.0"
 description = "A private, fully local chat about your documents that also simulates health-insurance claims."
 readme = "README.md"
 requires-python = ">=3.13,<3.14"
-# No licence has been chosen yet. Until then, do not add copyleft dependencies.
+license = "MIT"
+license-files = ["LICENSE"]
+# Do not add copyleft dependencies.
 dependencies = [
     "fastapi>=0.168,<0.169",
     "uvicorn>=0.58,<0.59",
