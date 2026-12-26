@@ -43,6 +43,7 @@ packages = ["src/claimulator"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["."]
 addopts = "-q --strict-markers -m 'not model'"
 markers = [
     "corpus: needs the public policy PDFs in var/corpus",
