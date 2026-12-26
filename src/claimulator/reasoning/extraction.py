@@ -107,7 +107,7 @@ def _waits(document: Document, term: Term) -> tuple[WaitRule, ...]:
         return ()
     listed: dict[int, dict[str, Evidence]] = {}
     for treatment in treatments().values():
-        words = "|".join(re.escape(word) for word in treatment.words)
+        words = "|".join(re.escape(word) for word in (*treatment.words, *treatment.listed_as))
         for found in re.compile(rf"\b(?:{words})s?\b", re.IGNORECASE).finditer(
             text, start.end(), stop
         ):

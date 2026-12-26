@@ -39,7 +39,7 @@ from claimulator.storage.vault import VaultError
 # The figure comes from docs/evaluation.md. Update both together.
 _ACCIDENT = re.compile(r"\baccident|\binjur|\bcrash|\bfell\b|\bfall\b", re.IGNORECASE)
 UNCHECKED = (
-    "This policy is not one of the four I know well. In our tests on such policies, about one answer"
+    "This policy is not one that I know well. In our tests on such policies, about one answer"
     " in five was wrong, so please check the source."
 )
 NOTHING_YET = (

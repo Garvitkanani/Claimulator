@@ -1,4 +1,5 @@
 # Treatments the app recognises by itself. `words` are what people write.
+# `listed_as` holds the words of waiting lists where those differ. A message is never searched for them.
 # `exclusion` names an IRDAI standard exclusion. "always" excludes the treatment. "depends" means
 # the exclusion has conditions that a person must check.
 
@@ -68,6 +69,7 @@ words = ["retina", "retinal detachment"]
 [hernia]
 name = "Hernia surgery"
 words = ["hernia"]
+listed_as = ["hernioplasty", "herniorraphy", "herniorrhaphy"]
 [hydrocele]
 name = "Hydrocele"
 words = ["hydrocele"]
@@ -80,24 +82,30 @@ words = ["pilonidal"]
 [gallstones]
 name = "Gallstones or gall bladder surgery"
 words = ["gallstone", "gall stone", "gall bladder stone", "gallbladder stone", "gall bladder", "gallbladder", "cholecystectomy", "cholecystitis"]
+listed_as = ["stones in biliary", "calculi of gall", "bile duct"]
 [kidney_stones]
 name = "Kidney or urinary stones"
 words = ["kidney stone", "ureteric stone", "urinary stone", "lithotripsy", "bladder stone"]
+listed_as = ["stones in urinary", "stone in urinary", "stones in the urinary", "calculi in urinary", "biliary and urinary", "renal calculi", "calculus of urinary"]
 [ulcer]
 name = "Stomach ulcer"
 words = ["stomach ulcer", "gastric ulcer", "duodenal ulcer", "peptic ulcer"]
+listed_as = ["ulcer and erosion", "ulcer & erosion", "ulcer, erosion", "erosion or ulcer", "erosions or ulcer"]
 [prostate]
 name = "Enlarged prostate"
 words = ["prostate", "bph"]
+listed_as = ["prostatic"]
 [hysterectomy]
 name = "Uterus removal (hysterectomy)"
 words = ["hysterectomy", "uterus removal", "prolapsed uterus", "uterine prolapse"]
 [fibroids]
 name = "Fibroids"
 words = ["fibroid", "myomectomy", "myoma"]
+listed_as = ["fibromyoma"]
 [ovarian_cyst]
 name = "Ovarian cyst"
 words = ["ovarian cyst", "pcod", "pcos"]
+listed_as = ["polycystic ovarian", "polycystic ovary"]
 [endometriosis]
 name = "Endometriosis"
 words = ["endometriosis"]
@@ -110,21 +118,25 @@ words = ["thyroid"]
 [tonsils]
 name = "Tonsil or adenoid surgery"
 words = ["tonsil", "adenoid"]
+listed_as = ["tonsillitis", "tonsillectomy", "adenoidectomy", "adenitis"]
 [sinusitis]
 name = "Sinus surgery"
 words = ["sinusitis", "sinus surgery"]
+listed_as = ["nasal sinus", "nasal sinuse", "paranasal sinus"]
 [septum]
 name = "Bent nose bone (septum) surgery"
 words = ["septum", "septoplasty", "dns surgery"]
 [ear_surgery]
 name = "Ear surgery"
 words = ["tympanoplasty", "mastoidectomy", "ear drum surgery", "eardrum"]
+listed_as = ["tympanitis", "middle ear", "mastoid"]
 [varicose]
 name = "Varicose veins"
 words = ["varicose"]
 [slipped_disc]
 name = "Slipped disc or spine disease"
 words = ["slipped disc", "slip disc", "disc prolapse", "prolapsed disc", "spondylosis", "sciatica", "spine surgery", "spinal surgery"]
+listed_as = ["intervertebral disc", "inter vertebral disc", "inter-vertebral disc", "spinal disorder", "spinal disease"]
 [joint_replacement]
 name = "Knee or hip replacement"
 words = ["knee replacement", "hip replacement", "joint replacement", "tkr"]
@@ -152,6 +164,7 @@ words = ["depression", "bipolar", "anxiety", "mood disorder"]
 [congenital_internal]
 name = "Birth defect inside the body"
 words = ["internal congenital", "hole in the heart"]
+listed_as = ["congenital internal"]
 [skin]
 name = "Skin disease"
 words = ["skin disease", "psoriasis", "eczema", "skin disorder"]

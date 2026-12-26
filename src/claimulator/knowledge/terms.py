@@ -97,7 +97,8 @@ OVERVIEW: dict[str, str] = {
 class Treatment:
     id: str
     name: str
-    words: tuple[str, ...]
+    words: tuple[str, ...]  # what people say
+    listed_as: tuple[str, ...] = ()  # what waiting lists say, where that differs
     exclusion: str = ""  # "", "always" or "depends"
     quotes: tuple[str, ...] = ()
     condition: str = ""
@@ -111,6 +112,7 @@ def treatments() -> dict[str, Treatment]:
             key,
             item["name"],
             tuple(item["words"]),
+            tuple(item.get("listed_as", ())),
             item.get("exclusion", ""),
             tuple(item.get("quotes", ())),
             item.get("condition", ""),

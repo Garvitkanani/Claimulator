@@ -34,9 +34,11 @@ from claimulator.documents import reader
 from claimulator.documents.matching import find_quote
 from claimulator.documents.model import Document
 from claimulator.knowledge import packs
-from claimulator.knowledge.clauses import Clause
+from claimulator.knowledge.clauses import Clause, cut
+from claimulator.knowledge.terms import locate
 from claimulator.money import round_paise
 from claimulator.reasoning.answer import NOT_FOUND, WORDS_ONLY, numbers_in
+from claimulator.reasoning.extraction import read_terms
 from claimulator.reasoning.runtime import LocalModel
 from claimulator.reasoning.verdict import Outcome, Situation, decide
 from claimulator.retrieval import encoders
@@ -336,6 +338,47 @@ def claims() -> None:
     print(f"{dict(tally)} of {len(key)}")
 
 
+def terms() -> None:
+    """How well policies are read. Without its rule pack, does the reader find the same terms as the pack?
+    And does the text that we read hold the key sentences of every question, word for word?"""
+    tally: Counter[str] = Counter()
+    for name in sorted(tomllib.loads((HERE / "verdicts.toml").read_text("utf-8"))):
+        document = read(name)
+        pack = packs.load(document)
+        assert pack
+        found = read_terms(document, cut(document))
+        for key, term in pack.terms.items():
+            facts = {k: v for k, v in term.value.items() if k in ("days", "months", "hours")}
+            if not facts or key not in found.terms:
+                continue
+            got = {k: found.term(key).value.get(k) for k in facts}
+            grade = (
+                "right" if got == facts else "not read" if not found.term(key).known else "WRONG"
+            )
+            tally[f"term {grade}"] += 1
+            if grade == "WRONG":
+                print(f"{name} {key}: read {got}, the pack says {facts}")
+        listed = {t: r.months for r in pack.waits for t in r.listed}
+        maybe = {t for r in pack.waits for t in r.maybe}
+        seen = {t: r.months for r in found.waits for t in r.listed}
+        for treatment in listed.keys() | (seen.keys() - maybe):
+            same = seen.get(treatment) == listed.get(treatment)
+            grade = "right" if same else "not read" if treatment not in seen else "WRONG"
+            tally[f"wait {grade}"] += 1
+            if grade == "WRONG":
+                both = (
+                    f"{seen[treatment]} months, the pack says {listed.get(treatment, 'not listed')}"
+                )
+                print(f"{name} wait for {treatment}: read {both}")
+    for split in SPLITS:
+        for question in questions(split):
+            text = read(question.policy)
+            for quote in question.gold:
+                tally["key sentence " + ("read" if locate(text, quote) else "LOST")] += 1
+    for grade, count in sorted(tally.items()):
+        print(f"{grade:18} {count}")
+
+
 def worth(sum_in_rupees: str) -> int:
     """ "(5000*4 + 20000) * 95/100" in paise. Exact, and only figures and signs are allowed."""
     if not re.fullmatch(r"[\d\s()+*/.-]+", sum_in_rupees):
@@ -349,7 +392,16 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         "what",
-        choices=["retrieval", "answers", "verdicts", "claims", "sheet", "followups", "documents"],
+        choices=[
+            "retrieval",
+            "answers",
+            "verdicts",
+            "claims",
+            "sheet",
+            "followups",
+            "documents",
+            "terms",
+        ],
     )
     parser.add_argument("files", nargs="*", type=Path, help="for sheet: the old and the new run")
     parser.add_argument("--policy")
@@ -363,8 +415,8 @@ def main() -> None:
         documents(args.name)
     elif args.what == "sheet":
         sheet(*args.files)
-    elif args.what in ("followups", "claims"):
-        {"followups": followups, "claims": claims}[args.what]()
+    elif args.what in ("followups", "claims", "terms"):
+        {"followups": followups, "claims": claims, "terms": terms}[args.what]()
     else:
         {"retrieval": retrieval, "verdicts": verdicts}[args.what](args.split, args.policy)
     print(f"{time.time() - started:.0f} s")
