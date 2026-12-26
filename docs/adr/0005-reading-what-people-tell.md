@@ -43,8 +43,9 @@ amount are right to the rupee. "Around it" is a range that holds the right amoun
 | New rules alone | 10 | 3 | 8 | 5 | 9 |
 | **New rules and the model** | **13** | 5 | 7 | 5 | 5 |
 
-Reading a message takes about 2 to 3 seconds on an RTX 3050. A claim had needed no model before. That is
-the price. Questions without a figure do not pay it, unless they ask for cover of something that our list of treatments does not
+Reading a message takes about 2 to 3 seconds on an RTX 3050. A claim that the
+rules understood had needed no model before, and it is that much slower now. A claim that they did not understand went to the language model as a
+question, which took longer and gave no amount. Questions without a figure do not pay it, unless they ask for cover of something that our list of treatments does not
 know.
 
 ## Rejected

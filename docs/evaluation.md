@@ -14,7 +14,8 @@ expected answer and every grade was written and checked by AI, not by an insuran
   just fixed, so they are a safety net and not an independent measurement.
 - **Written answers about policies that nobody has checked did not get better.** In the fourth blind test 29 of 60 were
   correct and 18 wrong, against 28 and 15 before. We took back what had caused this.
-- **About one in four of the answers that the app writes about such policies is wrong.** The app says this next to each one.
+- **About one in four of the answers that the app writes about such policies is wrong.** In the first runs of the last two
+  blind tests it was 10 of 51 and 18 of 52, together 27%. The app says this next to each one.
 - **On long documents that are no policies, 28 of 40 answers were correct and 2 were wrong** (third blind test, not
   repeated since).
 
@@ -64,7 +65,9 @@ All three sets again after these repairs. They are known now:
 
 | Set | Claims | Exact | Around it | Too low | Too high | No amount | Cover right | Careful | Left to the model |
 |---|---|---|---|---|---|---|---|---|---|
-@@WORDS@@
+| 1 | 42 | 25 | 5 | 8 | 2 | 2 | 43 of 56 | 13 | 0 |
+| 2 | 35 | 13 | 9 | 7 | 3 | 3 | 24 of 49 | 11 | 14 |
+| 3 | 35 | 17 | 6 | 5 | 4 | 3 | 22 of 42 | 9 | 11 |
 
 No run of any version gave a false "Yes" on cover.
 
@@ -104,10 +107,27 @@ proof**. The graders saw all versions of an answer beside each other without the
 |---|---|---|---|---|---|
 | Before this upgrade | 28 (27) | 3 (8) | 14 (14) | 15 (11) | 4 (4) |
 | As frozen for the blind test | 29 (29) | 6 (8) | 17 (16) | 8 (7) | 6 (7) |
-| **As it is now** | 27 (27) | 6 (7) | **11 (11)** | 16 (15) | 4 (4) |
+| **After the corrections** | 27 (27) | 6 (7) | **11 (11)** | 16 (15) | 4 (4) |
 
-One of the last four false promises, an ambulance "paid in full" by the calculator, was corrected after this run. So written
-answers about unchecked policies are about where they were: a few wrong ones less, a few more "I could not say".
+Four small changes followed after this run and are not in the table. One sends a lone ambulance bill to the policy's clauses, because the
+calculator had "paid" it in full. We asked that question again: now the model says that the full ₹7,500 is within the limit,
+although the limit is ₹5,000. **This false promise is still open.** So written answers about unchecked policies are about where they
+were: a few wrong ones less, a few more "I could not say".
+
+### Checked policies: no proven gain in written answers either
+
+The 60 known questions about the four oldest checked policies, before and after this upgrade: 22 answers were the same word for
+word. One grader read the other 38 pairs without knowing the version.
+
+| 38 changed answers | Correct | Incomplete | Wrong | No answer | False promises |
+|---|---|---|---|---|---|
+| Before | 24 | 12 | 2 | 0 | 1 |
+| Now | 24 | 9 | 3 | 2 | 1 |
+
+Two of the five weak answers led to a repair afterwards. The remarks that code writes beside the text of a checked policy
+(`personal.py`) are part of this version. **Their own effect has not been measured.**
+
+The 48 messages about six short documents that are no policies got the same answers word for word.
 
 ## Third blind test, 26 December 2026
 
@@ -260,9 +280,23 @@ against 32 of 34.
 The figures on known policies are far higher (up to 100%) and say little. See
 [ADR 0003](adr/0003-retrieval.md).
 
-## Speed
+## Speed and memory
 
-Both versions answered the same 24 questions about policies on a quiet laptop, twice each. The two runs of a version
+Measured on 26 December 2026 on a quiet laptop with an RTX 3050 (4 GB), after one message to warm up:
+
+| | Before the third upgrade | Now |
+|---|---|---|
+| 12 questions about policies, typical | 5.8 s | 6.0 s |
+| ... slowest | 9.5 s | 9.6 s |
+| 10 claims in free words, typical | 9.5 s | **3.4 s** |
+| ... slowest | 12.8 s | 7.9 s |
+| Memory of the app's own process | 207 MB | 208 MB |
+| Memory of the model process | 3.3 GB | 3.3 GB |
+| Graphics memory | 3.1 GB | 3.1 GB |
+
+Claims are faster because the version before did not recognise most of them and sent them to the language model as questions.
+
+The rest of this section is from the second upgrade. Both versions answered the same 24 questions about policies on a quiet laptop, twice each. The two runs of a version
 differ by less than 0.05 seconds.
 
 | | Before | Now |

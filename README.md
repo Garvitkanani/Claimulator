@@ -132,7 +132,7 @@ Six layers, and each imports only from the ones below it. A test enforces this.
 - [Evaluation](docs/evaluation.md): results, method and known mistakes
 
 ```powershell
-uv run pytest                                             # about 780 tests in half a minute, no model needed
+uv run pytest                                             # about 800 tests in half a minute, no model needed
 uv run ruff check . ; uv run ruff format --check . ; uv run pyright
 uv run python -m evals.fetch_corpus                       # the public policies used for measuring
 uv run python -m evals.run words                          # claims in free words, with the model
