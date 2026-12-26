@@ -44,6 +44,7 @@ class Money:
     extras_covered: bool | str | None = None
     same_price: bool | str | None = None  # the hospital charges the same whatever the room
     zone_copay: bool | str | None = None
+    plan: str | None = None  # "silver", when the policy has a rule of its own for that plan
 
 
 @dataclass(frozen=True, slots=True)
@@ -75,7 +76,9 @@ def next_figure(
     if money.charges.get(Head.ICU) and not money.icu_days:
         return "icu_days"
     room = rules.term("room_limit")
-    on_schedule = not room.known or room.value.get("kind") == "schedule"
+    on_schedule = not room.known or (
+        room.value.get("kind") == "schedule" and not _plan_percent(rules, money)
+    )
     if money.charges.get(Head.ROOM) and money.room_limit is None and on_schedule:
         return "room_limit"
     icu_unknown = not rules.verified and not rules.term("icu_limit").known
@@ -116,12 +119,19 @@ def _on_schedule(rules: PolicyRules, key: str) -> bool:
     return bool(term.value.get("optional")) or (not rules.verified and not term.known)
 
 
+def _plan_percent(rules: PolicyRules, money: Money) -> int:
+    """The share of the sum insured that the person's plan pays for a day in the room, or 0."""
+    return int(rules.term("room_limit").value.get("plans", {}).get(money.plan, 0))
+
+
 def _room_cap(rules: PolicyRules, money: Money) -> int | None:
     if isinstance(money.room_limit, int):
         return money.room_limit
     term = rules.term("room_limit")
     if money.room_limit == "none" or not term.known or money.sum_insured is None:
         return None
+    if percent := _plan_percent(rules, money):
+        return money.sum_insured * percent // 100
     return limit_for(term, money.sum_insured)
 
 
@@ -296,7 +306,9 @@ def estimate(
     notes += [
         term.value["claim_note"]
         for term in own_rules
-        if "claim_note" in term.value and (term.key not in needs or charges.get(needs[term.key]))
+        if "claim_note" in term.value
+        and (term.key not in needs or charges.get(needs[term.key]))
+        and not (term.key == "room_limit" and _plan_percent(rules, money))
     ]
 
     if not penalty.known and base.ward_cap is not None:

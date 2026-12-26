@@ -1095,3 +1095,17 @@ def test_a_room_limit_from_the_schedule_is_read(message, limit):
 )
 def test_a_fall_is_an_accident(message, accident):
     assert read.read_situation(message).get("accident") is accident
+
+
+@pytest.mark.parametrize(
+    ("message", "room", "days"),
+    [
+        ("Dengue, 5 days in a 4,500 room, doctor 25,000", 22_500, 5),
+        ("3 nights in a 7k private room, tests 8,000", 21_000, 3),
+        ("room 5,000 x 6, surgeon 1,10,000", 30_000, 6),
+        ("room 12,000 for 4 days, doctor 9,000", 12_000, 4),
+    ],
+)
+def test_a_room_is_named_by_its_price_for_one_day(message, room, days):
+    charges, length = read.read_charges(message)
+    assert (charges[Head.ROOM], length[Head.ROOM]) == (room * 100, days)

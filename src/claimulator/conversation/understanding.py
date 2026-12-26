@@ -597,7 +597,7 @@ def _read_bill(
             number = counted["n"].lower()
             times_n = int(number) if number.isdigit() else _WORDS.index(number) + 2
             charges[head] = charges.get(head, 0) + amount * times_n
-        elif times or at or all_daily or _A_DAY.search(part) or _TIMES_DAYS.search(part):
+        elif times or at or all_daily or _of_one_day(part):
             daily.append((head, amount))  # also "3 nights in a room at 6,000"
         else:
             charges[head] = charges.get(head, 0) + amount
@@ -618,7 +618,7 @@ ANOTHER_CASE = re.compile(
 
 
 def names_a_daily_price(message: str) -> bool:
-    return bool(_A_DAY.search(message) or _TIMES_DAYS.search(message))
+    return any(p.search(message) for p in (_A_DAY, _TIMES_DAYS, A_ROOM_AT, _ROOM_TIMES))
 
 
 def read_new_total(message: str) -> int | None:
@@ -650,6 +650,10 @@ def _add_daily(
             if head in (Head.ROOM, Head.ICU):
                 days[head] = length
         charges[head] = charges.get(head, 0) + price * max(1, length)
+
+
+def _of_one_day(part: str) -> bool:
+    return any(p.search(part) for p in (_A_DAY, _TIMES_DAYS, A_ROOM_AT))
 
 
 def _is_no_charge(before: str, part: str) -> bool:
@@ -698,6 +702,14 @@ _NO_MONEY = re.compile(  # "I am 65", "admitted on 12 March 2026"
 _TIMES_DAYS = re.compile(  # "5,000 x 4 days", "4 days x 5,000", "2 days @ 5500"
     r"[\dk]\s*[x×*]\s*\d{1,3}\s*(?:days?|nights?)\b|\b(?:days?|nights?)\s*[x×*@]\s*(?:₹|rs\.?)?\s*\d",
     re.I,
+)
+A_ROOM_AT = re.compile(  # "5 days in a 4,500 room": what a room is called by is its price for one day
+    rf"\b(?:in|an?|the)\s+{AMOUNT.pattern}\s*(?:/-|rs\.?|rupees?)?\s*(?:(?:ac|private|single|sharing|general)\s+)*"
+    r"(?:room|ward|icu)\b(?!\s+(?:rent|bill|charges?|total|limit))",
+    re.I,
+)
+_ROOM_TIMES = re.compile(  # "room 5,000 x 6"
+    rf"\b(?:room|ward|icu)\b[^.;,\d]{{0,20}}{AMOUNT.pattern}\s*[x×*]\s*\d{{1,2}}\b(?![,.]?\d)", re.I
 )
 _DAYS_IN = re.compile(r"\b(\d{1,2}) (?:days? |nights? )?in (?:the |a )?(icu|ward|room)\b", re.I)
 _DAILY_FIRST = re.compile(r"\W*(?:per day|daily|each day|every day)\b", re.I)
@@ -891,6 +903,9 @@ def read_own_covers(message: str) -> dict[str, Any]:
         found["zone_copay"] = not re.search(rf"\b(?:live|stay|from) in {place[0]}", message, re.I)
     elif _AT_HOME.search(message):
         found["zone_copay"] = False
+    plans = {plan.lower() for plan in _PLAN.findall(message)}
+    if len(plans) == 1 and "?" not in _PLAN.split(message)[-1].split(".")[0]:
+        found["plan"] = plans.pop()
     if room := _ELIGIBLE_ROOM.search(message):
         found["room_limit"] = parse_amount(room[1]) or 0
     for part in re.split(r"[.;?!]\s+|,\s+|\bbut\b", message):
@@ -909,6 +924,9 @@ def read_own_covers(message: str) -> dict[str, Any]:
     return found
 
 
+_PLAN = re.compile(  # "the silver plan", "Health Guard Silver"
+    r"\b(silver|gold|platinum)\b(?=\s+(?:plan|variant|policy)\b|[\s,.]|$)", re.I
+)
 _WHAT_IF = re.compile(
     r"^\W*(?:(?:and |but )?(?:what )?if|suppose|assume|say|with|and with)\b", re.I
 )

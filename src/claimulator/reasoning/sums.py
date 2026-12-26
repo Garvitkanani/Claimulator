@@ -86,6 +86,8 @@ def too_high(text: str, quotes: Sequence[str], sum_insured: int | None) -> str:
     told = _amounts(text)
     if not told:
         return ""
+    if wrong := _cap_taken_for_the_share(text, quotes, sum_insured):
+        return wrong
     if not sum_insured:
         return _half_a_limit(text, told, quotes)
     # "1%, at most ₹15,000" states the rule. A cap named twice is also given as the result.
@@ -100,6 +102,28 @@ def too_high(text: str, quotes: Sequence[str], sum_insured: int | None) -> str:
                 return (
                     f"{percent}% of {format_rupees(sum_insured)} is {format_rupees(share)}."
                     f" That is less than {format_rupees(cap)}, so it is the limit."
+                )
+    return ""
+
+
+_IS_THE_SHARE = re.compile(  # "₹1,00,000 per eye, which is 20% of your sum insured"
+    rf"{AMOUNT.pattern}[^.;%₹]{{0,40}}?\b(?:which|that|it) (?:is|equals)\s+(?:exactly |about )?"
+    r"(?P<percent>\d+(?:\.\d+)?)\s*(?:%|per\s?cent)",
+    re.IGNORECASE,
+)
+
+
+def _cap_taken_for_the_share(text: str, quotes: Sequence[str], sum_insured: int | None) -> str:
+    """ "20% of the sum insured, at most ₹1,00,000" are two limits, and the lower one counts."""
+    for said in _IS_THE_SHARE.finditer(text):
+        amount = parse_amount(text[said.start("number") : said.start("percent")]) or 0
+        for match in (m for quote in quotes for m in _CAPPED.finditer(quote)):
+            percent, cap = match[1], parse_amount(match[2]) or 0
+            share = round((sum_insured or 0) * float(percent) / 100)
+            if (percent, cap) == (said["percent"], amount) and share != cap:
+                return (
+                    f"{format_rupees(cap)} is not {percent}% of the sum insured. The limit is"
+                    f" {percent}% of the sum insured, and never more than {format_rupees(cap)}."
                 )
     return ""
 

@@ -343,6 +343,12 @@ high = "135000"
 why = "5000*5 = 25000. Surgeon 80000*5000/8000 = 50000. Medicines and tests in full. 25000+50000+30000 = 105000. In a hospital with one price for every room 25000+80000+30000 = 135000."
 [[claim]]
 policy = "bajaj_health_guard"
+say = ["I have the silver plan with 3 lakh cover. Dengue, 5 days in a 4,500 room, doctor 25,500, medicines 18,000. How much will the policy pay?"]
+low = "50000"
+high = "58500"
+why = "The same bill as below, with the plan named and the price of the room told in another way. Silver: 15000 + 25500*3000/4500 + 18000 = 50000. In a hospital that charges the same in every room nothing is cut: 15000+25500+18000 = 58500."
+[[claim]]
+policy = "bajaj_health_guard"
 say = ["My cover is 3 lakh. Room 4,500 a day for 5 days for dengue, doctor 25,500, medicines 18,000. How much will the policy pay?"]
 low = "50000"
 high = "66000"

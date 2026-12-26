@@ -22,7 +22,13 @@ from claimulator.reasoning.answer import Shape, answer, check, numbered, numbers
 from claimulator.reasoning.calculator import Head
 from claimulator.reasoning.claim import UNSURE, Money, estimate, next_figure
 from claimulator.reasoning.extraction import read_terms
-from claimulator.reasoning.sums import bonus_steps, days_left, more_than_the_bill, worked_out
+from claimulator.reasoning.sums import (
+    bonus_steps,
+    days_left,
+    more_than_the_bill,
+    too_high,
+    worked_out,
+)
 from claimulator.reasoning.verdict import Outcome, Situation, State, decide, waiting_answer
 
 
@@ -348,6 +354,30 @@ def test_an_unknown_plan_gives_a_range_from_its_strictest_room_limit():
     assert estimate(rules, money).text == "₹50,000 to ₹66,000"  # 15,000 + 17,000 + 18,000
     assert estimate(rules, replace(money, room_limit="none")).text == "₹66,000"
     assert estimate(rules, replace(money, sum_insured=R(500_000))).text == "₹66,000"
+
+
+def test_a_named_plan_ends_the_range():
+    rules = _pack("bajaj_health_guard")[1]
+    bill = {Head.ROOM: R(22_500), Head.DOCTOR: R(25_500), Head.MEDICINES: R(18_000)}
+    money = Money(bill, 5, sum_insured=R(300_000), copay=0, deductible=0, plan="silver")
+    result = estimate(rules, money)
+    assert result.text == "₹50,000"
+    assert not any("depends on your plan" in note for note in result.notes)
+    assert estimate(rules, replace(money, plan="gold")).text == "₹50,000 to ₹66,000"
+
+
+@pytest.mark.parametrize(
+    ("text", "refused"),
+    [
+        ("They pay at most ₹1,00,000 per eye, which is 20% of your sum insured.", True),
+        ("They pay 20% of your sum insured per eye, at most ₹1,00,000.", False),
+    ],
+)
+def test_a_cap_is_not_the_percentage_beside_it(text, refused):
+    quote = "restricted to 20% of the Sum Insured for each eye, subject to maximum of Rs 1,00,000/-"
+    assert bool(too_high(text, [quote], None)) is refused
+    assert bool(too_high(text, [quote], R(300_000))) is refused
+    assert not too_high(text, [quote], R(500_000))  # here both are the same amount
 
 
 def test_a_refill_that_needs_a_larger_cover_is_not_promised():

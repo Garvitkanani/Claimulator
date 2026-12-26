@@ -20,7 +20,6 @@ from fractions import Fraction
 from functools import cache
 from hashlib import sha256
 from importlib import import_module
-from math import comb
 from pathlib import Path
 from typing import Any
 
@@ -268,12 +267,6 @@ def _lines(path: Path) -> list[dict[str, Any]]:
 def _entry(line: dict[str, Any]) -> str:
     proof = "\n".join(f"      {p!r}" for p in line["proof"])
     return f"[{line['grade']}] {line['shown']}\n{proof}"
-
-
-def mcnemar(fixed: int, broken: int) -> float:
-    """The chance of a split this uneven if both versions were equally good. Exact, two-sided."""
-    n = fixed + broken
-    return min(1.0, 2 * sum(comb(n, i) for i in range(min(fixed, broken) + 1)) / 2**n) if n else 1.0
 
 
 def followups() -> None:

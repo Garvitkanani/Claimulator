@@ -101,6 +101,9 @@ _ONE_DAY = re.compile(
 )
 
 
+_TIMES_N = re.compile(r"\s*[x×*]\s*(\d{1,2})\b(?![,.]?\d)(?!\s*(?:days?|nights?)\b)", re.I)
+
+
 def _like_a_cover(paise: int) -> bool:
     """Policies are sold with round sums, from ₹50,000."""
     return paise >= 5_000_000 and paise % 2_500_000 == 0
@@ -209,6 +212,8 @@ _EARLIER = re.compile(
     r"\bused up\b|\bclaims?\b[^.;]{0,40}\b(?:took|used|ate|paid out|cost)\b|\balready (?:paid|settled|claimed)\b",
     re.I,
 )
+_A_DOCTOR = re.compile(r"\b(?:surgeons?|doctors?|anaesthetists?)\b", re.I)
+_THEATRE = re.compile(r"\b(?:surgery|operation|theatre|ot)\b", re.I)
 _TAKEN_BACK = re.compile(r"\b(?:not|instead of|rather than)\s+(?:₹|rs\.?)?\s*$", re.I)
 _SHARE = re.compile(r"\bco-?\s?pay|\bshare\b|\bmyself\b|\bbear\b|\bi pay\b", re.I)
 _AFTER = re.compile(r"\b(?:after|later|follow|post|since)", re.I)
@@ -244,8 +249,10 @@ def _checked(
     """The label after a look at the words around the figure, and whether it is a price for one day."""
     start, end = _around(message, figure, r"[.;\n]\s")
     sentence = message[start:end]
-    for_one_day = bool(_ONE_DAY.match(message, figure.end)) or bool(
-        re.match(r"\W*(?:per day|daily|each day)\b", sentence, re.I)
+    for_one_day = (
+        bool(_ONE_DAY.match(message, figure.end))
+        or bool(re.match(r"\W*(?:per day|daily|each day)\b", sentence, re.I))
+        or any(m.start() < figure.start < m.end() for m in rules.A_ROOM_AT.finditer(message))
     )
     if _TAKEN_BACK.search(message[: figure.start]) or re.match(
         r"\s*nahin?\b", message[figure.end :], re.I
@@ -266,6 +273,8 @@ def _checked(
         for_one_day = for_one_day or bool(_PER_DAY.search(near) or _PER_DAY.search(ahead))
         role = "room_whole_stay" if role[0] == "r" else "icu_whole_stay"
     clause = message[slice(*_around(message, figure, r"[.;,\n]\s|\band\b"))]
+    if role == "surgery_or_theatre" and _A_DOCTOR.search(clause) and not _THEATRE.search(clause):
+        role = "doctor_or_surgeon"  # some policies limit the fees of doctors on their own
     if role in _HEADS and rules.NOT_IN_THE_STAY.search(clause):
         role = "before_or_after_the_stay"
     near = message[max(0, figure.start - 40) : figure.end + 40]
@@ -289,6 +298,12 @@ def _told(message: str, found: list[Figure], said: Mapping[str, Any]) -> Told:
         if last and _TAKEN_BACK.search(message[: figure.start]) and last.kind == "money":
             told.instead = (value, last.value)
         last = figure
+        if role in _HEADS and (times := _TIMES_N.match(message, figure.end)):
+            if _HEADS[role] in (Head.ROOM, Head.ICU):  # "room 5,000 x 6"
+                told.days[_HEADS[role]] = int(times[1])
+                for_one_day = True
+            else:  # "visits 800 x 5"
+                value, for_one_day = value * int(times[1]), False
         if role == "whole_bill":
             told.total = max(told.total, value)
         elif role in _HEADS and for_one_day:

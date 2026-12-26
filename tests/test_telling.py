@@ -252,3 +252,19 @@ def test_a_cost_beside_a_plan_with_a_cover_is_that_cost_alone():
     message = "Father was admitted, the ambulance cost 7,500. Our plan is Supreme with 15 lakh. What do we get for the ambulance?"
     assert read_sum_insured(message) == R(1_500_000)
     assert read_charges(message)[0] == {Head.AMBULANCE: R(7_500)}
+
+
+def test_a_price_beside_the_word_room_is_for_one_day():
+    named = read(
+        "5 days in a 4,500 room, tests 8,000", "days_in_hospital", "room_whole_stay", "tests"
+    )
+    assert named.charges[Head.ROOM] == R(22_500)
+    times = read("room 5,000 x 6, visits 800 x 5", "room_whole_stay", "doctor_or_surgeon")
+    assert times.charges == {Head.ROOM: R(30_000), Head.DOCTOR: R(4_000)}
+    assert times.days == {Head.ROOM: 6}
+
+
+def test_a_surgeon_is_no_theatre():
+    """Some policies limit the fees of doctors on their own."""
+    told = read("surgeon 1,10,000, operation 40,000", "surgery_or_theatre", "surgery_or_theatre")
+    assert told.charges == {Head.DOCTOR: R(110_000), Head.THEATRE: R(40_000)}

@@ -390,6 +390,8 @@ class Chat:
             r.term("room_limit").value.get("kind") in ("percent", "tiers") for r in rules
         ):
             del found["room_limit"]
+        if not any(r.term("room_limit").value.get("plans") for r in rules):
+            found.pop("plan", None)
         self.session.room_told |= "room_limit" in found
         for fact, value in found.items():
             self.session.learn(fact, value)

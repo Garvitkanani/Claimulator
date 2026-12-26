@@ -82,7 +82,7 @@ right on new messages.
 | Check | Result |
 |---|---|
 | Cover scenarios, expected result written from the policy first | 63 of 63, one of them added after the second reading |
-| Claims, expected amount written from the policy first | 9 of 11 exact at once. Now 12 of 12, one of them added with a repair |
+| Claims, expected amount written from the policy first | 9 of 11 exact at once. Now 13 of 13, two of them added with a repair |
 | 25 questions from earlier tests, wrong answers | 4 before the packs, 1 now |
 | ... withheld | 0 before, 1 now |
 | Three sets of claims about the other seven policies, by rules alone | the same as before |
@@ -94,16 +94,17 @@ by the AI that wrote the packs, and it knew which version wrote which answer.
 
 What we know is still wrong or missing in these two:
 
-- "What is the most they pay for a cataract?" (Health Guard) gets "₹1,00,000 per eye, which is 20% of your sum insured". The
-  limit is 20% of the sum insured, and at most ₹1,00,000. A claim uses the right limit.
 - A fall while climbing as a hobby (National) is paid up to 25% of the sum insured. The app does not dare to say so and shows the
   exclusion for professionals.
 - Two answers about National have the right result with a wrong reason. They name a waiting period for treatment at home and for teeth
   after an accident, and the policy has none there.
-- "5 days in a 4,500 room" and "room 5,000 x 6" were not read as a price for each day. The app then asks for the number of days in
-  place of an amount. This holds for every policy.
-- The app does not use the plan that a person names, such as Silver. It gives a range or the lower limit, and says so.
+- The app uses the plan that a person names only for the room limit of Silver. For Gold and Platinum it gives a range or the lower
+  limit, and says so.
 - The share for treatment in a dearer zone (Health Guard) is named beside the amount and not taken off.
+
+Repaired since, each with a test: "5 days in a 4,500 room" and "room 5,000 x 6" are read as prices for one day, for every policy. An
+answer can no longer call the cap of "20%, at most ₹1,00,000" the same as the 20%. A surgeon's fee that the model takes for the
+cost of the theatre is put right by code, because National limits doctors' fees on their own.
 
 The question sets `opened` and `blind` hold questions about these two policies. Asking those sets again therefore does not repeat
 the figures for unchecked policies that are published below.
