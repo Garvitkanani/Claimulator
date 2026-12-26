@@ -409,7 +409,8 @@ def asks_wait(message: str) -> bool:
 
 
 def had_before(message: str) -> bool:
-    return bool(_HAD_BEFORE.search(message))
+    found = _HAD_BEFORE.search(message)
+    return bool(found and not re.search(rf"\b(?:{_NOT_ILLNESS})\b[^.;]*\bbefore\b", found[0], re.I))
 
 
 _WAIT = re.compile(
@@ -605,6 +606,15 @@ def _read_bill(
     if charges and total > (listed := sum(charges.values()) - outside):
         charges[Head.OTHER] = charges.get(Head.OTHER, 0) + total - listed
     return charges, days, total
+
+
+WHOLE_STAY = re.compile(
+    r"\b(?:whole|entire|full) (?:stay|time)\b|\bin (?:all|total)\b|\baltogether\b|\bfor all\b", re.I
+)
+ANOTHER_CASE = re.compile(
+    r"\b(?:another|new|next|different|separate) (?:claim|case|bill|admission|illness|hospitali[sz]ation)\b",
+    re.I,
+)
 
 
 def names_a_daily_price(message: str) -> bool:
@@ -820,8 +830,15 @@ def read_figures(message: str) -> dict[str, int]:
     return found
 
 
+# What may stand between "no" and "deductible". "No idea about my deductible" does not say that there is none.
+_BETWEEN = (
+    r"(?:other|such|any|voluntary|annual|aggregate|compulsory|per|claim|shield|safeguard|extra|separate|optional|zone|or|and|nor"
+    r"|co-?\s?pay(?:ments?)?|deductibles?|room|rent|limit|cap|add-?ons?|riders?|opted|chosen)"
+)
 _NO_FIGURE = {  # "no co-pay, no deductible", "no deductible or copay"
-    fact: re.compile(rf"\b(?:no|without|zero|nil|not any)\b[^.;,\d]{{0,25}}\b{word}", re.I)
+    fact: re.compile(
+        rf"\b(?:no|without|zero|nil|not any)\s+(?:{_BETWEEN}[\s,/&]+){{0,5}}{word}", re.I
+    )
     for fact, word in (("copay", "co-?pay"), ("deductible", "deductible"))
 }
 _EXTRAS_COVER = re.compile(  # what the insurers call the cover for gloves and masks
@@ -832,7 +849,7 @@ _EXTRAS_COVER = re.compile(  # what the insurers call the cover for gloves and m
 
 
 _ELIGIBLE_ROOM = re.compile(  # "the hospital's twin sharing is 6,000"
-    rf"\b(?:twin[- ]sharing|shared|eligible|entitled|allowed)\b[^.;,\d]{{0,20}}\b(?:is|costs?|was|at|for)\s+({AMOUNT.pattern})",
+    rf"\b(?:twin[- ]sharing|(?:shared|eligible|entitled|allowed) (?:room|category|sharing))\b[^.;,\d]{{0,20}}\b(?:is|costs?|was|at|for)\s+({AMOUNT.pattern})",
     re.I,
 )
 
@@ -1028,15 +1045,22 @@ _NEVER_ILL = re.compile(  # "no BP, sugar or heart issue ever", "first heart att
     re.I,
 )
 _NONE_BEFORE = re.compile(
-    r"\b(?:nothing|no(?! (?:i|we|he|she|it|they)\b)(?=\s\w))\b(?:(?!\b(?:but|had|have|has|with)\b)[^.;?!]){0,60}"
+    r"\b(?:nothing|no(?! (?:i|we|he|she|it|they)\b)(?=\s\w))\b(?:(?!\b(?:but|had|have|has|with|polic(?:y|ies)|insurance|mediclaim|claims?|covers?)\b)[^.;?!]){0,60}"
     r"\bbefore (?:that|this|the (?:policy|cover)|buying|taking|(?:i|we|he|she) (?:bought|took|joined))\b",
     re.I,
 )
 _ACCIDENT = re.compile(
     r"\b(?:accident|fell(?! (?:ill|sick))|falling (?:off|from|down)|crash(?:ed)?|collision|hit by|slipped(?! dis[ck])"
-    r"|tripped|skidded|knocked down|burst|exploded|explosion|electric shock|bitten|(?:snake|dog) ?bite|hit (?:our|my|his|her) (?:car|bike|scooter|auto))\b",
+    r"|tripped|skidded|knocked down|(?:tyre|pipe|cylinder|cooker|boiler|geyser|crackers?) (?:has |had )?burst|exploded|explosion|electric shock|bitten|(?:snake|dog) ?bite|hit (?:our|my|his|her) (?:car|bike|scooter|auto))\b",
     re.I,
 )
+
+
+_FELL_AS_A_VALUE = re.compile(
+    r"\b(?:platelets?|counts?|levels?|pressure|sugar|oxygen|bp|h[ab]e?moglobin|hb|temperature|weight)\s+(?:\w+\s+){0,2}fell\b",
+    re.I,
+)
+_NOT_ILLNESS = r"polic(?:y|ies)|insurance|mediclaim|claims?|covers?"
 
 
 def read_situation(message: str) -> dict[str, Any]:
@@ -1062,7 +1086,7 @@ def read_situation(message: str) -> dict[str, Any]:
             found["days_covered"] = days
         if re.search(r"\bday ?care\b|\bsame day\b", part, re.I):
             found["stay"] = "day_care"
-        if _ACCIDENT.search(part):
+        if _ACCIDENT.search(_FELL_AS_A_VALUE.sub("", part)):
             found["accident"] = not denied
         if re.search(
             r"\bpre-?\s?existing\b|\b(?:earlier|previous|old|existing) (?:illness|disease|condition|problem)",
@@ -1072,11 +1096,15 @@ def read_situation(message: str) -> dict[str, Any]:
             if not guess:
                 found["pre_existing"] = not denied
         elif re.search(
-            r"\bnever had\b|\bfirst time\b|\b(?:no|nothing)\b[^.]*\bbefore\b", part, re.I
+            rf"\bnever had\b(?! (?:an?y? )?(?:{_NOT_ILLNESS}))|\bfirst time\b|\b(?:no|nothing)\b(?:(?!\b(?:{_NOT_ILLNESS})\b)[^.])*\bbefore\b",
+            part,
+            re.I,
         ):
             found["pre_existing"] = False
         if re.search(
-            r"\b(?:told|tell|declared?|disclosed?|informed?|mention(?:ed)?)\b", part, re.I
+            r"(?<!was )(?<!were )(?<!been )\btold(?! (?:me|us|my)\b)|\btell (?:them|the (?:insurer|company))\b|\bn[o']t tell\b|\b(?:declared?|disclosed?|informed?|mention(?:ed)?)\b",
+            part,
+            re.I,
         ):
             found["declared"] = not denied
         if denied and re.search(
@@ -1085,6 +1113,12 @@ def read_situation(message: str) -> dict[str, Any]:
             found["special"] = False
         elif re.search(r"\b(?:was|were|been) (?:drunk|drinking)\b", part, re.I):
             found["special"] = True
+    if re.search(
+        r"\b(?:not|no|wasn'?t|never) (?:an? |any |due to an? |because of an? )?accident",
+        message,
+        re.I,
+    ):
+        found["accident"] = False
     if _NONE_BEFORE.search(message) or _NEVER_ILL.search(
         message
     ):  # "no heart problem, sugar or BP before I bought it"

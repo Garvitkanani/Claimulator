@@ -82,6 +82,8 @@ def read_reply(fact: str, message: str) -> tuple[str, Any] | None:
         start = read_date(message)
         if start and date(1950, 1, 1) <= start <= date.today():
             return "start_date", start.isoformat()
+    if fact in ("deductible", "copay") and read.read_own_covers(message).get(fact) == 0:
+        return fact, 0  # "no deductible, and medicines were 30,000"
     value = _value(fact, message)
     return None if value is None else (fact, value)
 

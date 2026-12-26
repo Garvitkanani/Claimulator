@@ -185,7 +185,12 @@ _WHOLE = re.compile(
     re.I,
 )
 _ON_TOP = re.compile(
-    r"\bextra\b|\boutside the\b|\bnot in\b|\bbesides\b|\bapart from\b|\bon top\b", re.I
+    r"\bextra\b|\bseparate(?:ly)?\b|\balag\b|\boutside the\b|\bnot in\b|\bbesides\b|\bapart from\b|\bon top\b",
+    re.I,
+)
+_NO_EXTRAS = re.compile(
+    r"\b(?:no|not|without|any|nothing)\b[^.;,]{0,20}\bextra\b|\bextra (?:riders?|covers?|benefits?|premium|cost)\b",
+    re.I,
 )
 _PER_DAY = re.compile(
     r"\b(?:per|a|each|every)\s+(?:day|night)\b|/\s?(?:day|night)\b|\bdaily\b|@|\bat\s*(?:₹|rs\.?)?\s*$|(?:\d|days?|nights?)\s*[x×]",
@@ -217,6 +222,20 @@ def _distance(message: str, found: list[Figure], figure: Figure) -> tuple[str, i
     part = message[start:end]
     times = [f.value for f in found if f.kind == "time" and start <= f.start < end]
     return ("after" if _AFTER.search(part) else "before"), (max(times) if times else 0)
+
+
+def _comes_on_top(message: str, figure: Figure) -> bool:
+    """Whether a charge is not in the total: "bill 80,000, and 4,000 extra for the ambulance"."""
+    start, end = _around(message, figure, r"[.;,\n]\s|\band\b")
+    if _ON_TOP.search(_NO_EXTRAS.sub("", message[start:end])):
+        return True
+    start, _ = _around(message, figure, r"[.;\n]\s")
+    ahead = _NO_EXTRAS.sub("", message[start : figure.start])
+    named = [m.end() for m in _ON_TOP.finditer(ahead)]
+    within = [
+        m.end() for m in re.finditer(r"\binclu\w+|\bof (?:which|this|that|it)\b", ahead, re.I)
+    ]
+    return bool(named) and (not within or within[-1] < named[-1])
 
 
 def _checked(
@@ -262,7 +281,7 @@ def _told(message: str, found: list[Figure], said: Mapping[str, Any]) -> Told:
     parts = {*_HEADS, "room_for_one_day", "icu_for_one_day"}
     several = any(role in parts for role in roles)
     daily: list[tuple[Head, Figure]] = []
-    outside = stay = 0
+    outside = stay = on_top = 0
     last: Figure | None = None
     for figure, role in zip(found, roles, strict=True):
         value = figure.value
@@ -276,6 +295,7 @@ def _told(message: str, found: list[Figure], said: Mapping[str, Any]) -> Told:
             daily.append((_HEADS[role], figure))
         elif role in _HEADS:
             told.charges[_HEADS[role]] = told.charges.get(_HEADS[role], 0) + value
+            on_top += value if _comes_on_top(message, figure) else 0
         elif role == "before_or_after_the_stay":
             told.charges[Head.MEDICINES] = told.charges.get(Head.MEDICINES, 0) + value
             outside += value
@@ -287,12 +307,8 @@ def _told(message: str, found: list[Figure], said: Mapping[str, Any]) -> Told:
             stay = max(stay, value)
     _add_daily(told, message, found, daily, stay)
     listed = sum(told.charges.values()) - outside
-    if told.total and _ON_TOP.search(message):
-        inside = told.charges.get(Head.ROOM, 0) + told.charges.get(Head.ICU, 0)
-        rest = max(0, told.total - inside)
-        told.charges[Head.OTHER] = told.charges.get(Head.OTHER, 0) + rest
-    elif told.total > listed:
-        told.charges[Head.OTHER] = told.charges.get(Head.OTHER, 0) + told.total - listed
+    if told.total > listed - on_top:
+        told.charges[Head.OTHER] = told.charges.get(Head.OTHER, 0) + told.total - (listed - on_top)
     if stay:
         told.situation["stay"] = "full"
     told.options |= {
@@ -329,6 +345,15 @@ def by_rules(message: str, stay_days: Mapping[Head, int | None] | None = None) -
         told.situation["days_covered"] = time
     told.options = rules.read_own_covers(message)
     told.treatment = find_treatment(message)
+    found = figures_in(message)
+    for figure in found:
+        clause = message[slice(*_around(message, figure, r"[.;,\n]\s|\band\b"))]
+        if (
+            figure.kind == "money"
+            and rules.NOT_IN_THE_STAY.search(clause)
+            and figure.value in charges.values()
+        ):
+            told.outside.append((figure.value, *_distance(message, found, figure)))
     return told
 
 

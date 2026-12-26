@@ -19,7 +19,7 @@ _UNITS = {
 }
 _NUMBER = r"\d(?:[\d,]*\d)?(?:\.\d+)?"
 AMOUNT = re.compile(
-    rf"(?P<sign>₹|rs\.?|inr)?\s*(?P<number>{_NUMBER})\s*"
+    rf"(?P<sign>₹|rs\.?|inr)?\s*(?<!\d)(?<!\d,)(?P<number>{_NUMBER})\s*"
     r"(?P<unit>hundred|k|thousand|lakhs?|lacs?|l|crores?|cr)?(?![\w%])",
     re.IGNORECASE,
 )

@@ -44,6 +44,7 @@ class Session:
     unsure: set[str] = field(default_factory=set)
     illness: str = ""  # what the model called it, when our list of treatments does not know it
     named_in: Evidence | None = None  # the waiting list or exclusion of the policy that names it
+    room_told: bool = False  # the room limit came from the prices of one hospital
     daily: bool = False  # the room was given as a price for one day
     topic: str = ""  # the last message that named a subject; the next one may build on it
     last: Turn | None = None  # our last reply, for "make it shorter"

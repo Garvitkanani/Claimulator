@@ -123,3 +123,124 @@ def test_another_fact_is_no_reply_to_our_question():
 def test_the_first_year_says_nothing_about_the_first_days():
     assert [f.text for f in figures_in("first year of the policy, 8 months gone")] == ["8 months"]
     assert figures_in("BP shot up to 220") == []
+
+
+def said(*messages: str, name: str = "arogya_digit"):
+    """The last reply, read by the rules alone, and the most that it promises."""
+    chat = Chat([doc(policy(name))], None)
+    turn = [chat.say(message) for message in messages][-1]
+    return chat, turn, turn.estimates[0].simulation.high.insurer if turn.estimates else None
+
+
+CASE = "5 lakh cover, dengue, room 4,000 a day for 3 days, medicines 8,000. What will they pay?"
+
+
+def test_the_price_of_a_room_never_lifts_a_printed_limit():
+    room = (
+        "5 lakh cover, dengue, room 12,000 a day for 4 days, medicines 8,000. What will they pay?"
+    )
+    plain, shared = said(room)[2], said(room.replace("room", "twin sharing is 12,000, room"))[2]
+    assert plain == shared
+    chat, _, _ = said("My claim is allowed but stuck at 50,000", name="care_supreme")
+    assert chat.session.money.room_limit is None
+
+
+def test_another_illness_is_another_case():
+    first = "5 lakh cover, policy 10 days old, I had an accident, leg fracture, bill 60,000. What will they pay?"
+    chat, turn, _ = said(first, "Now another claim: typhus fever, bill 90,000. What will they pay?")
+    assert chat.session.situation.accident is None and "fracture" not in turn.text
+    assert turn.parts[0].text.startswith(
+        "Unless an accident caused it, the policy pays nothing yet."
+    )
+
+
+def test_a_price_for_the_whole_stay_is_not_multiplied():
+    chat, _, _ = said(CASE, "no, the room was 18,000 for the whole stay")
+    assert chat.session.money.charges[Head.ROOM] == R(18_000)
+
+
+def test_a_total_includes_its_parts():
+    told = read(
+        "Total bill 1,00,000 including surgery 60,000, no extra riders",
+        "whole_bill",
+        "surgery_or_theatre",
+    )
+    assert sum(told.charges.values()) == R(100_000)
+    told = read(
+        "Total 1,00,000 including surgery 60,000, and ambulance 2,000 extra",
+        "whole_bill",
+        "surgery_or_theatre",
+        "ambulance",
+    )
+    assert sum(told.charges.values()) == R(102_000)
+
+
+def test_not_knowing_a_deductible_is_not_having_none():
+    from claimulator.conversation.understanding import read_own_covers
+
+    assert read_own_covers("I have no idea about my co-pay or deductible") == {}
+    assert read_own_covers("without checking the deductible papers") == {}
+    assert read_own_covers("no, deductible is 25,000") == {}
+    assert read_own_covers("no other co-pay, no voluntary deductible") == {
+        "copay": 0,
+        "deductible": 0,
+    }
+    assert read_own_covers("no copay/deductible") == {"copay": 0, "deductible": 0}
+
+
+def test_a_reply_with_a_correction_sets_both():
+    chat = Chat([doc(policy("care_supreme"))], None)
+    chat.say("5 lakh cover, dengue, medicines 8,000, tests 4,000. What will they pay?")
+    chat.session.asking = "deductible"
+    chat.say("no deductible, and medicines were 30,000")
+    assert chat.session.money.deductible == 0
+    assert chat.session.money.charges[Head.MEDICINES] == R(30_000)
+
+
+@pytest.mark.parametrize(
+    ("message", "fact", "value"),
+    [
+        ("a burst appendix", "accident", None),
+        ("a tyre burst and we hit a wall", "accident", True),
+        ("not an accident, platelets fell", "accident", False),
+        ("I had no insurance before", "pre_existing", None),
+        ("no claims before", "pre_existing", None),
+        ("no policy before that", "pre_existing", None),
+        ("no sugar or BP before I bought it", "pre_existing", False),
+        ("Please tell me if it is covered", "declared", None),
+        ("The doctor told me to stay", "declared", None),
+        ("I told them about it", "declared", True),
+        ("I did not tell the company", "declared", False),
+    ],
+)
+def test_ordinary_words_set_no_facts(message, fact, value):
+    from claimulator.conversation.understanding import read_situation
+
+    assert read_situation(message).get(fact) is value
+
+
+def test_costs_that_came_too_late_never_count():
+    bill = "5 lakh cover, dengue, bill 80,000. What will they pay?"
+    chat, turn, most = said(bill, "medicines 4,000 six months after discharge")
+    assert (
+        sum(chat.session.money.charges.values()) == R(80_000) and "I left out ₹4,000" in turn.text
+    )
+    late = (
+        "Another claim: cataract, medicines 4,000 six months after discharge. What will they pay?"
+    )
+    _, turn, most = said(bill, late)
+    assert most is None and "I left out ₹4,000" in turn.text
+
+
+def test_a_hostile_number_neither_crashes_nor_stalls():
+    import time
+
+    began = time.perf_counter()
+    for message in (
+        "policy " + "9" * 400 + " years",
+        "9" * 4000,
+        "bill" + " " * 4000 + "x",
+        "9," * 2000,
+    ):
+        said(message)
+    assert time.perf_counter() - began < 3

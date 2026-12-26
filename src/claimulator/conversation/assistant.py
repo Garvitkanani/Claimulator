@@ -58,6 +58,7 @@ TOPICS = (
 )  # fmt: skip
 
 
+_LONG_NUMBER = re.compile(r"\d[\d,]{24,}")  # an account or a code, never an amount
 # Words of an illness that say too little to look for.
 _VAGUE = frozenset({
     "surgery", "operation", "treatment", "disease", "illness", "infection", "severe", "acute", "injury", "problem",
@@ -140,6 +141,8 @@ class Chat:
             return _text(HELLO if read.understand(message).kind == "chat" else NOTHING_YET)
         policies = self.shelf.of(Nature.POLICY)
         session = self.session
+        self._told, self._left_out = None, []
+        message = _LONG_NUMBER.sub(lambda m: m[0][:25], re.sub(r"[^\S\n]+", " ", message))
         if session.asking and _names_another(session.asking, message):
             session.asking = (
                 None  # "the deductible is 25,000" does not answer "what is the co-payment?"
@@ -152,7 +155,6 @@ class Chat:
             return _text(f"I did not get that. {ASKS[session.asking].text}")
         session.asking = None
         message = read.completed(read.in_english_units(message), session.topic)
-        self._told = None
         meaning = read.understand(
             message,
             policy=bool(policies),
@@ -170,6 +172,7 @@ class Chat:
         remembered = self._remember(message)
         if session.mode and meaning.kind in ("ask", "cover", "claim", "compute"):
             same = meaning.treatment in (None, session.situation.treatment)
+            same = same and not self._new_illness(message)
             if same and read.changes_the_case(message) and self._change(message):
                 return self._again(progress, remembered)
         turn = self._answer(message, meaning, progress)
@@ -177,6 +180,16 @@ class Chat:
         if not meaning.again or len(turn.parts) > 1 or any(p.sources for p in turn.parts):
             session.last = turn
         return turn
+
+    def _new_illness(self, message: str) -> bool:
+        """Whether the message is about another case than the one at hand, although our list knows no
+        treatment in it."""
+        if read.ANOTHER_CASE.search(message):
+            return True
+        illness = self._told.illness.lower() if self._told and not self._told.treatment else ""
+        named = [w for w in re.findall(r"[a-z]{5,}", illness) if w not in _VAGUE]
+        known = self.session.illness.lower()
+        return any(w in message.lower() and w not in known for w in named)
 
     def _tells_a_case(self, message: str, meaning: Meaning) -> bool:
         """Whether the message holds figures about the person's own claim, or a treatment in words that our
@@ -357,7 +370,7 @@ class Chat:
                 session.learn(fact, value)
             if charges or days:
                 session.learn_bill(charges, days)
-            return bool(charges or days or figures or options)
+            return bool(charges or days or figures or options or self._left_out)
         found = dict(self._facts_told(message).situation)
         if session.situation.exact_time:
             found.pop("days_covered", None)
@@ -371,6 +384,12 @@ class Chat:
         rules = [doc.rules for doc in self.shelf.of(Nature.POLICY) if doc.rules]
         if any(r.term("copay").value.get("percent") for r in rules) and found.get("copay") == 0:
             del found["copay"]
+        # The price of a shared room matters only where the policy pays for a kind of room.
+        if "room_limit" in found and any(
+            r.term("room_limit").value.get("kind") in ("percent", "tiers") for r in rules
+        ):
+            del found["room_limit"]
+        self.session.room_told |= "room_limit" in found
         for fact, value in found.items():
             self.session.learn(fact, value)
         return bool(found)
@@ -380,7 +399,7 @@ class Chat:
         the first one was, and "what if the bill was 12 lakh" is the new total."""
         money = self.session.money
         told = self._facts_told(message)
-        charges, days = dict(told.charges), dict(told.days)
+        charges, days = self._in_time(told), dict(told.days)
         if told.instead and not self.session.daily and len(charges) == 1:
             wrong, right = told.instead
             ((head, _),) = charges.items()
@@ -396,7 +415,9 @@ class Chat:
                 charges |= kept
             self.session.money = replace(money, charges={})
             return charges, days
-        if read.names_a_daily_price(message):
+        if read.WHOLE_STAY.search(message):
+            self.session.daily = False
+        elif read.names_a_daily_price(message):
             self.session.daily = True
         elif self.session.daily and not days:
             for head, length in self._stay_days().items():
@@ -424,13 +445,17 @@ class Chat:
 
     def _new_claim(self, message: str, treatment: str | None) -> None:
         session = self.session
-        if treatment and treatment != session.situation.treatment:
+        if (treatment and treatment != session.situation.treatment) or self._new_illness(message):
             session.new_case(treatment)
         told = self._facts_told(message)
+        # What we know of the last hospital does not hold for the next one.
+        session.money = replace(session.money, same_price=None, zone_copay=None)
+        if session.room_told:
+            session.money, session.room_told = replace(session.money, room_limit=None), False
         charges, days = self._in_time(told), told.days
-        if not charges and told.total:
+        if not told.charges and told.total:
             charges = {Head.OTHER: told.total}
-        if charges or self.shelf.of(Nature.BILL):
+        if charges or told.charges or self.shelf.of(Nature.BILL):
             session.money = replace(session.money, charges={}, ward_days=None, icu_days=None)
         session.learn_bill(charges, days)
         session.daily = read.names_a_daily_price(message)
@@ -459,7 +484,7 @@ class Chat:
     def _in_time(self, told: Told) -> dict[Head, int]:
         """The charges without tests and medicines that came too long before or after the stay."""
         charges = dict(told.charges)
-        self._left_out = []
+        self._left_out.clear()
         policies = [doc for doc in self.shelf.of(Nature.POLICY) if doc.verified and doc.rules]
         if len(policies) != 1:
             return charges
@@ -468,7 +493,8 @@ class Chat:
         for amount, side, days in told.outside:
             term = rules.term("pre_days" if side == "before" else "post_days")
             if term.known and days > int(term.value["days"]) + 3:
-                charges[Head.MEDICINES] = charges.get(Head.MEDICINES, 0) - amount
+                head = next((h for h, v in charges.items() if v == amount), Head.MEDICINES)
+                charges[head] = charges.get(head, 0) - amount
                 self._left_out.append(
                     f"I left out {format_rupees(amount)}. The policy pays costs {side} the stay only within"
                     f" {term.value['days']} days."

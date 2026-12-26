@@ -238,10 +238,12 @@ def claim(docs: Sequence[Doc], session: Session) -> Turn:
 
 def _single(turn: Turn, case: _Case, total: int, what: str, session: Session) -> None:
     """The sum for one policy. A doubt comes first, so that the amount does not look like a promise."""
-    early = doubt = None
-    if session.situation.treatment:
-        early = _too_early(case.doc, session)
-        doubt = None if early else _may_be_excluded(case.doc, session)
+    early = _too_early(
+        case.doc, session
+    )  # the first days count for an illness we do not know as well
+    doubt = None
+    if session.situation.treatment and not early:
+        doubt = _may_be_excluded(case.doc, session)
     if early:
         text = f"Unless an accident caused it, the policy pays nothing yet. {early.text}"
         turn.add("waiting", text, early.evidence)
@@ -296,7 +298,15 @@ def _too_early(doc: Doc, session: Session) -> Check | None:
     if not doc.rules or not doc.verified:
         return None
     checks = decide(doc.rules, doc.document, session.situation).checks
-    return next((c for c in checks if c.state is State.UNKNOWN and c.asks == "accident"), None)
+    return next(
+        (
+            c
+            for c in checks
+            if (c.state is State.UNKNOWN and c.asks == "accident")
+            or (c.state is State.FAIL and c.key == "initial_wait")
+        ),
+        None,
+    )
 
 
 def _may_be_excluded(doc: Doc, session: Session) -> Check | None:
