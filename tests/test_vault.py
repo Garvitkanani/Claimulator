@@ -162,3 +162,12 @@ def test_an_update_that_was_interrupted_starts_again(vault, tmp_path, monkeypatc
     assert vault.get_json(saved, "info")["reading"] == 1
     assert Library(vault, tmp_path).get(saved).verified
     assert vault.get_json(saved, "info") == info
+
+
+def test_a_file_is_read_while_the_database_is_locked(vault, tmp_path, monkeypatch):
+    monkeypatch.setattr(module, "LOCK_SECONDS", 0.1)
+    library = Library(vault, tmp_path)
+    with vault._open() as other:
+        other.execute("BEGIN EXCLUSIVE")
+        assert library.add([pdf(sample("hospital_bill"))]).document.pages
+        assert library.add([policy_pdf()]).problem  # read, but not saved

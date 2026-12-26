@@ -150,6 +150,7 @@ class Chat:
         if session.asking and (reply := read_reply(session.asking, message)):
             if len(message.split()) > 2:  # "no, never, and I stayed two nights" holds more facts
                 self._change(message)
+            self._price_the_stay(*reply)
             return self._again(progress, self._learn(*reply))
         if session.asking and read.read_yes_no(message) is not None and len(message.split()) < 3:
             return _text(f"I did not get that. {ASKS[session.asking].text}")
@@ -237,7 +238,12 @@ class Chat:
 
     def _answer(self, message: str, meaning: Meaning, progress: Progress) -> Turn:
         earlier = self._earlier(message) if meaning.kind != "write" else self.session.topic
-        chosen = self.shelf.about(message)
+        about_the_claim = (
+            meaning.kind in ("claim", "cover")
+            or _MY_SHARE.search(message)
+            or (self._told and self._told.charges)
+        )
+        chosen = self.shelf.about(message, by_search=not about_the_claim)
         policies = [doc for doc in chosen if doc.nature is Nature.POLICY]
         checked = [doc for doc in policies if doc.verified]
         mode, self.session.mode = self.session.mode, ""
@@ -348,6 +354,15 @@ class Chat:
                 notes += self._learn(fact, value)
         return list(dict.fromkeys(notes))
 
+    def _price_the_stay(self, fact: str, days: Any) -> None:
+        """ "Room 3,000 a day", and then "4" when we ask for how many days."""
+        head = {"ward_days": Head.ROOM, "icu_days": Head.ICU}.get(fact)
+        if head and head in self.session.one_day and isinstance(days, int) and days > 0:
+            money = self.session.money
+            charges = {**money.charges, head: money.charges.get(head, 0) * days}
+            self.session.money = replace(money, charges=charges)
+            self.session.one_day.discard(head)
+
     def _stay_days(self) -> dict[Head, int | None]:
         money = self.session.money
         return {Head.ROOM: money.ward_days, Head.ICU: money.icu_days}
@@ -403,6 +418,9 @@ class Chat:
         money = self.session.money
         told = self._facts_told(message)
         charges, days = self._in_time(told), dict(told.days)
+        stay = self._stay_days()
+        for head in told.one_day & charges.keys():  # "what if the room was 4,000 a day?"
+            charges[head] *= stay.get(head) or max(filter(None, stay.values()), default=1)
         if told.instead and not self.session.daily and len(charges) == 1:
             wrong, right = told.instead
             ((head, _),) = charges.items()
@@ -450,6 +468,7 @@ class Chat:
         session = self.session
         if (treatment and treatment != session.situation.treatment) or self._new_illness(message):
             session.new_case(treatment)
+            session.money = replace(session.money, ward_days=None, icu_days=None)  # another stay
         told = self._facts_told(message)
         # What we know of the last hospital does not hold for the next one.
         session.money = replace(session.money, same_price=None, zone_copay=None)
@@ -462,6 +481,8 @@ class Chat:
             session.money = replace(session.money, charges={}, ward_days=None, icu_days=None)
         session.learn_bill(charges, days)
         session.daily = read.names_a_daily_price(message)
+        open_ = {h for h in (Head.ROOM, Head.ICU) if h in charges and not days.get(h)}
+        session.one_day = open_ & told.one_day if self._told else open_ if session.daily else set()
         for fact, value in told.figures.items():
             session.learn(fact, value)
         session.illness, session.named_in = told.illness, self._names(told.illness)
@@ -568,8 +589,10 @@ class Chat:
             person = read_person(
                 message, (c for doc in insurance for c in self.shelf.clauses(doc)), insured
             )
+        # "The sum insured is 5 lakh" leads the model astray in a question about a rental contract.
+        facts = self.session.known_facts() if insurance else []
         result = answer(
-            self.model, message, found.clauses, self.session.known_facts(),
+            self.model, message, found.clauses, facts,
             self._facts(docs, subject, insured), earlier, progress, insured, self.shelf.names, person,
         )  # fmt: skip
         no_policy = all(doc.nature is not Nature.POLICY for doc in docs)

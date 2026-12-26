@@ -1125,3 +1125,45 @@ def test_a_policy_beside_a_contract_does_not_join_its_questions(message, names):
         [doc(policy("arogya_digit"), "Policy"), doc(sample("rental_agreement"), "Contract")]
     )
     assert [d.id for d in shelf.about(message)] == names
+
+
+@pytest.mark.parametrize("with_model", [False, True])
+def test_a_new_price_for_one_day_counts_for_the_stay_on_the_bill(with_model):
+    """The model reads the message, and the days stand only in the bill."""
+    talk = chat(
+        profile={"sum_insured": R(500_000)},
+        others=[doc(read_pdf(pdf(sample("hospital_bill"))), "b")],
+    )
+    talk.say("Will this bill be paid?")
+    if with_model:
+        label = {"illness": "", "1: 4,000": "room_for_one_day", "wants": "amount"}
+        talk.model = Scripted(label)  # pyright: ignore[reportAttributeAccessIssue]
+    turn = talk.say("What if the room was 4,000 a day?")
+    assert talk.session.money.charges[Head.ROOM] == R(20_000)
+    # 1,40,350 less 2,350 of items that are not paid, less the 5% share
+    assert "pays ₹1,31,100. You pay ₹9,250" in turn.parts[0].text
+
+
+@pytest.mark.parametrize(
+    "message",
+    ["Typhoid, room 3,500 a night for 4 nights, pharmacy 14k. What comes back?", "Summarise it."],
+)
+def test_a_contract_never_takes_a_claim_or_a_summary_away_from_the_policy(message):
+    talk = chat(others=[doc(sample("rental_agreement"), "r")])
+    meaning = read.understand(message, policy=True, other=True, several=True)
+    chosen = talk.shelf.about(message, by_search=meaning.kind not in ("claim", "cover"))
+    assert len(chosen) == 2
+
+
+@pytest.mark.parametrize("with_model", [False, True])
+def test_a_new_claim_does_not_inherit_the_old_stay(with_model):
+    talk = chat(profile={"sum_insured": R(500_000)})
+    talk.say("Typhoid: room 6,000 a day for 5 days, medicines 20,000. What will I get?")
+    if with_model:
+        label = {"illness": "dengue", "1: 3,000": "room_for_one_day", "2: 5,000": "medicines"}
+        talk.model = Scripted(label | {"wants": "amount"})  # pyright: ignore[reportAttributeAccessIssue]
+    talk.say("A new claim: dengue, room 3,000 a day, medicines 5,000. What will I get?")
+    assert talk.session.asking == "ward_days"
+    turn = talk.say("4")
+    assert talk.session.money.charges[Head.ROOM] == R(12_000)
+    assert "Of your ₹17,000 bill" in turn.parts[0].text

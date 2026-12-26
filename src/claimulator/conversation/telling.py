@@ -61,6 +61,8 @@ class Told:
     options: dict[str, Any] = field(default_factory=dict)
     # Costs outside the stay: the amount, "before" or "after", and how many days from it, if told.
     outside: list[tuple[int, str, int]] = field(default_factory=list)
+    # Prices for one day that count once, because the message does not say for how many days.
+    one_day: set[Head] = field(default_factory=set)
     instead: tuple[int, int] | None = None  # "5,800, not 4,800": the wrong amount and the right one
 
 
@@ -344,7 +346,10 @@ def _add_daily(
         whole = told.days.get(head) or (beside[0] if beside else 0)
         if not whole and stay:
             whole = max(1, stay - told.days.get(Head.ICU, 0)) if head is Head.ROOM else stay
-        whole = whole or sum(told.days.values()) or 1
+        whole = whole or sum(told.days.values())
+        if not whole:
+            told.one_day.add(head)
+            whole = 1
         if head in (Head.ROOM, Head.ICU) and (stay or beside or head in told.days):
             told.days[head] = whole
         told.charges[head] = told.charges.get(head, 0) + figure.value * whole
@@ -380,7 +385,7 @@ def together(message: str, ruled: Told, read: Told) -> Told:
         situation["days_covered"] = time
     return Told(
         read.wants, read.treatment or ruled.treatment, read.illness, read.charges, read.days, read.total,
-        read.figures, situation, ruled.options | read.options, read.outside, read.instead,
+        read.figures, situation, ruled.options | read.options, read.outside, read.one_day, read.instead,
     )  # fmt: skip
 
 

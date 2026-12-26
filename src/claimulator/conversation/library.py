@@ -112,10 +112,16 @@ class Library:
     def _saved_twin(self, pdf: bytes, password: str) -> Doc | None:
         """The saved document that is the same file. It still knows what the person said about it."""
         # ponytail: opens every saved file. Store a hash beside each when somebody keeps hundreds.
-        for entry in self._vault.saved():
-            with contextlib.suppress(VaultError):  # a damaged one is read again from the new file
-                if self._vault.get(entry.id, "pdf") == pdf and self.pdf(entry.id)[1] == password:
-                    return self.get(entry.id)
+        with contextlib.suppress(VaultError):  # a locked database must not stop the reading
+            for entry in self._vault.saved():
+                with contextlib.suppress(
+                    VaultError
+                ):  # a damaged one is read again from the new file
+                    if (
+                        self._vault.get(entry.id, "pdf") == pdf
+                        and self.pdf(entry.id)[1] == password
+                    ):
+                        return self.get(entry.id)
         return None
 
     def _read(self, key: str, pdf: bytes, password: str, name: str, step: Step) -> Doc:
@@ -265,8 +271,9 @@ class Shelf:
         """With the numbers that they have in this chat, which no other clause shares."""
         return [clause for clause in self.index.clauses if clause.document == doc.id]
 
-    def about(self, message: str) -> list[Doc]:
-        """The documents that a message is about. All of them when nothing says otherwise."""
+    def about(self, message: str, by_search: bool = True) -> list[Doc]:
+        """The documents that a message is about. All of them when nothing says otherwise. A claim must
+        never lose its policy, so there the best search result does not decide."""
         said = set(re.findall(r"[a-z0-9]{3,}", message.lower()))
         words = {doc.id: set(re.findall(r"[a-z0-9]{3,}", doc.name.lower())) for doc in self.docs}
         named = []
@@ -292,6 +299,8 @@ class Shelf:
         holds = [doc for doc, text in texts if all(re.search(rf"\b{w}", text) for w in subject)]
         if subject and len(holds) == 1:
             return holds
+        if not by_search or _WHOLE.search(message):
+            return self.docs
         # "How much notice must I give?" finds its answer in the contract. The policy beside it only
         # leads a small model astray.
         best = self.index.search(message, limit=1)

@@ -61,7 +61,7 @@ Claimulator is built around one rule: **the model reads and explains, and code d
 <td width="50%" valign="top">
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/proof-dark.png">
-  <img src="docs/images/proof-light.png" alt="An answer about a late fee in a rental agreement, with the cut-out of the page and the highlighted line.">
+  <img src="docs/images/proof-light.png" alt="The page of a rental agreement that an answer rests on, with the clause about late fees highlighted.">
 </picture>
 <p align="center"><b>It reads other documents too.</b><br>A page mark opens the real page with the line marked.</p>
 </td>
@@ -82,6 +82,7 @@ it are not in these figures.
 
 | 60 questions about five policies without checked rules | Correct | Wrong | No answer |
 |---|---|---|---|
+| Version before | 28 | 15 | 12 |
 | First run | 29 | 18 | 8 |
 | After corrections, no longer a blind test | 27 | 11 | 16 |
 

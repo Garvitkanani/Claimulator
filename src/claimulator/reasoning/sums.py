@@ -84,11 +84,16 @@ def _late_fees(question: str, quotes: Sequence[str]) -> Iterator[tuple[int, str]
     paid = [int(day) for day in _DAY_OF_MONTH.findall(question)]
     for quote in quotes:
         due = [int(day) for day in _DAY_OF_MONTH.findall(quote)]
+        named = _DAY_OF_MONTH.search(quote)
         rate = _A_DAY_LATE.search(quote)
-        if rate and len(paid) == len(due) == 1 and paid[0] > due[0]:
+        if rate and named and len(paid) == len(due) == 1 and paid[0] > due[0]:
             price = parse_amount(quote[rate.start() : rate.end("number")]) or 0
             days = paid[0] - due[0]
-            yield price * days, f"{days} × {format_rupees(price)} is {format_rupees(price * days)}"
+            total = format_rupees(price * days)
+            yield (
+                price * days,
+                f"{days} days after the {named[0]} × {format_rupees(price)} is {total}",
+            )
 
 
 _DAILY_PRICE = re.compile(
