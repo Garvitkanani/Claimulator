@@ -759,7 +759,7 @@ def test_the_sum_insured_in_a_sentence(message, expected):
     ("message", "charges"),
     [
         ("Room: 4,000 a day for 2 days, surgeon: 30,000, medicines: 10,000, total: 48,000", 48_000),
-        ("total bill for surgery was 2 lakh, room 20,000, medicines 30,000", 50_000),
+        ("total bill for surgery was 2 lakh, room 20,000, medicines 30,000", 200_000),
         ("Room 4,000 a day for 2 days, surgeon 30,000. I am 65", 38_000),
         ("Surgeon 30,000, medicines 10,000. Deductible: 25,000", 40_000),
         ("Surgeon 30,000, medicines 10,000, admitted on 12 March 2026", 40_000),
@@ -804,3 +804,38 @@ def test_the_later_word_on_used_cover_counts():
 def test_money_spent_on_this_surgery_is_no_used_cover():
     assert "cover_used" not in read.read_figures("I spent 2 lakh on this surgery")
     assert read.read_figures("I have used 2 lakh this year")["cover_used"] == R(200_000)
+
+
+@pytest.mark.parametrize(
+    ("message", "total", "room_days"),
+    [
+        (
+            "I was in hospital 4 days, room rent 5k per day, ICU 1 day 12,000, surgeon 45k",
+            72_000,
+            3,
+        ),
+        (
+            "Total bill 1,85,000 for gall bladder surgery, room was 7000/day for 3 nights",
+            185_000,
+            3,
+        ),
+        ("bill of Rs. 2.4 lakhs for knee replacement. room 8000 per day x 5 days", 240_000, 5),
+        ("2 nights in ICU at 15,000 a night and 3 nights in a room at 6,000", 48_000, 3),
+        (
+            "Dad's angioplasty cost 3,20,000 including stent 45,000 and room 9,000 a day for 3 days",
+            320_000,
+            3,
+        ),
+        ("5 days in the ward at 3,500, doctor visits 1,000 a day, medicines 14k", 36_500, 5),
+        ("They charged me 95,000 for appendix removal and 3,000 for the ambulance", 98_000, None),
+        ("Room rent Rs 6,000 x 4, nursing Rs 1,000 x 4, surgeon fees Rs 50,000", 78_000, 4),
+        ("Bed charges 4000 daily for a week, medicine 9000", 37_000, 7),
+        ("room 4,000 a day, 3 days, OT 12,000, doctor 30,000", 54_000, 3),
+        ("The bill is 1,50,000. Of this room rent is 24,000 for 3 days.", 150_000, 3),
+        ("The doctor's bill was 30,000, room 4,000 a day for 2 days", 38_000, 2),
+    ],
+)
+def test_everyday_ways_to_list_a_bill(message, total, room_days):
+    charges, days = read.read_charges(message)
+    assert sum(charges.values()) == R(total)
+    assert days.get(Head.ROOM) == room_days
