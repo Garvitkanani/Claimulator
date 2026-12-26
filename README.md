@@ -23,7 +23,7 @@ a claim would pay, in rupees. The language model, the search and your files all 
 ## What makes it different
 
 **The model reads. Code decides.** Language models are good at finding and explaining a clause, and bad at saying
-"covered" or getting an amount right. So for the seven checked policies, fixed code gives the verdict and works out the
+"covered" or getting an amount right. So for the nine checked policies, fixed code gives the verdict and works out the
 claim, from rules whose quotes are looked up again in your own file. The model explains the text.
 
 <p align="center">
@@ -65,7 +65,7 @@ checks that, adds up, applies the policy's rules in rupees, and shows you what i
 
 The honest picture. Each test below was written by an agent straight from the policies, and only the first run counts.
 
-| New claims and cover questions, seven checked policies | Version before | **This version**, first run |
+| New claims and cover questions, the first seven checked policies | Version before | **This version**, first run |
 |---|---|---|
 | 35 claims in free words: exact to the rupee, or a range around it | 1 | **18** |
 | ... no amount at all | 29 | **5** |
@@ -108,9 +108,9 @@ After `setup` the app needs no internet connection. Then try:
 - "Summarise it." and then "Shorter, please."
 - "Write an email that asks for a later start date."
 
-Seven policies have checked rules: Arogya Sanjeevani, HDFC ERGO Optima Secure, Care Supreme, New India Mediclaim,
-Niva Bupa ReAssure 2.0, Tata AIG Medicare and ABHI Activ One. Any other policy can be asked about, but it gets no cover
-verdict.
+Nine policies have checked rules: Arogya Sanjeevani (Go Digit), HDFC ERGO Optima Secure, Care Supreme, New India Mediclaim,
+Niva Bupa ReAssure 2.0, Tata AIG Medicare, ABHI Activ One, Bajaj Health Guard and National Mediclaim. The rules belong to one
+exact version of each policy. Any other policy or version can be asked about, but it gets no cover verdict.
 
 ## Under the hood
 

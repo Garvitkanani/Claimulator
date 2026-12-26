@@ -40,7 +40,7 @@ A layer imports only from the layers below it. A test enforces this. Encrypted s
   definitions, numbered references and standard exclusion codes. A missed link hides an exception, which causes the
   most dangerous mistakes.
 - Policy facts have a value, a status, a quote and a page. The status can be "not stated" or "conflicting".
-- For seven policies the facts are stored in checked rule packs, matched by the policy's official version number (UIN).
+- For nine policies the facts are stored in checked rule packs, matched by the policy's official version number (UIN).
   On loading, each quote is looked up again in the person's own file. A quote that is missing switches its fact off.
 
 ### 3 Retrieval

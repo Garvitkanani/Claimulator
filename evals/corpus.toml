@@ -391,7 +391,7 @@ url = "https://s3.ap-south-1.amazonaws.com/ditto-partners/Navi_Health_Policy_Wor
 sha256 = "0f0067854b30ab5e1c9411b172b77d2f0498d534548b5b39e6d3951c3f24195c"
 pages = 40
 official = false
-split = "blind"
+split = "opened"
 
 [[policy]]
 id = "royal_lifeline"
@@ -402,7 +402,7 @@ url = "https://s3.ap-south-1.amazonaws.com/ditto-partners/Royal_Sundaram_Lifelin
 sha256 = "37918dfd37109641a0abf8b4579d61e9f8dfd4f64130d9c699a1b98114f7e766"
 pages = 49
 official = false
-split = "blind"
+split = "opened"
 
 [[policy]]
 id = "sbi_super_health"
@@ -413,7 +413,7 @@ url = "https://content.sbigeneral.in/uploads/aa5dd25cb16245809882e8627da246a4.pd
 sha256 = "b2f78959e498a5d13a865e082d306386b866919c84ffd0c26f89e60825fdf0ad"
 pages = 31
 official = true
-split = "blind"
+split = "opened"
 
 [[policy]]
 id = "icici_elevate"
@@ -424,7 +424,7 @@ url = "https://s3.ap-south-1.amazonaws.com/ditto-partners/Elevate_Policy_Wording
 sha256 = "4944cf7d92e9226278f8e5d47fc5869a52aa0e47b04f56bdf75a7770e50b6095"
 pages = 45
 official = false
-split = "blind"
+split = "opened"
 
 [[policy]]
 id = "star_super_star"
@@ -435,4 +435,4 @@ url = "https://healthstatic.policybazaar.com/health-insurance/Information/Star%2
 sha256 = "982d98c1a8905246ebc5edf463cf12301edd0fe6bbe3bd865f8a074d03df2c5c"
 pages = 37
 official = false
-split = "blind"
+split = "opened"

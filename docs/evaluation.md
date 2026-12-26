@@ -10,7 +10,7 @@ expected answer and every grade was written and checked by AI, not by an insuran
 - **Claims told in free words work far more often.** Of 35 new claims, 13 got the exact amount and 5 a range around it. The
   version before got 1 and 0. But 5 of the 35 amounts were too high.
 - **Coverage verdicts come from code.** On 42 new questions 22 were right, 9 too careful and none wrong. The version before
-  had 3 right and 2 wrong. All 131 known scenarios are right too, but some were written from mistakes that we had
+  had 3 right and 2 wrong. All 193 known scenarios are right too, but some were written from mistakes that we had
   just fixed, so they are a safety net and not an independent measurement.
 - **Written answers about policies that nobody has checked did not get better.** In the fourth blind test 29 of 60 were
   correct and 18 wrong, against 28 and 15 before. We took back what had caused this.
@@ -22,7 +22,7 @@ expected answer and every grade was written and checked by AI, not by an insuran
 ## Third upgrade: claims in free words, 26 December 2026
 
 The version before could work out a claim, but it understood few ways to tell one. Agents therefore wrote three sets
-of claims and cover questions straight from the seven checked policies, without seeing our code. **Only the first run
+of claims and cover questions straight from the seven policies that were checked then, without seeing our code. **Only the first run
 of each set counts.** After it we read the set and repaired what we saw, so the later figures show progress and not
 accuracy on new messages.
 
@@ -70,6 +70,38 @@ All three sets again after these repairs. They are known now:
 | 3 | 35 | 17 | 6 | 5 | 4 | 3 | 22 of 42 | 9 | 11 |
 
 No run of any version gave a false "Yes" on cover.
+
+## Two more checked policies, 26 December 2026
+
+Bajaj Health Guard and National Mediclaim have checked rule packs now. Both files come from the insurers' own sites. AI wrote each
+pack and then read the policy a second time, from the document to the pack. **No blind test covers these two policies yet.** All
+figures below come from the same work as the packs, so they show that the packs do what was intended, and not how often they are
+right on new messages.
+
+| Check | Result |
+|---|---|
+| Cover scenarios, expected result written from the policy first | 62 of 62 |
+| Claims, expected amount written from the policy first | 10 of 11 exact at once. Now 12 of 12, one of them added with a repair |
+| 25 questions from earlier tests, wrong answers | 4 before the packs, 1 now |
+| ... withheld | 0 before, 1 now |
+| Three sets of claims about the other seven policies, by rules alone | the same as before |
+
+The one claim that was wrong at once promised too much: "my room limit is 5,000 a day" was not read. The 25 answers were graded
+by the AI that wrote the packs, and it knew which version wrote which answer.
+
+What we know is still wrong or missing in these two:
+
+- "What is the most they pay for a cataract?" (Health Guard) gets "₹1,00,000 per eye, which is 20% of your sum insured". The
+  limit is 20% of the sum insured, and at most ₹1,00,000. A claim uses the right limit.
+- A fall while climbing as a hobby (National) is paid up to 25% of the sum insured. The app does not dare to say so and shows the
+  exclusion for professionals.
+- Two answers about National have the right result with a wrong reason. They name a waiting period for treatment at home and for teeth
+  after an accident, and the policy has none there.
+- The app does not use the plan that a person names, such as Silver. It gives a range or the lower limit, and says so.
+- The share for treatment in a dearer zone (Health Guard) is named beside the amount and not taken off.
+
+The question sets `opened` and `blind` hold questions about these two policies. Asking those sets again therefore does not repeat
+the figures for unchecked policies that are published below.
 
 ## Fourth blind test, 26 December 2026: written answers did not get better
 
