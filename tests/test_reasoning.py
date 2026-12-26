@@ -1001,3 +1001,15 @@ def test_the_yes_before_a_limit_is_no_promise() -> None:
     assert reply.text == "The limit is ₹50,000 per eye."
     asked = "Is cataract covered?"
     assert not check([1], "Yes, it is covered up to ₹50,000.", asked, sentences(limit)).in_words
+
+
+def test_a_full_payment_is_a_promise_unless_a_checked_fact_gives_the_figure() -> None:
+    wait = sentences(
+        clause("Delivery: not payable within 24 months. Rs. 60,000.", kind=Kind.WAITING)
+    )
+    asked = "How much will they pay for my delivery of 60,000?"
+    assert not check([1], "Yes, they will pay the full ₹60,000.", asked, wait).in_words
+    assert not check([1], "They will pay the full ₹60,000.", asked, wait).in_words
+    fact = replace(wait[0], fact="Room rent limit: up to ₹5,000 a day.")
+    room = "What room rent is allowed?"
+    assert check([1], "Yes, your policy allows ₹5,000 a day.", room, [fact]).in_words

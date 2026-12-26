@@ -506,8 +506,9 @@ def check(
 
     asks_limit = _OPEN.search(question) or re.search(r"\blimit\b", question, re.IGNORECASE)
     asks_limit = asks_limit and not _CLOSED.search(question)
-    if asks_limit and said and _MOST.search(question):
-        # "Which limit?" - "Yes, it is ₹5,000." This yes promises nothing.
+    if asks_limit and said and (_MOST.search(question) or any(p.fact for p in proof)):
+        # "Which limit?" - "Yes, it is ₹5,000." This yes promises nothing. "How much will they pay?" -
+        # "Yes, the full amount" does, unless a checked fact gives the figure.
         text = _START.sub(lambda m: m[1].upper(), text)
     problem = (
         too_high(text, quotes, sum_insured)
