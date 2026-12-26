@@ -39,8 +39,16 @@ accuracy on new messages.
 | | **now** | **22** | 9 | 11 | **0** | **0** |
 
 "Careful" means "It depends" where the policy gives a clear yes or no. "Left to the model" means that code gave no
-verdict and the question went to the clauses. The two earlier sets were run on versions in the making, so their
-first runs do not describe this one.
+verdict and the question went to the clauses.
+
+The two earlier sets had their first runs on versions in the making. These were clearly worse, and we repaired the reading after each:
+
+| Claims, first run | Version | Exact | Too high | No amount | False "No" on cover |
+|---|---|---|---|---|---|
+| Set 1, 42 claims, 56 cover questions | before | 3 | 2 | 29 | 2 |
+| | in the making, rules alone | 7 | 12 | 13 | 3 |
+| Set 2, 35 claims, 49 cover questions | before | 0 | 2 | 30 | 3 |
+| | in the making, rules alone | 3 | 7 | 17 | 3 |
 
 - **Half of new claims now get an exact amount or a range around it** (18 of 35). Before, 29 of 35 got none.
 - **5 of 35 still promised too much.** A treatment with its own limit (HIFU), a plan with smaller limits (Optima Lite),
@@ -75,15 +83,15 @@ The table shows the first grader, and the second one in brackets.
 
 - **No gain.** Five or six answers became correct and four stopped being so (p = 1.0 and 0.75).
 - **More harm.** The new version answered where the old one had only quoted, and it was often wrong there.
-- **We had set a rule before the test: if false promises rise, take back what caused it.** This time we did. Three causes
-  were in the code of this upgrade, and one was in the search:
+- **We had set a rule before the test: if false promises rise, take back what caused it.** This time we did. We found
+  three causes in the code of this upgrade. The last two rows are suspects that had not shown a gain:
 
 | Cause | What we did |
 |---|---|
 | "Yes, SBI General will pay the full ₹60,000": the "Yes" was removed before the check for promises | The check comes first again, and "will pay the full" counts as a promise |
 | "No, the wait is 24 months" (it is 12 in this plan) skipped the second look, because a fixed rule had agreed | Only a checked policy can skip it |
 | "Our plan is Supreme with 15 lakh" was added to an ambulance bill | A plan "with 15 lakh" is the cover |
-| 10,000 characters of evidence, filled up with weaker passages, gave the model more to mix up | Back to 9,000 characters and the eight best clauses |
+| 10,000 characters of evidence, filled up with weaker passages, may give the model more to mix up | Back to 9,000 characters and the eight best clauses |
 | Our remarks beside the text of a policy that nobody has checked, and two milder checks | The remarks stay with checked policies, and the checks are strict again |
 
 The two earlier sets show the same pattern. On their 120 known questions a version from the middle of this upgrade had 82 correct
@@ -100,7 +108,6 @@ proof**. The graders saw all versions of an answer beside each other without the
 
 One of the last four false promises, an ambulance "paid in full" by the calculator, was corrected after this run. So written
 answers about unchecked policies are about where they were: a few wrong ones less, a few more "I could not say".
-
 
 ## Third blind test, 26 December 2026
 

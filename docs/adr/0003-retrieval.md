@@ -128,8 +128,9 @@ What stayed:
 
 **What was taken back: 10,000 characters, filled with the next clauses by rank.** It had the best figures in the table
 above and lost in the only test that counts. Over 180 questions in three sets, graders who did not know the version found
-no gain in correct answers. In the set that nobody had read, wrong answers rose from 15 to 18 of 60. More passages in view gave
-the small model more to mix up. Finding the text and answering from it are two things, and the
+no gain in correct answers. In the set that nobody had read, wrong answers rose from 15 to 18 of 60. Other
+changes were in the same version, so this does not prove that the search alone did it. But a step has to earn its place, and
+this one did not. Finding the text and answering from it are two things, and the
 second one is the bottleneck.
 
 Leaving general words such as "sum insured" out of the search words of the model brought no gain and was not kept.

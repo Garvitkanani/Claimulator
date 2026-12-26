@@ -65,7 +65,7 @@ checks that, adds up, applies the policy's rules in rupees, and shows you what i
 
 The honest picture. Each test below was written by an agent straight from the policies, and only the first run counts.
 
-| New claims and cover questions, seven checked policies | Version before | **This version** |
+| New claims and cover questions, seven checked policies | Version before | **This version**, first run |
 |---|---|---|
 | 35 claims in free words: exact to the rupee, or a range around it | 1 | **18** |
 | ... no amount at all | 29 | **5** |
@@ -81,7 +81,7 @@ The honest picture. Each test below was written by an agent straight from the po
 
 - **It still makes mistakes.** About one in four written answers about an unchecked policy is wrong, and a few promise cover
   that the policy does not give. The app shows a warning next to such answers.
-- **Search is not the bottleneck.** More text for the model made its answers worse. Most mistakes come from a small model
+- **Search is not the bottleneck.** More text for the model did not make its answers better. Most mistakes come from a small model
   that passes over a condition it has in front of it.
 - **Questions, answers and grades were written by AI** and not checked by an insurance expert.
 
