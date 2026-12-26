@@ -73,20 +73,11 @@ Claimulator is built around one rule: **the model reads and explains, and code d
 Each test was written straight from the policies, without seeing the code. Only the first run counts, so repairs made after
 it are not in these figures.
 
-| New claims and cover questions, checked policies | Version before | First run |
-|---|---|---|
-| 35 claims in free words: exact to the rupee, or a range around it | 1 | **18** |
-| ... amount too high | 3 | 5 |
-| 42 cover questions: right verdict | 3 | **22** |
-| ... wrong verdict | 2 | **0** |
-
-| 60 questions about five policies without checked rules | Correct | Wrong | No answer |
+| New questions, first run | Right | Wrong | Careful or no answer |
 |---|---|---|---|
-| Version before | 28 | 15 | 12 |
-| First run | 29 | 18 | 8 |
-| After corrections, no longer a blind test | 27 | 11 | 16 |
-
-The other answers were right but incomplete.
+| 42 cover questions, checked policies | **22** | **0** | 20 |
+| 35 claims in free words, checked policies | **18** exact or in range | 5 too high, 7 too low | 5 |
+| 60 questions, five policies without checked rules | **29** | 18 | 8, and 5 incomplete |
 
 - **It still makes mistakes.** About one in four written answers about an unchecked policy is wrong, and a few promise cover
   that the policy does not give. The app shows a warning beside each one.
