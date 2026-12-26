@@ -321,8 +321,9 @@ def answer(
         result = _read(reply, question, pieces, known, earlier, sum_insured)
         progress.note("checked", shape=result.shape, refused=result.refused)
         cited = [(p.clause, p.view or p.quote) for p in result.proof if not p.fact]
-        if _PLAIN_NO.match(result.text) and settles_no(cited, person):
-            return result  # code found the same "no", and the second look sometimes doubts it
+        if facts and _PLAIN_NO.match(result.text) and settles_no(cited, person):
+            # In a checked policy code found the same "no", and the second look sometimes doubts it.
+            return result
         return review(model, asked, result, progress)
 
     result = once(request)
@@ -505,7 +506,9 @@ def check(
 
     asks_limit = _OPEN.search(question) or re.search(r"\blimit\b", question, re.IGNORECASE)
     asks_limit = asks_limit and not _CLOSED.search(question)
-    if asks_limit and said:  # "Which limit?" - "Yes, it is ₹5,000." This yes promises nothing
+    if (
+        asks_limit and said and _MOST.search(question)
+    ):  # "Which limit?" - "Yes, it is ₹5,000." This yes promises nothing
         text = _START.sub(lambda m: m[1].upper(), text)
     problem = (
         too_high(text, quotes, sum_insured)
@@ -690,7 +693,8 @@ def _with_heading(proof: Proof) -> str:
 
 _PROMISE = re.compile(
     r"\b(?:is|are|will be|it's|they are|be) (?:fully |also )?(?:covered|paid|payable|reimbursed)\b"
-    r"|\b(?:policy|insurer|company|it) (?:covers|pays|will pay|will cover)\b",
+    r"|\b(?:policy|insurer|company|it) (?:covers|pays|will pay|will cover)\b"
+    r"|\bwill (?:pay|cover|reimburse) (?:you )?(?:the |your )?(?:full|whole|entire)\b",
     re.IGNORECASE,
 )
 _REFUSAL = re.compile(

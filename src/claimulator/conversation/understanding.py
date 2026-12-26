@@ -750,6 +750,10 @@ _PRODUCT = re.compile(
     r"|new india|niva bupa|tata aig|hdfc ergo|digit|star)(?:\s+(?:plan|policy))?[\s,:(]*$",
     re.IGNORECASE,
 )
+_PLAN_WITH = re.compile(  # "our plan is Supreme with 15 lakh"
+    r"\b(?:plan|policy)\b(?:(?!\b(?:bill|cost|paid|claim)\b)[^.;,?\d]){0,30}\b(?:with|of|for)\s*(?:₹|rs\.?)?\s*$",
+    re.I,
+)
 _COVER_BEFORE = re.compile(
     rf"\b(?:{_COVER_WORD}|insured (?:for|up to|with)\b)(?:\s+(?:is|was|of|with|has|for|and|my|whole|only|just|an?))*[\s:=–-]*$",
     re.IGNORECASE,
@@ -764,7 +768,8 @@ def read_sum_insured(message: str) -> int | None:
             message[: match.start()]
         )
         if not named and match["unit"] and match["unit"].lower()[0] in "lc":
-            named = _PRODUCT.search(message[: match.start()])
+            ahead = message[: match.start()]
+            named = _PRODUCT.search(ahead) or _PLAN_WITH.search(ahead)
         if named and amount >= 5_000_000:  # ₹50,000 is the smallest cover
             return amount
     return None

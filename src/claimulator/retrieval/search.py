@@ -268,9 +268,7 @@ def _weight(clause: Clause, question: str) -> float:
     return 1.0
 
 
-BUDGET = 10_000  # characters of evidence for one answer
-FIRST = 10  # best clauses, which come before the clauses they point to
-DEPTH = 24  # clauses that may fill the room which the best ones leave
+BUDGET = 9000  # characters of evidence for one answer
 SHORT = 3000  # characters; a document up to this size is always shown to the model as a whole
 
 
@@ -306,10 +304,7 @@ def evidence_for(
 ) -> Found:
     """The whole search: best clauses, then what they point to, inside the size limit. A few short
     documents are handed over whole, because searching could only lose something."""
-    ranked = index.search(question, DEPTH, earlier, only, terms)
-    hits = index.with_links(ranked[:FIRST])
-    have = {hit.clause.id for hit in hits}
-    hits += [hit for hit in ranked[FIRST:] if hit.clause.id not in have]
+    hits = index.with_links(index.search(question, 8, earlier, only, terms))
     asked = [c for c in index.clauses if not only or c.document in only]
     size: dict[str, int] = {}
     for clause in asked:
