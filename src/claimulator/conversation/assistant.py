@@ -162,7 +162,7 @@ class Chat:
         chosen = self.shelf.about(message)
         policies = [doc for doc in chosen if doc.nature is Nature.POLICY]
         checked = [doc for doc in policies if doc.verified]
-        self.session.mode = ""
+        mode, self.session.mode = self.session.mode, ""
         if meaning.kind == "cover" and checked:
             self.session.new_case(meaning.treatment)
             self._change(message)
@@ -189,6 +189,7 @@ class Chat:
             and read.asks_wait(message)
             and (turn := self._waiting(message, earlier, policies))
         ):
+            self.session.mode = mode  # "What if it was an accident?" may still follow
             return turn
         if self.model is None:
             return self._only_quotes(message, earlier, "The language model is not installed.")

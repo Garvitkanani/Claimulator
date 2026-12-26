@@ -839,3 +839,39 @@ def test_everyday_ways_to_list_a_bill(message, total, room_days):
     charges, days = read.read_charges(message)
     assert sum(charges.values()) == R(total)
     assert days.get(Head.ROOM) == room_days
+
+
+@pytest.mark.parametrize(
+    ("message", "insured", "bill"),
+    [
+        (
+            "Bill for knee replacement: implants 1.5L, surgeon 80k, room 7k x 4 days. SI 10 lakh. How much will I get",
+            1_000_000,
+            258_000,
+        ),
+        ("SI: 5L, room 4,000 a day for 2 days, surgeon 30,000", 500_000, 38_000),
+        ("sum insured - 10 lakhs. Surgeon 30,000 and medicines 5,000", 1_000_000, 35_000),
+    ],
+)
+def test_the_short_form_of_the_sum_insured_is_no_charge(message, insured, bill):
+    assert read.read_sum_insured(message) == R(insured)
+    assert sum(read.read_charges(message)[0].values()) == R(bill)
+
+
+def test_a_deductible_may_follow_its_amount():
+    assert read.read_figures("I have a 25,000 deductible")["deductible"] == R(25_000)
+    assert read.read_figures("deductible: 1 lakh")["deductible"] == R(100_000)
+    assert "deductible" not in read.read_figures("Is there a 25,000 deductible?")
+
+
+def test_a_bare_treatment_after_a_cover_check_is_a_cover_check():
+    talk = chat()
+    talk.say("Is cataract covered after 2 years?")
+    assert talk.say("dengue?").verdicts
+
+
+def test_a_waiting_time_in_between_does_not_end_the_case():
+    talk = chat()
+    talk.say("Is my hernia operation covered? I bought this policy 14 months ago.")
+    talk.say("And if I wait one more year?")
+    assert talk.say("what if it was an accident").verdicts

@@ -36,7 +36,7 @@ _ABOUT_US = re.compile(
 _CLAIM = re.compile(
     r"\b(?:simulate|estimate)\b|\bcalculate (?:a|my|the) claim\b"
     r"|\bmy (?:hospital )?bill\b.*\d|\bbill (?:is|was|of)\b.*\d"
-    r"|\bbill\b.*\bhow much\b.*\b(?:pay|get|receive)|\bhow much\b.*\b(?:pay|get|receive)\b.*\bbill\b"
+    r"|\bbill\b.*\bhow much\b.*\b(?:pay|get|receive|give)|\bhow much\b.*\b(?:pay|get|receive|give)\b.*\bbill\b"
     r"|\bhow much (?:of|from)\b.*\bbill\b|\b(?:claim|get back) (?:for|from|on) (?:this|the|my) bill\b"
     r"|\bhow much\b.*\b(?:insur\w+|policy|they|it)\b.*\bpay\b.*\b(?:this|the bill|my claim|of it)\b"
     r"|\b(?:what|how much) (?:will|would|do|can) i (?:get|receive)(?: back)?\W*$",
@@ -51,7 +51,7 @@ _THIS_BILL = re.compile(
 )
 # With charges beside it, this is a claim, also when nobody says "bill".
 _WHAT_IS_PAID = re.compile(
-    r"\b(?:how much|what)\b[^.?!]*\b(?:pay|pays|paid|get|receive|reimburse[ds]?|bear|owe|covers?|covered"
+    r"\b(?:how much|what)\b[^.?!]*\b(?:pay|pays|paid|get|give|receive|reimburse[ds]?|bear|owe|covers?|covered"
     r"|out of (?:my )?pocket|my share|cost me)\b",
     re.I,
 )
@@ -336,6 +336,8 @@ _ANOTHER = re.compile(
 def completed(message: str, earlier: str) -> str:
     """ "And cataract?" after "Is hernia covered?" means "Is cataract covered?"."""
     another = _ANOTHER.match(message)
+    if not another and len(message.split()) <= 3 and find_treatment(message):
+        another = re.match(r"\W*(.+?)\W*$", message)  # "dengue?"
     if not another or understand(earlier).kind != "cover":
         return message
     full = f"Is {another[1].strip()} covered?"  # with every word, such as "after two years"
@@ -546,10 +548,10 @@ _NO_MONEY = re.compile(  # "I am 65", "admitted on 12 March 2026"
     r"|\b\d{1,2}(?:st|nd|rd|th)?\s+(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)|\b(?:19|20)\d\d\b",
     re.I,
 )
-_TIMES_DAYS = re.compile(r"\d\s*[x×*]\s*\d{1,3}\s*(?:days?|nights?)\b", re.I)  # "5,000 x 4 days"
+_TIMES_DAYS = re.compile(r"[\dk]\s*[x×*]\s*\d{1,3}\s*(?:days?|nights?)\b", re.I)  # "5,000 x 4 days"
 _EACH = re.compile(r"\d\s*(?:each|apiece)\b", re.I)
-_INCLUDING = re.compile(rf"{AMOUNT.pattern}[^,;.\d]{{0,20}}\binclud(?:es|ing)\b", re.I)
-_TIMES_N = re.compile(r"\d\s*[x×*]\s*(\d{1,2})\b(?![,.]?\d)", re.I)  # "Rs 6,000 x 4"
+_INCLUDING = re.compile(rf"(?<![\d,.]){AMOUNT.pattern}[^,;.\d]{{0,20}}\binclud(?:es|ing)\b", re.I)
+_TIMES_N = re.compile(r"[\dk]\s*[x×*]\s*(\d{1,2})\b(?![,.]?\d)", re.I)  # "Rs 6,000 x 4"
 _LIMIT = re.compile(r"\blimit|\ballowed\b|\bentitled\b", re.I)  # "my room limit is 4,000"
 # An amount beside these words is no charge of the hospital.
 _NO_CHARGE = re.compile(
@@ -577,13 +579,13 @@ def read_amount(message: str) -> int | None:
 
 
 # "my 5 lakh family policy", "my cover is 5 lakh". A bill of 5 lakh is no cover.
-_COVER_WORD = r"(?:sum insured|cover|coverage|policy|plan)\b"
+_COVER_WORD = r"(?:sum insured|SI|cover|coverage|policy|plan)\b"
 _COVER_AFTER = re.compile(
     rf"\s*(?:(?:rupees?|health|family|floater|base|basic|individual)\s+)*{_COVER_WORD}",
     re.IGNORECASE,
 )
 _COVER_BEFORE = re.compile(
-    rf"\b(?:{_COVER_WORD}|insured (?:for|up to|with)\b)(?:\s+(?:is|was|of|with|has|for|and|my|whole|only|just|an?))*\s*$",
+    rf"\b(?:{_COVER_WORD}|insured (?:for|up to|with)\b)(?:\s+(?:is|was|of|with|has|for|and|my|whole|only|just|an?))*[\s:=–-]*$",
     re.IGNORECASE,
 )
 
@@ -619,7 +621,12 @@ _LEFT = re.compile(  # "only 1 lakh is left"
     re.IGNORECASE,
 )
 _OTHER_YEAR = re.compile(r"\b(?:last|previous|earlier) (?:policy )?year\b", re.IGNORECASE)
-_DEDUCTIBLE = re.compile(rf"\bdeductible (?:is |of |: ?)?({AMOUNT.pattern})", AMOUNT.flags)
+_DEDUCTIBLE = re.compile(  # "a deductible of 1 lakh", "I have a 25,000 deductible"
+    rf"\bdeductible(?:\s+(?:is|of)|\s*[:=])?\s+({AMOUNT.pattern})", AMOUNT.flags
+)
+_ITS_DEDUCTIBLE = re.compile(
+    rf"(?<![\d,.])({AMOUNT.pattern})\s+(?:\w+\s+)?deductible\b", AMOUNT.flags
+)
 
 
 def read_figures(message: str) -> dict[str, int]:
@@ -636,7 +643,7 @@ def read_figures(message: str) -> dict[str, int]:
             continue
         if share := _COPAY.search(sentence):
             found["copay"] = int(next(group for group in share.groups() if group))
-        if own := _DEDUCTIBLE.search(sentence):
+        if own := _DEDUCTIBLE.search(sentence) or _ITS_DEDUCTIBLE.search(sentence):
             found["deductible"] = parse_amount(own[1]) or 0
         if not _OTHER_YEAR.search(sentence):
             for fact, pattern in (("cover_used", _USED), ("cover_left", _LEFT)):
