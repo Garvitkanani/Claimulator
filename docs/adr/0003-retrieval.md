@@ -110,23 +110,27 @@ found, the question is read again together with the earlier one, and the page sa
 The question was now whether **every** passage that an answer needs reaches the model, and not only one of them. The
 search words of the model were recorded once and reused, so that all variants saw the same input.
 
-| Known questions | Before: any / all passages | Now: any / all |
-|---|---|---|
-| Blind set 1, 66 | 98% / 92% | 98% / 94% |
-| Blind set 2, 55 | 89% / 75% | 91% / 80% |
-| Blind set 3, 54 | 87% / 80% | 93% / 87% |
-| Long documents, 34 | 97% / 97% | 97% / 97% |
+| Known questions | Before: any / all passages | Now: any / all | With 10,000 filled characters: any / all |
+|---|---|---|---|
+| Blind set 1, 66 | 98% / 92% | 98% / 92% | 98% / 94% |
+| Blind set 2, 55 | 89% / 75% | 91% / 76% | 91% / 80% |
+| Blind set 3, 54 | 87% / 80% | 89% / 81% | 93% / 87% |
+| Long documents, 34 | 97% / 97% | 97% / 97% | 97% / 97% |
 
-What changed:
+What stayed:
 
-- **The size limit is 10,000 characters, and it is filled.** Before, only the first eight clauses and their links were
-  packed, and room was left over. Now the next clauses by rank (up to 24) fill the rest.
 - **Words that run together are split in the index.** "Ambulanceservice" is also found as "ambulance". Both parts must occur
   on their own in the same document.
 - **A question about an amount prefers a clause that holds one.** A clause gets a small bonus (0.025) when it holds a
-  figure and a word of the question that at most 12 clauses hold. Two more questions got all their passages and none lost one.
+  figure and a word of the question that at most 12 clauses hold.
 - **A table that goes on in the next clause keeps its column titles.** Before, the model saw "NO | NO | Rs 10,000" without
   the names of the plans.
+
+**What was taken back: 10,000 characters, filled with the next clauses by rank.** It had the best figures in the table
+above and lost in the only test that counts. Over 180 questions in three sets, graders who did not know the version found
+no gain in correct answers. In the set that nobody had read, wrong answers rose from 15 to 18 of 60. More passages in view gave
+the small model more to mix up. Finding the text and answering from it are two things, and the
+second one is the bottleneck.
 
 Leaving general words such as "sum insured" out of the search words of the model brought no gain and was not kept.
 

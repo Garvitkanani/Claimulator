@@ -48,7 +48,7 @@ A layer imports only from the layers below it. A test enforces this. Encrypted s
 2. SQLite FTS5 searches by keyword, and a small embedding model on the processor searches by meaning.
 3. The lists are merged by rank: keywords count 1, meaning 0.6, the model's words 0.5.
 4. Definitions, exceptions and referenced clauses are added.
-5. The best clauses are packed whole into 10,000 characters. Short documents are always given in full.
+5. The best clauses are packed whole into 9,000 characters. Short documents are always given in full.
 
 Rerankers, late interaction and heading vectors were measured and did not earn their place. See
 [ADR 0003](adr/0003-retrieval.md).

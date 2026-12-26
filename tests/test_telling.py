@@ -244,3 +244,11 @@ def test_a_hostile_number_neither_crashes_nor_stalls():
     ):
         said(message)
     assert time.perf_counter() - began < 3
+
+
+def test_a_cost_beside_a_plan_with_a_cover_is_that_cost_alone():
+    from claimulator.conversation.understanding import read_charges, read_sum_insured
+
+    message = "Father was admitted, the ambulance cost 7,500. Our plan is Supreme with 15 lakh. What do we get for the ambulance?"
+    assert read_sum_insured(message) == R(1_500_000)
+    assert read_charges(message)[0] == {Head.AMBULANCE: R(7_500)}
