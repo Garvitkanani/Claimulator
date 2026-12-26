@@ -63,11 +63,14 @@ def work_out(
     doubted: Worked | None = None
     unproven = 0
     progress.tell("stage", "calculating")
-    while unproven < 2:  # on the known questions a third plan never helped, and it took 5 to 9 s
+    spent = 0.0
+    # On the known questions a third plan never helped. After 20 s the text alone answers sooner.
+    while unproven < 2 and spent < 20:
         again = f"\n\nYour last plan was refused. {problem} Plan it again." if problem else ""
         schema = prompts.work_out_schema(len(pieces))
         reply = model.ask(prompts.WORK_OUT, request + again, schema, 900, progress=progress)
         progress.note("planned", reply=reply.text, seconds=round(reply.seconds, 2))
+        spent += reply.seconds
         try:
             result = _run(json.loads(reply.text), question, pieces, known, sum_insured)
         except json.JSONDecodeError:

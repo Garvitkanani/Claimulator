@@ -973,3 +973,10 @@ def test_good_news_from_an_optional_cover_names_its_condition() -> None:
     )
     reply = check([1], text, question, sentences(waiver))
     assert reply.text.startswith("If your policy schedule lists this cover: no,")
+
+
+def test_a_small_price_counts_for_the_rest_of_the_bill() -> None:
+    quote = "In-person consultation up to Rs 600/- per consultation"
+    text = "The policy pays ₹600. You pay the remaining ₹300."
+    question = "A doctor's visit costs 900. How much will be paid?"
+    assert worked_out(text, {"300"}, question, [quote], None).keys() == {"300"}

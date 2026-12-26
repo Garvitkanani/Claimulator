@@ -230,13 +230,21 @@ def days_left(text: str, missing: set[str], question: str, quotes: Sequence[str]
 _YEAR = re.compile(r"(?:19|20)\d\d")  # "the Transplantation of Human Organs Act 1994"
 
 
+_PRICE = re.compile(r"\b(?:costs?|charged?|paid|pays?)(?: me| us)?\s*$", re.IGNORECASE)
+
+
 def _amounts(text: str) -> list[int]:
     """Rupee amounts, without counts such as "4 days"."""
     return [
         amount
         for match in AMOUNT.finditer(text)
         if (amount := parse_amount(match[0]))
-        and (match["sign"] or match["unit"] or amount >= rupees(1000))
+        and (
+            match["sign"]
+            or match["unit"]
+            or amount >= rupees(1000)
+            or _PRICE.search(text[: match.start("number")])
+        )
         and not _YEAR.fullmatch(match[0].strip())
     ]
 
