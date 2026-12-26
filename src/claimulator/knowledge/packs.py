@@ -66,7 +66,8 @@ def load(document: Document) -> PolicyRules | None:
                     items[treatment] = found
                 else:
                     problems.append(f"wait {rule['months']} {treatment}")
-        waits.append(WaitRule(rule["months"], heading, groups["listed"], groups["maybe"]))
+        exempt = rule.get("accident_exempt", True)
+        waits.append(WaitRule(rule["months"], heading, groups["listed"], groups["maybe"], exempt))
 
     terms = {key: prove(key, item) for key, item in pack["terms"].items()}
     sublimits = {

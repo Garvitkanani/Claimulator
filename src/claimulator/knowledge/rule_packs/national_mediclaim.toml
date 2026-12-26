@@ -1,0 +1,219 @@
+# Written by AI from the policy wording and checked by code against the file.
+# Not checked by an insurance expert.
+product = "National Mediclaim Policy"
+insurer = "National Insurance"
+uins = ["NICHLIP27058V092627"]
+checked = "2026-12-26"
+
+[terms.covering_clause]
+value = { text = "Hospital treatment" }
+summary = "Hospital treatment for illness or injury is covered up to the sum insured. Room, doctors and other costs each have a limit of their own."
+quotes = ["the Company shall indemnify the Hospital or the Insured, Reasonable and Customary Charges incurred for Medically Necessary Treatment"]
+[terms.room_limit]
+value = { kind = "percent", percent = 1, max = 10000 }
+summary = "1% of the sum insured a day, never more than ₹10,000."
+quotes = ["Room Rent per day shall be payable up to 1% of Sum Insured subject to max of ₹ 10,000 per day"]
+[terms.icu_limit]
+value = { kind = "percent", percent = 2, max = 20000 }
+summary = "2% of the sum insured a day, never more than ₹20,000."
+quotes = ["ICU Charges per day shall be payable up to 2% of Sum Insured subject to max of ₹ 20,000 per day"]
+# The whole wording was searched for a clause that cuts other charges because of the room. There is none.
+[terms.room_penalty]
+value = { kind = "difference_only", nursing_shares_limit = true }
+summary = "You pay the difference. The policy has no rule that also cuts the other charges."
+quotes = [
+  "Room Rent per day shall be payable up to 1% of Sum Insured subject to max of ₹ 10,000 per day",
+  "Room Rent means the amount charged by a Hospital towards Room and Boarding expenses and shall include the associated charges",
+]
+[terms.head_limits]
+value = { limits = [{ name = "room, ICU and nursing", heads = ["room", "icu", "nursing"], percent = 25 }, { name = "all doctors and surgeons", heads = ["doctor"], percent = 25 }, { name = "all other costs", heads = ["theatre", "medicines", "consumables", "implants", "diagnostics", "ambulance", "other"], percent = 50 }], note_if_used = "The limits for room, doctors and other costs do not apply to a listed procedure at a package price in a preferred hospital (PPN). Then the result is higher." }
+summary = "For any one illness: room, ICU and nursing at most 25% of the sum insured, all doctors and surgeons together at most 25%, and everything else at most 50%. These three limits do not apply to a listed procedure at a package price in a preferred hospital (PPN)."
+quotes = [
+  "Maximum amount admissible under Room Charges for Any One Illness shall be 25% of Sum Insured",
+  "Maximum amount admissible under Medical Practitioner’s Fees for Any One Illness shall be 25% of Sum Insured",
+  "Maximum amount admissible under Other Expenses for Any One Illness shall be 50% of Sum Insured",
+  "will not apply in case of treatment undergone in a Preferred Provider Network (PPN) for a listed procedure as per eligible package",
+]
+[terms.copay]
+value = { optional = true }
+summary = "None, unless you chose a share of 10% or 20% for a lower premium."
+quotes = ["20% Co-payment on each admissible claim under the Policy, with a 25% discount in total premium"]
+[terms.non_medical]
+value = { covered = false, cover_name = "Non-Medical Expenses add-on", claim_note = "The add-on for non-medical items pays at most 10% of the basic sum insured. The sum does not check this limit." }
+summary = "Items on List I, such as belts, food and thermometers, are not paid. An add-on, sold from a cover of ₹5 lakh, pays them up to 10% of the basic sum insured."
+quotes = [
+  "The expenses that are not covered in this policy are placed under List",
+  "Up to 10% of Basic Sum Insured (excluding Cumulative Bonus, if any) of base Policy",
+]
+[terms.organ_donor]
+value = { covered = true }
+summary = "Paid: when you receive an organ, the policy pays the donor's hospital costs for removing it. The donor's costs before and after that, complications, and the organ itself are left out."
+quotes = [
+  "The Company shall indemnify the Medical Expenses incurred in respect of an organ donor’s Hospitalisation during the Policy Period for harvesting of the organ donated to an Insured Person",
+  "Any medical treatment or complication in respect of the donor, consequent to harvesting",
+]
+[terms.min_hours]
+value = { hours = 24 }
+summary = "A stay of at least 24 hours is needed, except for day care treatment."
+quotes = ["admission in a Hospital for a minimum period of twenty four consecutive Inpatient Care hours"]
+[terms.pre_days]
+value = { days = 45 }
+summary = "Costs in the 45 days before admission."
+quotes = ["Up to forty five (45) days immediately before the Insured Person is Hospitalised"]
+[terms.post_days]
+value = { days = 60 }
+summary = "Costs in the 60 days after discharge."
+quotes = ["Up to sixty (60) days immediately after the Insured Person is discharged"]
+[terms.ambulance]
+value = { kind = "percent", percent = 1, max = 2000 }
+summary = "1% of the sum insured, at most ₹2,000 a year for each person, in an emergency and only if the hospital claim is paid."
+quotes = ["up to 1% of Sum Insured subject to maximum ₹ 2,000/- in a Policy Period for each Insured Person"]
+[terms.bonus]
+value = { text = "5% a year, up to 50%", yearly = 5, most = 50 }
+summary = "5% more for each year without a claim, up to 50%. A year with a claim takes 5% away again."
+quotes = ["Cumulative Bonus (CB) at the rate of 5% of the Basic Sum Insured of the expiring Policy"]
+[terms.restore]
+value = { text = "Once a year from ₹6 lakh, for another illness" }
+summary = "From a basic sum insured of ₹6 lakh, a used-up cover is refilled once a year, only for a later hospital stay and only for a different illness."
+quotes = [
+  "For Insured Persons with Basic Sum Insured of ₹ 6 lacs and above",
+  "Any Illness/ Injury for which a claim has been admitted or paid under the Policy prior to such reinstatement, shall not be considered under the Reinstated Basic Sum Insured",
+]
+[terms.moratorium]
+value = { months = 60 }
+summary = "After 60 months of continuous cover, the insurer can question your disclosures only for proven fraud."
+quotes = ["After completion of sixty continuous months of coverage"]
+[terms.initial_wait]
+value = { days = 30 }
+summary = "Illness in the first 30 days is not covered. Accidents are."
+quotes = ["Expenses related to the treatment of any illness within thirty (30) days from the first policy commencement date shall be excluded except claims arising due to an accident"]
+[terms.pre_existing_wait]
+value = { months = 36 }
+summary = "Conditions you already had are covered after 36 months."
+quotes = ["shall be excluded until the expiry of thirty six (36) months of continuous coverage after the date of inception of the first policy with us"]
+[terms.specific_wait]
+value = { months = 36, accident_exempt = true }
+summary = "Listed treatments are covered after 90 days, 12, 24 or 36 months, unless an accident caused them."
+quotes = [
+  "(as specified against specific disease/ procedure) of continuous coverage after the date of inception of the first policy with us. This exclusion shall not be applicable for claims arising due to an accident",
+]
+
+[[waits]]
+months = 3
+quote = "90 Days Waiting Period (Life style conditions namely)"
+[waits.listed]
+hypertension = "Hypertension and related complications"
+diabetes = "Diabetes and related complications"
+heart = "Cardiac conditions"
+[waits.maybe]
+stroke = "Hypertension and related complications"
+kidney_failure = "Diabetes and related complications"
+
+[[waits]]
+months = 12
+quote = "One year Waiting Period"
+[waits.listed]
+tonsils = "Tonsillectomy"
+ear_surgery = "Tympanoplasty"
+septum = "Benign ENT disorders"
+[waits.maybe]
+
+[[waits]]
+months = 24
+quote = "Two years Waiting Period"
+[waits.listed]
+cataract = "Cataract and age related eye ailments"
+refractive = "Refractive error of the eye more than 7.5 dioptres"
+prostate = "Benign prostatic hypertrophy"
+hernia = "Hernia"
+hydrocele = "Hydrocele"
+piles = "Piles (Haemorrhoids)"
+sinusitis = "Sinusitis and related disorders"
+ovarian_cyst = "Polycystic ovarian disease"
+arthritis = "Non-infective arthritis"
+pilonidal = "Pilonidal sinus"
+kidney_stones = "Calculus diseases"
+gallstones = "Calculus diseases"
+varicose = "Surgery of varicose vein"
+hysterectomy = "Hysterectomy"
+congenital_internal = "Congenital Internal Anomaly"
+[waits.maybe]
+glaucoma = "Cataract and age related eye ailments"
+retina = "Cataract and age related eye ailments"
+jaundice = "Calculus diseases"
+slipped_disc = "Surgery for prolapsed intervertebral disc"
+fibroids = "Surgery of genito-urinary system excluding"
+endometriosis = "Surgery of genito-urinary system excluding"
+benign_tumour = "Surgery of genito-urinary system excluding"
+ectopic = "Surgery of genito-urinary system excluding"
+kidney_failure = "Surgery of genito-urinary system excluding"
+circumcision = "Surgery of genito-urinary system excluding"
+
+[[waits]]
+months = 36
+quote = "Following diseases shall be covered after three years of continuous cover from the inception of the Policy"
+[waits.listed]
+joint_replacement = "Joint replacement unless necessitated due to an accident"
+osteoporosis = "Osteoarthritis and osteoporosis"
+obesity = "Obesity and its complications"
+[waits.maybe]
+modern_treatment = "Stem Cell Therapy: Hematopoietic stem cells for bone marrow transplant for haematological conditions"
+arthritis = "Osteoarthritis and osteoporosis"
+
+[sublimits.cancer]
+value = { kind = "unknown" }
+summary = "Chemotherapy and radiotherapy: at most 50% of the sum insured or the package price, whichever is lower. Chemotherapy as tablets and immunotherapy: at most 25% of the sum insured a year."
+quotes = [
+  "Chemotherapy (excluding Oral Chemotherapy)",
+  "Maximum amount admissible for Any One Illness shall be lower of 50% of Sum Insured",
+  "of each modern treatment shall be 25% of Sum Insured",
+]
+[sublimits.kidney_failure]
+value = { kind = "unknown" }
+summary = "Dialysis: at most 50% of the sum insured or the package price, whichever is lower. The equipment for peritoneal dialysis at home (CAPD) is not paid."
+quotes = [
+  "Hemodialysis",
+  "Maximum amount admissible for Any One Illness shall be lower of 50% of Sum Insured",
+  "used for diagnosis/ treatment including CPAP, CAPD",
+]
+[sublimits.retina]
+value = { kind = "unknown" }
+summary = "Injections into the eye: at most 25% of the sum insured a year."
+quotes = ["Intravitreal injections", "of each modern treatment shall be 25% of Sum Insured"]
+[sublimits.prostate]
+value = { kind = "unknown" }
+summary = "With green laser or holmium laser, the laser part is paid up to 25% of the sum insured a year. Other surgery has no limit of its own."
+quotes = ["Vaporization of the prostrate (Green laser treatment or holmium laser treatment)", "of each modern treatment shall be 25% of Sum Insured"]
+[sublimits.sinusitis]
+value = { kind = "unknown" }
+summary = "With balloon sinuplasty, the balloon is paid up to 25% of the sum insured a year. Other surgery has no limit of its own."
+quotes = ["Limit is for Balloon cost only", "of each modern treatment shall be 25% of Sum Insured"]
+[sublimits.fibroids]
+value = { kind = "unknown" }
+summary = "Uterine artery embolisation and HIFU: the procedure is paid up to 25% of the sum insured a year. Other treatment has no limit of its own."
+quotes = ["Uterine Artery Embolization and HIFU", "of each modern treatment shall be 25% of Sum Insured"]
+[sublimits.dementia]
+value = { kind = "unknown" }
+summary = "Deep brain stimulation: the implant is paid up to 25% of the sum insured a year. Other treatment has no limit of its own."
+quotes = ["Limit is for implants including batteries only", "of each modern treatment shall be 25% of Sum Insured"]
+[sublimits.asthma]
+value = { kind = "unknown" }
+summary = "Bronchial thermoplasty: at most 25% of the sum insured a year. Other treatment has no limit of its own."
+quotes = ["Bronchial Thermoplasty", "of each modern treatment shall be 25% of Sum Insured"]
+
+# Treatments of which this policy covers only a part. They never get a plain "Covered".
+[limited.obesity]
+value = {}
+summary = "Weight-loss surgery is paid only after 36 months, on a doctor's advice, from age 18, with a BMI of 40 or more, or of 35 or more with a listed serious illness."
+quotes = [
+  "surgical treatment of obesity that fulfils all the following conditions and subject to Waiting Period of three (03) years",
+  "greater than or equal to 35 in conjunction with any of the following severe co-morbidities",
+]
+[limited.modern_treatment]
+value = {}
+summary = "Only the modern treatments in the policy's table are paid, each up to 25% of the sum insured a year. For robotic surgery this limit holds for the robotic part. Stem cells are paid only for a bone marrow transplant in a blood disease, after 36 months."
+quotes = [
+  "Limit is for robotic component only",
+  "of each modern treatment shall be 25% of Sum Insured",
+  "Stem Cell Surgery (except Hematopoietic stem cells for bone marrow transplant for haematological conditions)",
+]

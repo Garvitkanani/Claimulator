@@ -184,7 +184,9 @@ def _listed_wait(rules: PolicyRules, treatment: Treatment | None, situation: Sit
     if _waited(situation, longest) is State.PASS:
         text = f"You have passed the longest treatment waiting period ({longest} months)."
         return Check(key, State.PASS, text, term.evidence)
-    if situation.accident and term.value.get("accident_exempt"):
+    names = treatment.id if treatment else ""
+    strict = any(not r.accident_exempt and names in {**r.listed, **r.maybe} for r in rules.waits)
+    if situation.accident and term.value.get("accident_exempt") and not strict:
         text = "The treatment waiting list does not apply to an accident."
         return Check(key, State.PASS, text, term.evidence)
     if treatment is None:
@@ -198,6 +200,8 @@ def _listed_wait(rules: PolicyRules, treatment: Treatment | None, situation: Sit
         listed = rule.listed.get(treatment.id)
         maybe = rule.maybe.get(treatment.id)
         if not listed and not maybe:
+            continue
+        if situation.accident and rule.accident_exempt and term.value.get("accident_exempt"):
             continue
         proof = tuple(e for e in (listed or maybe, rule.heading) if e)
         state = _waited(situation, rule.months)
@@ -217,6 +221,9 @@ def _listed_wait(rules: PolicyRules, treatment: Treatment | None, situation: Sit
         if maybe:
             text = f"The {time} waiting list may include this treatment. The wording is not clear."
             return Check(key, State.UNKNOWN, text, proof)
+        if not rule.accident_exempt:
+            text = f"This treatment is covered only after {time}. The policy names no exception for an accident."
+            return Check(key, State.UNKNOWN if situation.accident else State.FAIL, text, proof)
         if situation.accident is None:
             text = f"This treatment has a wait of {time}, and yours is not over. Only an accident changes that."
             return Check(key, State.UNKNOWN, text, proof, "accident")
@@ -253,7 +260,7 @@ def waiting_answer(
         return text, [existing.evidence[0], *([longest.listed[treatment.id]] if longest else [])]
     if longest:
         text = f"{treatment.name}: covered after {_time(waited)} of cover without a break."
-        if specific.value.get("accident_exempt"):
+        if specific.value.get("accident_exempt") and longest.accident_exempt:
             text += " This wait does not apply if an accident is the cause."
         proof = [longest.listed[treatment.id], longest.heading]
     elif rules.verified and rules.waits and first.known and not maybe:

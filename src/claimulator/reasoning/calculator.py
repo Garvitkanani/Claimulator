@@ -98,6 +98,8 @@ class Case:
     ward_cap: int | None = None  # paise per day; None means no limit
     icu_cap: int | None = None
     ambulance_cap: int | None = None  # paise for the whole stay
+    # The most for a kind of cost, such as all doctors together: name, charges, paise.
+    head_caps: tuple[tuple[str, frozenset[Head], int], ...] = ()
     differential_billing: bool = True
     stay_split: Literal["by_days", "whole_stay"] = "by_days"
     non_medical_covered: bool = False
@@ -195,6 +197,14 @@ def settle(case: Case) -> Settlement:
             linked = sum(bill[head] for head in rule.cut_heads)
             cut = round_paise(linked * (1 - ratio))
             step("proportionate", amount - cut, "Other charges reduced because of the room")
+        # ponytail: ignores a proportionate cut, because no known policy has both rules.
+        paid = {**bill.charges, Head.ROOM: bill[Head.ROOM] - room_cut}
+        paid[Head.ICU] = bill[Head.ICU] - icu_cut
+        if case.ambulance_cap is not None:
+            paid[Head.AMBULANCE] = min(bill[Head.AMBULANCE], case.ambulance_cap)
+        kinds = [(sum(paid.get(h, 0) for h in heads), cap) for _, heads, cap in case.head_caps]
+        above = sum(max(0, total - cap) for total, cap in kinds)
+        step("head_limit", amount - above, "Costs above the limit for their kind")
 
     for deduction in case.order:
         step(deduction.value, _apply(deduction, amount, case), _DETAILS[deduction])

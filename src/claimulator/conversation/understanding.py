@@ -426,7 +426,7 @@ _HAD_BEFORE = re.compile(
     r"|(?<!month )(?<!months )(?<!year )(?<!years )(?<!yrs )\bold\b(?=\s+\w)(?!\s+(?:policy|age|man|woman|people|mother|father|parents?)\b)"
     r"|\bsince (?:childhood|birth)\b|\bpre-?\s?existing\b"
     r"|\bsince before\b"
-    r"|\bha(?:s|d|ve)\b(?:(?!policy|cover|insur|activ|secure|supreme|reassure|medicare|mediclaim|sanjeevani).)*\bfor\b(?:(?!policy|cover|insur).){1,20}\byears\b",
+    r"|\bha(?:s|d|ve)\b(?:(?!policy|cover|insur|activ|secure|supreme|guard|reassure|medicare|mediclaim|sanjeevani).)*\bfor\b(?:(?!policy|cover|insur).){1,20}\byears\b",
     re.I,
 )
 
@@ -746,7 +746,7 @@ _COVER_AFTER = re.compile(
 )
 # "Care Supreme 10L", "my ReAssure 2.0, 10 lakh"
 _PRODUCT = re.compile(
-    r"\b(?:supreme|secure|suraksha|lite|select|sanjeevani|mediclaim|medicare|premier|reassure(?: 2\.0)?|max|activ one"
+    r"\b(?:supreme|secure|health guard|suraksha|lite|select|sanjeevani|mediclaim|medicare|premier|reassure(?: 2\.0)?|max|activ one"
     r"|new india|niva bupa|tata aig|hdfc ergo|digit|star)(?:\s+(?:plan|policy))?[\s,:(]*$",
     re.IGNORECASE,
 )
@@ -853,8 +853,10 @@ _EXTRAS_COVER = re.compile(  # what the insurers call the cover for gloves and m
 )
 
 
-_ELIGIBLE_ROOM = re.compile(  # "the hospital's twin sharing is 6,000"
-    rf"\b(?:twin[- ]sharing|(?:shared|eligible|entitled|allowed) (?:room|category|sharing))\b[^.;,\d]{{0,20}}\b(?:is|costs?|was|at|for)\s+({AMOUNT.pattern})",
+_ELIGIBLE_ROOM = re.compile(  # "the hospital's twin sharing is 6,000", "my room limit is 5,000"
+    r"\b(?:twin[- ]sharing|(?:shared|eligible|entitled|allowed) (?:room|category|sharing)"
+    r"|my (?:daily )?room (?:rent )?(?:limit|cap))\b[^.;,\d]{0,20}\b(?:is|costs?|was|at|for|of)\s+"
+    rf"({AMOUNT.pattern})(?!\s*(?:%|per ?cent))",
     re.I,
 )
 
@@ -944,7 +946,7 @@ _YEAR_OF = re.compile(
 _YEARS = ("first", "second", "third", "fourth", "fifth", "sixth")
 _HAS_POLICY = re.compile(
     r"\b(?i:polic(?:y|ies)|insur\w+|cover(?:ed)?|plan|bought|took|taken|renew\w*|joined|purchased|start(?:ed)? date"
-    r"|with (?:them|you)|supreme|secure|sanjeevani|mediclaim|medicare|reassure|activ)\b|\bwith [A-Z]\w+"
+    r"|with (?:them|you)|supreme|secure|health guard|sanjeevani|mediclaim|medicare|reassure|activ)\b|\bwith [A-Z]\w+"
 )
 _OF_THE_POLICY = re.compile(
     r"\bafter (?:(?:we|i) (?:took|bought|joined|started)|(?:buying|taking|getting) (?:the |this |my |our )?(?:policy|cover))\b",

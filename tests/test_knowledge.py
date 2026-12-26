@@ -1,5 +1,7 @@
 """Clauses, links and rule packs."""
 
+from pathlib import Path
+
 import pytest
 from tests.helpers import document, pack, pdf, policy
 
@@ -22,7 +24,7 @@ SECTION C. EXCLUSIONS
 1. Existing disease (Code- Excl01)
 Not paid for 36 months.
 """
-PACKS = ["arogya_digit", "optima_secure", "care_supreme", "new_india_mediclaim"]
+PACKS = sorted(f.stem for f in (Path(packs.__file__).parent / "rule_packs").glob("*.toml"))
 
 
 def test_clauses_keep_all_text_and_their_headings():

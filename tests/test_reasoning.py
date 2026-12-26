@@ -297,6 +297,53 @@ def test_zone_copay_does_not_apply_to_accidents():
     assert estimate(NEW_INDIA[1], money, accident=True).text == "₹1,00,000"
 
 
+def _pack(name):
+    doc = policy(name)
+    rules = packs.load(doc)
+    assert rules is not None
+    return doc, rules
+
+
+def test_a_list_without_an_accident_exception_is_never_called_covered():
+    """Health Guard waits 36 months for a new joint and names no exception for an accident."""
+    doc, rules = _pack("bajaj_health_guard")
+    joint = replace(GOOD, treatment="joint_replacement", days_covered=300)
+    assert decide(rules, doc, replace(joint, accident=True)).outcome is Outcome.UNCLEAR
+    assert decide(rules, doc, replace(joint, accident=False)).outcome is Outcome.NOT_COVERED
+    hernia = replace(joint, treatment="hernia", accident=True)
+    assert decide(rules, doc, hernia).outcome is Outcome.COVERED
+    text, _ = waiting_answer(rules, treatments()["joint_replacement"], False) or ("", [])
+    assert "36 months" in text
+    assert "accident" not in text
+
+
+def test_each_kind_of_cost_has_its_own_limit():
+    """National Mediclaim: 25% of the cover for the room, 25% for doctors, 50% for the rest."""
+    rules = _pack("national_mediclaim")[1]
+    bill = {Head.DOCTOR: R(120_000), Head.MEDICINES: R(40_000), Head.ROOM: R(10_000)}
+    result = estimate(rules, Money(bill, 4, sum_insured=R(300_000), copay=0))
+    assert result.text == "₹1,25,000"
+    assert any("package price" in note for note in result.notes)
+    small = estimate(rules, Money({Head.DOCTOR: R(70_000)}, sum_insured=R(300_000), copay=0))
+    assert small.text == "₹70,000"
+    assert not any("package price" in note for note in small.notes)
+
+
+def test_a_bill_without_parts_is_a_range_when_each_part_has_a_limit():
+    rules = _pack("national_mediclaim")[1]
+    money = Money({Head.OTHER: R(260_000)}, sum_insured=R(400_000), copay=0)
+    result = estimate(rules, money)
+    assert result.text == "₹2,00,000 to ₹2,60,000"
+    assert [c.key for c in result.simulation.causes] == ["parts"]
+
+
+def test_a_chosen_copay_does_not_apply_where_the_treatment_has_its_own_limit():
+    rules = _pack("bajaj_health_guard")[1]
+    money = Money({Head.DOCTOR: R(140_000)}, sum_insured=R(1_000_000), copay=20, deductible=0)
+    assert estimate(rules, money, "cataract").text == "₹1,00,000"
+    assert estimate(rules, money, "kidney_failure").text == "₹1,12,000"
+
+
 def test_questions_stop_when_every_needed_figure_is_known():
     rules, money = CARE[1], Money()
     asked = []

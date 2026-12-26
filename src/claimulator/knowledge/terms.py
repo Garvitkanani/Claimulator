@@ -52,6 +52,7 @@ class WaitRule:
     heading: Evidence
     listed: dict[str, Evidence]
     maybe: dict[str, Evidence] = field(default_factory=dict)  # the wording leaves it open
+    accident_exempt: bool = True  # False when this list names no exception for an accident
 
 
 @dataclass(frozen=True, slots=True)
@@ -77,6 +78,7 @@ OVERVIEW: dict[str, str] = {
     "room_limit": "Room rent limit",
     "icu_limit": "ICU limit",
     "room_penalty": "If your room costs more",
+    "head_limits": "Limits for each kind of cost",
     "copay": "Your share of each claim (co-pay)",
     "deductible": "Amount you pay first (deductible)",
     "non_medical": "Gloves, kits and other extras",
@@ -180,9 +182,8 @@ def checked_facts(
         for rule in rules.waits:
             time = "90 days" if rule.months == 3 else f"{rule.months} months"
             if proof := rule.listed.get(treatment):
-                out.append(
-                    (f"{name}: covered only after {time}, unless an accident caused it.", proof)
-                )
+                unless = ", unless an accident caused it" if rule.accident_exempt else ""
+                out.append((f"{name}: covered only after {time}{unless}.", proof))
             elif proof := rule.maybe.get(treatment):
                 out.append((f"{name}: may be on the list of treatments that wait {time}.", proof))
         partly = rules.limited.get(treatment)

@@ -1061,3 +1061,19 @@ def test_an_unnamed_treatment_is_said():
 )
 def test_treatments_in_everyday_words(message, treatment):
     assert find_treatment(message) == treatment
+
+
+@pytest.mark.parametrize(
+    ("message", "limit"),
+    [
+        (
+            "My cover is 5 lakh and my room limit is 5,000 a day. The room was 8,000 a day.",
+            R(5_000),
+        ),
+        ("My room rent cap is 6,500", R(6_500)),
+        ("My room limit is 1% of my cover", None),
+        ("Is my room limit 5,000?", None),
+    ],
+)
+def test_a_room_limit_from_the_schedule_is_read(message, limit):
+    assert read.read_own_covers(message).get("room_limit") == limit

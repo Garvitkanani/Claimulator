@@ -162,3 +162,73 @@ cases = [
   ["joint_replacement", 900, false, false, "full", "C"], # C.1.1 h pays for prosthetics "implanted internally"
   ["heart", 900, false, false, "full", "U"],            # D.2.6 "Bioabsorbable Stents", RF ablation, EECP
 ]
+
+[bajaj_health_guard]
+cases = [
+  ["dengue", 20, false, false, "full", "N"],            # Excl03, first 30 days
+  ["dengue", 60, false, false, "full", "C"],            # on no list
+  ["fracture", 5, true, false, "full", "C"],            # "except claims arising due to an Accident"
+  ["hernia", 500, false, false, "full", "N"],           # list 2, no. 6, 24 months
+  ["hernia", 800, false, false, "full", "C"],
+  ["hernia", 300, true, false, "full", "C"],            # list 2: "shall not be applicable for claims arising due to an Accident"
+  ["mood_disorder", 500, false, false, "full", "N"],    # no. 19 "Mental Illness"
+  ["mood_disorder", 800, false, false, "full", "C"],    # clause 23 iii a
+  ["pancreatitis", 400, false, false, "full", "N"],     # no. 21
+  ["glaucoma", 300, false, false, "day_care", "C"],     # the list names only cataracts and macular degeneration
+  ["retina", 300, false, false, "day_care", "U"],       # only macular degeneration waits
+  ["joint_replacement", 900, false, false, "full", "N"], # list 3 a, three years
+  ["joint_replacement", 1200, false, false, "full", "C"],
+  ["joint_replacement", 300, true, false, "full", "U"], # list 3 exempts accidents only for the spine
+  ["slipped_disc", 900, false, false, "full", "U"],     # list 3 b names only surgery
+  ["slipped_disc", 300, true, false, "full", "U"],      # "unless necessitated due to an Accident", but the lists differ
+  ["septum", 900, false, false, "full", "N"],           # list 3 c
+  ["kidney_failure", 400, false, false, "full", "U"],   # no. 26 is chronic kidney disease, not a sudden failure
+  ["diabetes", 900, false, true, "full", "N"],          # Excl01, 36 months
+  ["diabetes", 1200, false, true, "full", "C"],         # declared
+  ["maternity", 1500, false, false, "full", "N"],       # 72 months with Gold and Platinum, never with Silver
+  ["maternity", 2400, false, false, "full", "U"],       # Silver excludes it
+  ["ectopic", 500, false, false, "full", "U"],          # Gold and Platinum: must be certified life-threatening
+  ["infertility", 3000, false, false, "full", "N"],     # Excl17
+  ["obesity", 900, false, false, "full", "N"],          # list 3 g
+  ["obesity", 1200, false, false, "full", "U"],         # depends on the BMI
+  ["refractive", 900, false, false, "day_care", "N"],   # list 3 f, and below 7.5 it is excluded
+  ["dental", 900, true, false, "full", "U"],            # only natural teeth, after an accident, in hospital
+  ["modern_treatment", 900, false, false, "full", "U"], # only the list in Annexure III
+  ["self_harm", 900, false, false, "full", "N"],        # specific exclusion 7
+  ["congenital_external", 2500, false, false, "full", "N"], # specific exclusion 6
+]
+
+[national_mediclaim]
+cases = [
+  ["dengue", 20, false, false, "full", "N"],            # 4.3
+  ["dengue", 60, false, false, "full", "C"],
+  ["heart", 60, false, false, "full", "N"],             # 4.2 f i, 90 days
+  ["heart", 200, false, false, "full", "C"],
+  ["stroke", 60, false, false, "full", "U"],            # may be a complication of high blood pressure
+  ["tonsils", 300, false, false, "full", "N"],          # 4.2 f ii, one year
+  ["tonsils", 400, false, false, "full", "C"],
+  ["septum", 300, false, false, "full", "N"],           # "Benign ENT disorders"
+  ["cataract", 500, false, false, "day_care", "N"],     # 4.2 f iii
+  ["cataract", 800, false, false, "day_care", "C"],
+  ["gallstones", 500, false, false, "full", "N"],       # "Calculus diseases"
+  ["fibroids", 500, false, false, "full", "U"],         # only as "Surgery of genito-urinary system"
+  ["slipped_disc", 500, false, false, "full", "U"],     # only surgery is named
+  ["slipped_disc", 300, true, false, "full", "C"],      # "unless arising from accident"
+  ["ulcer", 300, false, false, "full", "C"],            # on no list
+  ["joint_replacement", 900, false, false, "full", "N"], # 4.2 f iv
+  ["joint_replacement", 300, true, false, "full", "C"], # "unless necessitated due to an accident"
+  ["osteoporosis", 900, false, false, "full", "N"],
+  ["congenital_internal", 500, false, false, "full", "N"],
+  ["diabetes", 900, false, true, "full", "N"],          # 4.1, 36 months, although the list says 90 days
+  ["diabetes", 1200, false, true, "full", "C"],
+  ["maternity", 3000, false, false, "full", "N"],       # 5.15, and no benefit pays for it
+  ["ectopic", 900, false, false, "full", "C"],          # "except ectopic pregnancy"
+  ["miscarriage", 900, false, false, "full", "U"],
+  ["obesity", 900, false, false, "full", "N"],
+  ["obesity", 1200, false, false, "full", "U"],
+  ["refractive", 900, false, false, "day_care", "U"],   # paid from 7.5 dioptres after two years
+  ["dental", 900, true, false, "full", "U"],            # "unless necessitated due to an Injury", and not as an outpatient
+  ["modern_treatment", 1200, false, false, "full", "U"],
+  ["circumcision", 900, false, false, "day_care", "U"], # 5.20
+  ["congenital_external", 2500, false, false, "full", "N"], # 5.17
+]

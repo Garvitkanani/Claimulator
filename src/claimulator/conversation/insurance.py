@@ -116,11 +116,11 @@ def _conditions(
     rules, situation = doc.rules, session.situation
     checks: dict[str, Check] = {c.key: c for c in verdict.checks if c.state is State.UNKNOWN}
     out: list[tuple[str, tuple[Evidence, ...]]] = []
-    months = max(
-        (r.months for r in rules.waits if treatment.id in {**r.listed, **r.maybe}), default=0
-    )
+    named = [r for r in rules.waits if treatment.id in {**r.listed, **r.maybe}]
+    months = max((r.months for r in named), default=0)
     if (check := checks.get("specific_wait")) and months:
-        accident = rules.term("specific_wait").value.get("accident_exempt")
+        exempt = all(r.accident_exempt for r in named)
+        accident = exempt and rules.term("specific_wait").value.get("accident_exempt")
         time = "90 days" if months == 3 else f"{months} months"
         unless = ", or an accident caused it" if accident else ""
         out.append((f"Your cover has run for {time} without a break{unless}.", check.evidence))
@@ -408,6 +408,13 @@ def _in_words(key: str, result: Estimate) -> str:
                 "Higher room: the daily rate is above the limit, so the policy takes a fixed share"
                 " off the whole claim."
             )
+        case "head_limit":
+            most = [
+                f"{format_rupees(cap)} for {name}"
+                for name, heads, cap in case.head_caps
+                if sum(case.bill[head] for head in heads) > cap
+            ]
+            return f"Limits for each kind of cost: the policy pays at most {' and '.join(most)}."
         case "deductible":
             return f"Deductible: you pay the first {format_rupees(case.deductible)} yourself."
         case "copay":
@@ -477,7 +484,8 @@ OWN_SHARE = "What you pay yourself"
 # The proven terms of a checked policy, in the order in which they matter to a person.
 _GROUPS = {
     OWN_SHARE: (
-        "room_limit", "icu_limit", "room_penalty", "copay", "deductible", "non_medical",
+        "room_limit", "icu_limit", "room_penalty", "head_limits", "copay", "deductible",
+        "non_medical",
     ),
     "When cover starts": ("initial_wait", "specific_wait", "pre_existing_wait", "moratorium"),
     "What else it pays": (

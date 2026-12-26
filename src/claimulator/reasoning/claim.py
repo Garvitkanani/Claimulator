@@ -150,6 +150,34 @@ def _more_cover(rules: PolicyRules, money: Money, years: int) -> int:
     return money.sum_insured * (int(refill) + grown) // 100
 
 
+def _head_caps(
+    rules: PolicyRules, sum_insured: int
+) -> tuple[tuple[str, frozenset[Head], int], ...]:
+    limits = rules.term("head_limits").value.get("limits", ())
+    return tuple(
+        (
+            limit["name"],
+            frozenset(Head(head) for head in limit["heads"]),
+            sum_insured * limit["percent"] // 100,
+        )
+        for limit in limits
+    )
+
+
+def _parts(case: Case) -> list[Unknown]:
+    """ "The rest of the bill" may hold every kind of cost that nobody named, each with its own limit."""
+    caps, charges = case.head_caps, case.bill.charges
+    if not caps or not charges.get(Head.OTHER):
+        return []
+    open_ = [c for c in caps if Head.OTHER in c[1] or not any(charges.get(h) for h in c[1])]
+    heads = frozenset[Head]().union(*(c[1] for c in open_))
+    together = (
+        *(c for c in caps if c not in open_),
+        ("the rest of the bill", heads, sum(c[2] for c in open_)),
+    )
+    return [Unknown("parts", {"one kind": {}, "every kind": {"head_caps": together}})]
+
+
 def _icu_cap(term: Term, money: Money) -> int | None:
     if isinstance(money.icu_limit, int):
         return money.icu_limit
@@ -208,6 +236,7 @@ def estimate(
         ward_cap=_room_cap(rules, money),
         icu_cap=_icu_cap(icu, money),
         ambulance_cap=_ambulance_cap(rules, money),
+        head_caps=_head_caps(rules, money.sum_insured),
         differential_billing=True,
         non_medical_covered=money.extras_covered is True,
         deductible=money.deductible if isinstance(money.deductible, int) else 0,
@@ -231,6 +260,7 @@ def estimate(
     if more := _more_cover(rules, money, years):
         grown = {"cover_left": base.cover_left + more}
         unknowns.append(Unknown("more_cover", {"no": {}, "yes": grown}))
+    unknowns += _parts(base)
     notes += _assumed(money)
     if own_share := _own_share(rules, money):
         notes.append(own_share)
@@ -280,7 +310,13 @@ def estimate(
     proof = _proof(rules, sublimit)
     if own_share:
         proof["copay"] = ()  # the policy's sentence names another figure
-    return Estimate(simulate(base, unknowns), base, proof, tuple(notes))
+    result = simulate(base, unknowns)
+    notes += [
+        rules.term("head_limits").value["note_if_used"]
+        for step in result.low.steps
+        if step.key == "head_limit"
+    ]
+    return Estimate(result, base, proof, tuple(notes))
 
 
 def _room_rule(penalty: Term) -> RoomRule:
@@ -316,6 +352,9 @@ def _copay(
     term = rules.term("copay")
     percent = money.copay if isinstance(money.copay, int) else int(term.value.get("percent", 0))
     kept = 1 - Fraction(percent, 100)
+    own_limit = rules.sublimits.get(treatment or "")
+    if term.value.get("not_with_sublimit") and own_limit and own_limit.value["kind"] != "unknown":
+        return Fraction(0)
     zone = term.value.get("zone")
     # New India: the zone co-payment does not apply to accidents or to treatments with a sub-limit.
     if zone and money.zone_copay is True and not accident and treatment not in rules.sublimits:
@@ -330,6 +369,7 @@ def _proof(rules: PolicyRules, sublimit: Any) -> dict[str, tuple[Evidence, ...]]
         "icu_limit": "icu_limit",
         "ambulance": "ambulance",
         "proportionate": "room_penalty",
+        "head_limit": "head_limits",
         "deductible": "deductible",
         "copay": "copay",
         "order": "deduction_order",
@@ -345,6 +385,7 @@ def _proof(rules: PolicyRules, sublimit: Any) -> dict[str, tuple[Evidence, ...]]
 CAUSES = {
     "penalty": "whether this policy cuts other charges when the room costs more than the limit",
     "same_price": "whether the hospital charges the same price in every room",
+    "parts": "how much of the bill is for the room, for doctors and for other costs",
     "extras_covered": "whether your plan pays for non-medical items",
     "zone_copay": "whether the zone co-payment applies",
     "nursing": "whether nursing charges count inside the room limit",

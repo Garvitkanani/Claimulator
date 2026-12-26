@@ -1,0 +1,236 @@
+# Written by AI from the policy wording and checked by code against the file.
+# Not checked by an insurance expert.
+#
+# Silver, Gold and Platinum share one UIN. Where they differ, the summary names each plan, and the
+# value is the one that can never pay too much.
+product = "Health Guard"
+insurer = "Bajaj General"
+uins = ["BAJHLIP26073V082526"]
+checked = "2026-12-26"
+
+[terms.covering_clause]
+value = { text = "Hospital treatment" }
+summary = "Hospital treatment for illness or injury is covered up to the sum insured."
+quotes = ["If You are hospitalized on the advice of a Medical Practitioner as defined under Policy because of Illness or Accidental Bodily Injury sustained or contracted during the Policy Period, then We will pay You, Reasonable and Customary Medical Expenses incurred"]
+[terms.room_limit]
+value = { kind = "schedule", default = "actuals", claim_note = "The room limit depends on your plan. Silver pays at most 1% of the sum insured a day. Gold and Platinum up to a cover of ₹7.5 lakh pay the hospital's cheapest single private AC room. If your room cost more, most other charges are cut in proportion. The sum includes this only if you gave me the daily price that your plan allows." }
+summary = "Silver: 1% of the sum insured a day, without the bonus. Gold and Platinum: the cheapest single private AC room with a cover of ₹3 lakh to ₹7.5 lakh, and any room from ₹10 lakh. If your schedule shows the room rent discount: 1.5% of the sum insured a day, at most ₹7,500."
+quotes = [
+  "Up to 1% of Sum Insured per day (Excluding Cumulative Bonus)",
+  "Sum Insured 3 lacs to 7.5 lacs- maximum eligible room is Single Private Air-Conditioned room",
+  "Sum Insured 10 Lacs and above - eligible for any room category",
+  "If You opt for this cover You will be entitled for a per day room rent limit of 1.5% of hospitalization Sum Insured up to maximum ₹ 7,500 per day",
+]
+[terms.icu_limit]
+value = { kind = "actuals" }
+summary = "No daily limit."
+quotes = ["If admitted in ICU, the Company will pay up to actual ICU expenses provided by Hospital"]
+[terms.room_penalty]
+value = { kind = "proportionate", cut = ["doctor", "theatre", "nursing", "other"], icu_cuts = false }
+summary = "If the room costs more than the limit, all other hospital charges are cut in the same proportion. Medicines, consumables, implants and tests are not cut."
+quotes = ["the reimbursement of all other expenses incurred at the Hospital, with the exception of cost of Pharmacy/medicines, consumables, implants, medical devices & diagnostics, shall be payable in the same proportion as the admissible rate per day bears to the actual rate per day of room rent charges"]
+[terms.differential_billing]
+value = { needed = true }
+summary = "The cut does not apply in hospitals that charge everyone the same whatever the room."
+quotes = ["Proportionate deductions shall not apply in respect of the Hospitals which do not follow differential billings"]
+[terms.deductible]
+value = { optional = true, aggregate = true }
+summary = "Only if your schedule shows one. You then pay the first ₹50,000, ₹1 lakh, ₹2 lakh or ₹3 lakh of all claims in a year."
+quotes = ["in excess of the Annual Aggregate Deductible limit of ₹ 50,000 / ₹ 100000 / ₹ 200000 / ₹ 300000, as opted by You"]
+[terms.copay]
+value = { optional = true, not_with_sublimit = true, claim_note = "If you pay the lower premium of Zone B or C and were treated in a dearer zone, you also pay 5%, 15% or 20% of the claim yourself, except after an accident. The sum does not include this." }
+summary = "None, unless you chose the voluntary share of 10% or 20%. If you pay the premium of a cheaper zone, you also pay a share for treatment in a dearer one: 15% from Zone B to A, 20% from Zone C to A, 5% from Zone C to B. Not after an accident."
+quotes = [
+  "You shall bear 10%/ 20% of co-payment for each and every claim payable under the In-patient Hospitalization Treatment section",
+  "Those, who pay Zone B premium rates and avail treatment in Zone A city will have to pay 15% co- payment on admissible claim amount",
+  "Those, who pay Zone C premium rates and avail treatment in Zone A city will have to pay 20% co- payment on admissible claim amount",
+  "Those, who pay Zone C premium rates and avail treatment in Zone B city will have to pay 5% co-payment on admissible claim amount",
+  "will not be applicable for Accidental Hospitalization cases",
+]
+[terms.non_medical]
+value = { covered = false }
+summary = "Items on the non-medical list, such as gloves, masks and admission kits, are not paid."
+quotes = ["All non-medical Items as per Annexure II"]
+[terms.organ_donor]
+value = { covered = true }
+summary = "Paid: when you receive an organ, the policy pays the donor's costs for removing it."
+quotes = ["We will pay expenses towards organ donor’s treatment for harvesting of the donated organ"]
+[terms.min_hours]
+value = { hours = 24 }
+summary = "A stay of at least 24 hours is needed, except for day care treatment."
+quotes = ["24 consecutive"]
+[terms.pre_days]
+value = { days = 60 }
+summary = "Costs in the 60 days before admission."
+quotes = ["The Medical Expenses incurred during the 60 days immediately before You Were Hospitalized"]
+[terms.post_days]
+value = { days = 90 }
+summary = "Costs in the 90 days after discharge."
+quotes = ["The Medical Expenses incurred during the 90 days immediately after You were discharged"]
+[terms.ambulance]
+value = { kind = "amount", max = 20000 }
+summary = "Road ambulance in an emergency up to ₹20,000 a year, only if the hospital claim is paid. An air ambulance is paid only if your schedule lists that cover."
+quotes = [
+  "We will pay the reasonable cost to a maximum of ₹ 20,000/- per Policy Year incurred on an ambulance",
+  "Air Ambulance (Optional available for SI 5Lacs and above)",
+]
+# Platinum grows faster. The value is the one of Silver and Gold, so it never promises too much.
+[terms.bonus]
+value = { text = "10% a year up to 100%, or more with Platinum", yearly = 10, most = 100 }
+summary = "Silver and Gold: 10% more for each year without a claim, up to 100%. Platinum: 50% for each of the first two such years, then 10%, up to 150%. A claim lowers it again."
+quotes = [
+  "We will increase the Limit of Indemnity by 10% of base Sum Insured per annum",
+  "We will increase the Limit of Indemnity by 50% of base Sum Insured per annum for first 2 years and later 10% of base Sum Insured per annum for next 5 years",
+]
+[terms.restore]
+value = { text = "Once a year, not for the same claim" }
+summary = "Once a year, a sum insured that is used up completely is refilled for a later claim, never for the claim that used it up. For cancer and for dialysis this works only once in a lifetime. Platinum also adds a recharge of 20%, at most ₹5 lakh, to a claim that is larger than the cover."
+quotes = [
+  "This benefit is- applicable only once during each Policy Year",
+  "then this benefit will not be triggered for the same claim",
+  "This benefit is applicable only once in life time of Insured Person covered under this Policy for claims regarding CANCER and KIDNEY FAILURE REQUIRING REGULAR DIALYSIS",
+  "In event of claim amount exceeding the limit of indemnity, Sum Insured would be increased by 20% maximum up to 5 Lacs",
+]
+[terms.moratorium]
+value = { months = 60 }
+summary = "After 60 months of continuous cover, the insurer can question your disclosures only for proven fraud."
+quotes = ["After completion of sixty continuous months of coverage"]
+[terms.initial_wait]
+value = { days = 30 }
+summary = "Illness in the first 30 days is not covered. Accidents are."
+quotes = ["Expenses related to the treatment of any Illness within 30 days from the first Policy commencement date shall be excluded except claims arising due to an Accident"]
+[terms.pre_existing_wait]
+value = { months = 36 }
+summary = "Conditions you already had are covered after 36 months."
+quotes = ["shall be excluded until the expiry of 36 months of continuous coverage after the date of inception of the first Health Guard Policy"]
+[terms.specific_wait]
+value = { months = 36, accident_exempt = true }
+summary = "Listed treatments are covered after 24 or 36 months. The 24 months do not apply after an accident. In the 36-month list the policy says this only for the spine."
+quotes = [
+  "surgeries/treatments shall be excluded until the expiry of 24 months of continuous coverage after the date of inception of the first Health Guard Policy",
+  "Any Medical Expenses incurred during the first three consecutive annual periods during which You have the benefit of a Health Guard Policy",
+]
+
+[[waits]]
+months = 24
+quote = "surgeries/treatments shall be excluded until the expiry of 24 months of continuous coverage after the date of inception of the first Health Guard Policy"
+[waits.listed]
+ulcer = "Any type gastrointestinal ulcers"
+cataract = "Cataracts"
+prostate = "Benign prostatic hypertrophy"
+hernia = "Hernia of all types"
+pilonidal = "All types of sinuses"
+piles = "Hemorrhoids, piles"
+hydrocele = "Hydrocele"
+fibroids = "Fibromyoma"
+endometriosis = "Endometriosis"
+hysterectomy = "Hysterectomy"
+kidney_stones = "Stones in the urinary and biliary systems"
+gallstones = "Diseases of gall bladder including cholecystitis"
+ear_surgery = "Surgery on ears / tonsils / adenoids / paranasal sinuses"
+tonsils = "Surgery on ears / tonsils / adenoids / paranasal sinuses"
+sinusitis = "Surgery on ears / tonsils / adenoids / paranasal sinuses"
+benign_tumour = "Surgery on all internal or external tumors / cysts / nodules / polyps of any kind including breast lumps with exception of Malignant tumor or growth"
+mental_illness = "Mental Illness"
+schizophrenia = "Mental Illness"
+mood_disorder = "Mental Illness"
+dementia = "Alzheimer’s Disease"
+pancreatitis = "Pancreatitis"
+cirrhosis = "All forms of Cirrhosis"
+varicose = "Surgery for varicose veins and varicose ulcers"
+[waits.maybe]
+retina = "Macular Degeneration"
+ovarian_cyst = "Surgery on all internal or external tumors / cysts / nodules / polyps of any kind including breast lumps with exception of Malignant tumor or growth"
+thyroid = "Surgery on all internal or external tumors / cysts / nodules / polyps of any kind including breast lumps with exception of Malignant tumor or growth"
+skin = "Surgery on all internal or external tumors / cysts / nodules / polyps of any kind including breast lumps with exception of Malignant tumor or growth"
+arthritis = "Gout and rheumatism"
+kidney_failure = "Chronic Kidney Disease"
+jaundice = "Stones in the urinary and biliary systems"
+
+# This list has its own first sentence. It exempts accidents only for the spine.
+[[waits]]
+months = 36
+accident_exempt = false
+quote = "Any Medical Expenses incurred during the first three consecutive annual periods during which You have the benefit of a Health Guard Policy"
+[waits.listed]
+joint_replacement = "Joint replacement surgery"
+septum = "Surgery to correct deviated nasal septum"
+congenital_internal = "Congenital internal diseases or anomalies"
+refractive = "Treatment for correction of eye sight due to refractive error recommended by Ophthalmologist for medical reasons with refractive error greater or equal to 7.5"
+obesity = "Bariatric Surgery"
+[waits.maybe]
+slipped_disc = "Surgery for vertebral column disorders (unless necessitated due to an Accident)"
+osteoporosis = "Joint replacement surgery"
+dementia = "Parkinson’s Disease"
+
+[[waits]]
+months = 72
+accident_exempt = false
+quote = "72 months continuous period has elapsed since the inception of the first Health Guard Policy"
+[waits.listed]
+maternity = "Any treatment arising from or traceable to pregnancy, child birth including cesarean section"
+[waits.maybe]
+miscarriage = "Any treatment arising from or traceable to pregnancy, child birth including cesarean section"
+
+[sublimits.cataract]
+value = { kind = "percent", percent = 20, max = 100000 }
+summary = "20% of the sum insured for each eye, at most ₹1,00,000."
+quotes = ["shall be restricted to 20% of the Sum Insured for each eye, subject to maximum of Rs 1,00,000/-"]
+[sublimits.obesity]
+value = { kind = "percent", percent = 25, claim_note = "I used the limit of the Silver plan. With Gold or Platinum the limit for this operation is 50% of the sum insured, at most ₹5 lakh." }
+summary = "Silver: 25% of the sum insured. Gold and Platinum: 50% of the sum insured, at most ₹5 lakh."
+quotes = ["restricted to 25% of the Sum Insured in Silver Plan and 50% of the Sum Insured subject to maximum of Rs 5 lac in Gold and Platinum Plan"]
+# The lower limit is the one for a normal delivery, so the value can never pay too much.
+[sublimits.maternity]
+value = { kind = "tiers", tiers = [{ up_to = 750000, kind = "amount", max = 15000 }, { up_to = 10000000, kind = "amount", max = 25000 }], claim_note = "I used the limit for a normal delivery. For a caesarean it is higher: ₹25,000 in place of ₹15,000, and ₹35,000 in place of ₹25,000. The Silver plan pays nothing for childbirth." }
+summary = "Only with Gold or Platinum. Normal delivery ₹15,000 and caesarean ₹25,000 with a cover up to ₹7.5 lakh. Above that ₹25,000 and ₹35,000."
+quotes = [
+  "For Sum Insured 3 lacs up to 7.5 lacs the limit for Normal delivery is ₹ 15000 & ₹25000 for caesarian delivery",
+  "For Sum Insured Above ₹7.5 lacs the limit for Normal delivery is ₹25000 & ₹35000 for caesarian delivery",
+]
+[sublimits.kidney_failure]
+value = { kind = "unknown" }
+summary = "Up to the sum insured, but not the equipment for peritoneal dialysis at home."
+quotes = ["Continuous Peritoneal Ambulatory Dialysis (C.P.A.D) and Oxygen concentrator for Bronchial Asthmatic condition"]
+[sublimits.asthma]
+value = { kind = "unknown" }
+summary = "Up to the sum insured, but not an oxygen concentrator for use at home."
+quotes = ["Continuous Peritoneal Ambulatory Dialysis (C.P.A.D) and Oxygen concentrator for Bronchial Asthmatic condition"]
+
+# Treatments of which this policy covers only a part. They never get a plain "Covered".
+[limited.maternity]
+value = {}
+summary = "Childbirth is paid only with the Gold or Platinum plan, after 72 months, up to a small fixed limit and for at most two deliveries. The Silver plan excludes it."
+quotes = [
+  "Maternity Expenses (Applicable for Gold and Platinum Plan only)",
+  "limited to maximum 2 deliveries or termination(s) or either",
+  "Maternity (Excl18) (Applicable for Silver Plan only)",
+]
+[limited.miscarriage]
+value = {}
+summary = "Silver pays for a miscarriage only if an accident caused it. Gold and Platinum pay for a lawful abortion that a doctor recommends, after 72 months and up to the maternity limit. They do not say clearly whether a miscarriage is paid."
+quotes = [
+  "Expenses towards miscarriage (unless due to an Accident) and lawful medical termination of pregnancy",
+  "expenses related to medically recommended and lawful termination of pregnancy",
+]
+[limited.ectopic]
+value = {}
+summary = "Covered with Silver. With Gold and Platinum, a doctor must certify in the first 72 months that the ectopic pregnancy is life-threatening."
+quotes = [
+  "sections incurred during hospitalization) except ectopic pregnancy",
+  "this exclusion will not apply to Ectopic Pregnancy proved by diagnostic means and certified to be life threatening",
+]
+[limited.obesity]
+value = {}
+summary = "Weight-loss surgery is paid only after 36 months, on a doctor's advice, from age 18, with a BMI of 40 or more, or of 35 or more with a listed serious illness. It has its own limit."
+quotes = [
+  "Our obligation to make payment in respect of Bariatric Surgery after the expiry of the 36 months period",
+  "greater than or equal to 35 in conjunction with any of the following severe co-morbidities",
+]
+[limited.modern_treatment]
+value = {}
+summary = "Only the modern treatments in the policy's list are paid, such as robotic surgery. Stem cells are paid only for a bone marrow transplant in a blood disease. The exact treatment decides it."
+quotes = [
+  "Modern Treatment Methods and Advancement in Technologies (as per list in Annexure III) shall be covered up to Base Sum Insured",
+  "surgery except for Hematopoietic stem cells for bone marrow transplant for hematological conditions",
+]

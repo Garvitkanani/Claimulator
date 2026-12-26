@@ -370,7 +370,7 @@ _ONLY_WITH = {
     "insurer_paid_earlier": r"already|earlier|previous|claimed|used|settled|spent|claim|paid|took|gave|cut",
     "cover_left": r"\bleft\b|remain|balance", "co_payment": r"co-?\s?pay|share|myself|bear|\bpay\b",
     "room_limit": r"limit|eligible|allowed|entitled|sharing|capped|\bcap\b",
-    "sum_insured": r"insur|\bsi\b|cover|policy|plan|base|supreme|secure|sanjeevani|medi|reassure|activ|assured",
+    "sum_insured": r"insur|\bsi\b|cover|policy|plan|base|supreme|secure|guard|sanjeevani|medi|reassure|activ|assured",
 }  # fmt: skip
 _ROLES = {
     "money": [

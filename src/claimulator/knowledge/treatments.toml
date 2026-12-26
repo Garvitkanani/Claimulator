@@ -259,24 +259,24 @@ quotes = ["Expenses related to any unproven treatment, services and supplies"]
 name = "Dental treatment"
 words = ["dental", "root canal", "tooth", "teeth", "denture", "braces"]
 exclusion = "depends"
-quotes = ["All dental treatments other than due to accidents and cancers", "In patient Care Dental Treatment, necessitated due to disease or Injury", "Dental Treatment (Inpatient): We will cover for medical expenses incurred towards dental treatment done under anaesthesia"]
+quotes = ["All dental treatments other than due to accidents and cancers", "In patient Care Dental Treatment, necessitated due to disease or Injury", "Dental Treatment (Inpatient): We will cover for medical expenses incurred towards dental treatment done under anaesthesia", "Any dental treatment that comprises of cosmetic surgery", "Dental treatment, unless necessitated due to an Injury"]
 condition = "Routine dental care is not paid. The policy pays only for the cases that this clause names."
 [self_harm]
 name = "Self-harm"
 words = ["suicide", "self-harm", "self harm", "self-inflicted"]
 pattern = '\b(?:poison|pesticide|pills|tablets|hurt|cut)\b[^.?!]{0,40}\b(?:on purpose|intentionally|himself|herself|myself)\b|\btried to (?:kill|end)\b'
 exclusion = "always"
-quotes = ["intentional self-injury or attempted suicide", "Act of self-destruction or self-inflicted Injury, attempted suicide or suicide", "intentional self-inflicted Injury and attempted suicide", "Suicide or attempted suicide, intentionally hurting oneself on purpose"]
+quotes = ["intentional self-injury or attempted suicide", "Act of self-destruction or self-inflicted Injury, attempted suicide or suicide", "intentional self-inflicted Injury and attempted suicide", "Suicide or attempted suicide, intentionally hurting oneself on purpose", "Intentional self-Injury (including but not limited to", "Treatment for intentional self-inflicted injury, attempted suicide"]
 [congenital_external]
 name = "Birth defect on the outside of the body"
 words = ["cleft", "club foot", "clubfoot", "external congenital", "extra finger", "extra toe"]
 exclusion = "always"
-quotes = ["Congenital external diseases, defects or anomalies", "treatment of any external Congenital Anomaly", "treatment related to external Congenital Anomaly"]
+quotes = ["Congenital external diseases, defects or anomalies", "treatment of any external Congenital Anomaly", "treatment related to external Congenital Anomaly", "Congenital external diseases or defects or anomalies", "General debility, congenital external anomaly"]
 [circumcision]
 name = "Circumcision"
 words = ["circumcision"]
 exclusion = "depends"
-quotes = ["Circumcisions (unless necessitated by Illness or Injury", "Circumcision unless necessary for treatment of an Illness", "Circumcision unless Medically Necessary", "Circumcisions (unless required for medical reasons"]
+quotes = ["Circumcisions (unless necessitated by Illness or Injury", "Circumcision unless necessary for treatment of an Illness", "Circumcision unless Medically Necessary", "Circumcisions (unless required for medical reasons", "Circumcision unless required for the treatment of Illness", "Circumcision unless necessary for treatment of a disease"]
 condition = "It is paid only when an illness or an injury makes it necessary."
 [checkup]
 name = "Tests or check-up without treatment"
