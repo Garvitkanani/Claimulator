@@ -7,18 +7,100 @@ expected answer and every grade was written and checked by AI, not by an insuran
 
 - **The release bar is not met for written answers.** The bar is no false "Covered" and at most 2%
   wrong policy terms.
-- **Coverage verdicts and claim amounts come from code, not from the model.** All 64 coverage scenarios
-  were right and none was a false "Covered". Some of these scenarios were written from mistakes that we
-  had just fixed, so this is a safety net and not an independent measurement.
-- **On policies that nobody had read, 34 of 60 answers were correct,** 7 were incomplete, 10 were wrong and
-  9 gave only the policy's words. The version before had 25, 6, 14 and 15 on the same questions.
-- **Of the answers that the app did write about such policies, about one in five was wrong** (10 of 51). The
-  app says this next to each such answer.
-- **False promises of cover did not get fewer:** 8 in these 60 questions, against 7 before. The bar for this
-  is zero. Three of the eight came from our own calculator, which no longer answers such questions. No new policy has
-  tested that correction yet.
-- **On long documents that are no policies, 28 of 40 answers were correct and 2 were wrong.** The version before
-  had 30 and 2. That is no difference beyond chance.
+- **Claims told in free words work far more often.** Of 35 new claims, 13 got the exact amount and 5 a range around it. The
+  version before got 1 and 0. But 5 of the 35 amounts were too high.
+- **Coverage verdicts come from code.** On 42 new questions 22 were right, 9 too careful and none wrong. The version before
+  had 3 right and 2 wrong. All 131 known scenarios are right too, but some were written from mistakes that we had
+  just fixed, so they are a safety net and not an independent measurement.
+- **Written answers about policies that nobody has checked did not get better.** In the fourth blind test 29 of 60 were
+  correct and 18 wrong, against 28 and 15 before. We took back what had caused this.
+- **About one in four of the answers that the app writes about such policies is wrong.** The app says this next to each one.
+- **On long documents that are no policies, 28 of 40 answers were correct and 2 were wrong** (third blind test, not
+  repeated since).
+
+## Third upgrade: claims in free words, 26 December 2026
+
+The version before could work out a claim, but it understood few ways to tell one. Agents therefore wrote three sets
+of claims and cover questions straight from the seven checked policies, without seeing our code. **Only the first run
+of each set counts.** After it we read the set and repaired what we saw, so the later figures show progress and not
+accuracy on new messages.
+
+"Exact" means both ends of the payout are right to the rupee. "Around it" is a range that holds the right amount.
+"Too high" is the harmful kind.
+
+| Claims, first run | Version | Exact | Around it | Too low | Too high | No amount |
+|---|---|---|---|---|---|---|
+| Set 3, 35 claims | before | 1 | 0 | 2 | 3 | 29 |
+| | **now** | **13** | 5 | 7 | 5 | 5 |
+
+| Cover questions, first run | Version | Right | Careful | Left to the model | False "No" | False "Yes" |
+|---|---|---|---|---|---|---|
+| Set 3, 42 questions | before | 3 | 6 | 31 | 2 | 0 |
+| | **now** | **22** | 9 | 11 | **0** | **0** |
+
+"Careful" means "It depends" where the policy gives a clear yes or no. "Left to the model" means that code gave no
+verdict and the question went to the clauses. The two earlier sets were run on versions in the making, so their
+first runs do not describe this one.
+
+- **Half of new claims now get an exact amount or a range around it** (18 of 35). Before, 29 of 35 got none.
+- **5 of 35 still promised too much.** A treatment with its own limit (HIFU), a plan with smaller limits (Optima Lite),
+  a refill that does not apply to the same illness, and two waiting periods for illnesses that our list did not know. The last kind is
+  repaired: such an illness is now looked up in the policy's own lists, and the doubt comes before the amount.
+- **The price is that more claims get an answer that can be wrong.** The reply therefore says which figures it read.
+
+After the first run a reviewer attacked the new code with odd messages and found nine serious faults that none of the three
+sets had shown. For example, a second claim for another illness kept the accident of the first one, and "no idea about my
+deductible" counted as "no deductible". All are repaired and have tests.
+
+All three sets again after these repairs. They are known now:
+
+| Set | Claims | Exact | Around it | Too low | Too high | No amount | Cover right | Careful | Left to the model |
+|---|---|---|---|---|---|---|---|---|---|
+@@WORDS@@
+
+No run of any version gave a false "Yes" on cover.
+
+## Fourth blind test, 26 December 2026: written answers did not get better
+
+An agent chose five policies of five insurers that nothing here had used, and wrote 60 questions with reference answers
+from the text. Nobody opened them before the code was frozen. Both versions then answered each question once, and
+two graders read every pair without knowing which version wrote which. They agreed on 103 of 111 grades.
+
+| Five insurers, 60 questions | Correct | Incomplete | Wrong | No answer | False promises |
+|---|---|---|---|---|---|
+| Before | 28 (26) | 5 (9) | 15 (14) | 12 (11) | 4 (4) |
+| Now, as frozen | 29 (28) | 5 (7) | **18 (18)** | 8 (7) | **6 (7)** |
+
+The table shows the first grader, and the second one in brackets.
+
+- **No gain.** Five or six answers became correct and four stopped being so (p = 1.0 and 0.75).
+- **More harm.** The new version answered where the old one had only quoted, and it was often wrong there.
+- **We had set a rule before the test: if false promises rise, take back what caused it.** This time we did. Three causes
+  were in the code of this upgrade, and one was in the search:
+
+| Cause | What we did |
+|---|---|
+| "Yes, SBI General will pay the full ₹60,000": the "Yes" was removed before the check for promises | The check comes first again, and "will pay the full" counts as a promise |
+| "No, the wait is 24 months" (it is 12 in this plan) skipped the second look, because a fixed rule had agreed | Only a checked policy can skip it |
+| "Our plan is Supreme with 15 lakh" was added to an ambulance bill | A plan "with 15 lakh" is the cover |
+| 10,000 characters of evidence, filled up with weaker passages, gave the model more to mix up | Back to 9,000 characters and the eight best clauses |
+| Our remarks beside the text of a policy that nobody has checked, and two milder checks | The remarks stay with checked policies, and the checks are strict again |
+
+The two earlier sets show the same pattern. On their 120 known questions a version from the middle of this upgrade had 82 correct
+answers against 80, 13 wrong against 9, and 7 without an answer against 14.
+
+Then the corrected version answered the 60 questions again. They are known now, so these are **development figures and no
+proof**. The graders saw all versions of an answer beside each other without their names:
+
+| Known now, 60 questions | Correct | Incomplete | Wrong | No answer | False promises |
+|---|---|---|---|---|---|
+| Before this upgrade | 28 (27) | 3 (8) | 14 (14) | 15 (11) | 4 (4) |
+| As frozen for the blind test | 29 (29) | 6 (8) | 17 (16) | 8 (7) | 6 (7) |
+| **As it is now** | 27 (27) | 6 (7) | **11 (11)** | 16 (15) | 4 (4) |
+
+One of the last four false promises, an ambulance "paid in full" by the calculator, was corrected after this run. So written
+answers about unchecked policies are about where they were: a few wrong ones less, a few more "I could not say".
+
 
 ## Third blind test, 26 December 2026
 
@@ -218,9 +300,13 @@ independent result for a real scan yet.
 ## Repeat it
 
 ```powershell
+uv run python -m evals.run words                              # the three sets of claims in free words
+uv run python -m evals.run claims
+uv run python -m evals.run bills
+uv run python -m evals.run terms
 uv run python -m evals.run verdicts
 uv run python -m evals.run retrieval --split blind_2
-uv run python -m evals.run answers --split blind_2 --name mine
+uv run python -m evals.run answers --split blind_4 --name mine
 uv run python -m evals.run documents --name mine
 uv run python -m evals.run sheet before.jsonl after.jsonl
 ```

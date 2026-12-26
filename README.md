@@ -63,20 +63,26 @@ checks that, adds up, applies the policy's rules in rupees, and shows you what i
 
 ## How accurate is it?
 
-The honest picture, measured on policies that the system had never seen, with one run and graders who did not know
-which version wrote which answer:
+The honest picture. Each test below was written by an agent straight from the policies, and only the first run counts.
 
-| Six unseen insurers, 60 questions | Correct | Incomplete | Wrong | No answer |
-|---|---|---|---|---|
-| Version before | 25 | 6 | 14 | 15 |
-| **This version** | **34** | 7 | 10 | 9 |
+| New claims and cover questions, seven checked policies | Version before | **This version** |
+|---|---|---|
+| 35 claims in free words: exact to the rupee, or a range around it | 1 | **18** |
+| ... no amount at all | 29 | **5** |
+| ... amount too high | 3 | 5 |
+| 42 cover questions: right verdict | 3 | **22** |
+| ... wrong verdict | 2 | **0** |
 
-- **It still makes mistakes.** About one in five written answers about an unknown policy was wrong, and 8 of the 60
-  replies promised cover that the policy does not give. The app shows a warning next to such answers.
-- **Search is not the bottleneck.** The right clause reached the model for 43 of 49 questions. Most mistakes come from
-  a small model that passes over a condition it has in front of it.
-- **Cover verdicts come from code.** All 64 test scenarios are right. They were written while building, so they are a
-  safety net and not an independent measurement.
+| 60 questions about five policies that nobody has checked | Correct | Wrong | No answer |
+|---|---|---|---|
+| Version before | 28 | 15 | 12 |
+| This version, first run | 29 | 18 | 8 |
+| This version after corrections, no longer a blind test | 27 | 11 | 16 |
+
+- **It still makes mistakes.** About one in four written answers about an unchecked policy is wrong, and a few promise cover
+  that the policy does not give. The app shows a warning next to such answers.
+- **Search is not the bottleneck.** More text for the model made its answers worse. Most mistakes come from a small model
+  that passes over a condition it has in front of it.
 - **Questions, answers and grades were written by AI** and not checked by an insurance expert.
 
 [docs/evaluation.md](docs/evaluation.md) has the method, every table and the mistakes that are still open.

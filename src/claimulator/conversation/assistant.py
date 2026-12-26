@@ -37,11 +37,11 @@ from claimulator.retrieval.encoders import Embedder
 from claimulator.retrieval.search import BUDGET, Found, evidence_for
 from claimulator.storage.vault import VaultError
 
-# The figure comes from docs/evaluation.md. Update both together.
 _ACCIDENT = re.compile(r"\baccident|\binjur|\bcrash|\bfell\b|\bfall\b", re.IGNORECASE)
+# The figure comes from docs/evaluation.md. Update both together.
 UNCHECKED = (
     "This policy is not one that I know well. In our tests on such policies, about one answer"
-    " in five was wrong, so please check the source."
+    " in four was wrong, so please check the source."
 )
 NOTHING_YET = (
     "Drop a document here first, or add one with the plus sign. Then ask me anything about it."
