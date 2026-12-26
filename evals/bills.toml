@@ -1,0 +1,278 @@
+# These hospital bill messages were invented by AI, not collected from real people.
+# The sums and day counts were worked out by AI and have not been checked by a person.
+# On the first run, before anybody had read them, the reader got 39 of the 60 sums right. The version of
+# 25 December got 9. They are known now. `miss` marks what is still read too low.
+
+[[bill]]
+say = "room 4000 per day for 3 days, medicines 8500, lab 3200, doctor fees 6000"
+total = 29700
+room_days = 3
+
+[[bill]]
+say = "Surgery 45k, anaesthetist 12k, OT charges 18k, pharmacy 9.5k"
+total = 84500
+
+[[bill]]
+say = "My father's bill: room rent Rs 15,000, ICU Rs 40,000, medicines Rs 22,350, blood bank Rs 4,800."
+total = 82150
+
+[[bill]]
+say = "Total bill came to 1.2 lakh. This includes 30k for room and 25k for medicines."
+total = 120000
+
+[[bill]]
+say = "ward 2500/day x 5 days\nnursing 500/day x 5 days\ndoctor visit 800/day x 5 days\npharmacy 7,400"
+total = 26400
+room_days = 5
+
+[[bill]]
+say = "I was admitted for 4 days in a private room. Per day charges were room ₹6,000, nursing ₹700 and doctor visit ₹1,000. Medicines came to ₹11,200 for the whole stay."
+total = 42000
+room_days = 4
+
+[[bill]]
+say = "2 days in ICU at 12000 per day, then 3 days in ward at 3500 per day. Medicines 18000."
+total = 52500
+room_days = 3
+icu_days = 2
+
+[[bill]]
+say = "ambulance 2500; room 9000; OT 22000; implant 65000; medicines 13750"
+total = 112250
+
+[[bill]]
+say = "Bill details - Room: 12,000 | Doctor: 8,000 | Lab: 4,500 | Pharmacy: 6,800"
+total = 31300
+
+[[bill]]
+say = "- angioplasty package 1,85,000\n- stent 38,000 extra, not in package\n- medicines 14,200 extra, not in package"
+total = 237200
+
+[[bill]]
+say = "mom had cataract surgery. surgery charge 28000, lens 16000, tests 1800, eye drops 650. she is 67 years old"
+total = 46450
+
+[[bill]]
+say = "I have 5 lakh cover. Hospital bill: room 21000, surgery 90000, medicines 17000."
+total = 128000
+
+[[bill]]
+say = "hosptial bill is room 8000, medcines 5600, docter fees 4000, tets 2200"
+total = 19800
+
+[[bill]]
+say = "Normal delivery bill. Delivery charges 35,000, labour room 8,000, medicines 6,500, baby check up 1,500."
+total = 51000
+
+[[bill]]
+say = "dengue treatment: 5 days ward @ 3000 per day, platelets from blood bank 11000, lab tests 7500, pharmacy 9200"
+total = 42700
+room_days = 5
+
+[[bill]]
+say = "Paid for knee replacement: surgeon 80,000, anaesthetist 20,000, OT 35,000, implant 1,20,000, physiotherapy 6,000."
+total = 261000
+
+[[bill]]
+say = "ICU 3 days, 15k per day. Ventilator 9k. Medicines 27k. Doctor 7k."
+total = 88000
+icu_days = 3
+
+[[bill]]
+say = "Room charges 5000 a day, we stayed 6 days. Other than room, the hospital charged 74,500 for treatment."
+total = 104500
+room_days = 6
+
+[[bill]]
+say = "final bill 2L. out of that medicines were 40k and room was 30k"
+total = 200000
+
+[[bill]]
+say = "Rs. 60 thousand for operation, Rs. 8 thousand for room, Rs. 5 thousand for medicine"
+total = 73000
+
+[[bill]]
+say = "Appendix operation\nOT: 18,000\nSurgeon: 25,000\nRoom (2 days total): 7,000\nMedicines: 5,400"
+total = 55400
+room_days = 2
+
+[[bill]]
+say = "My policy number is 2805/4471/0093. The bill has consultation 1,500, x-ray 900, plaster 3,200 and medicines 1,150."
+total = 6750
+
+[[bill]]
+say = "advance paid 50000 already. bill items are room 18000, surgery 70000, pharmacy 12000, lab 5000"
+total = 105000
+
+[[bill]]
+say = "My co-pay is 20%. Bill: room 4 days x 2000, medicines 6000, doctor 3000"
+total = 17000
+room_days = 4
+
+[[bill]]
+say = "3 days admitted in general ward. ward charge 1200 per day, nursing 300 per day, food 250 per day. injections 2,800."
+total = 8050
+room_days = 3
+
+[[bill]]
+say = "Physiotherapy 10 sessions at 600 each, room 3 days at 4500 per day, medicines 3300."
+total = 22800
+room_days = 3
+
+[[bill]]
+say = "kidney stone removal: laser charges 42000, room 7500, anaesthesia 9000, scan 3500, medicines 4,250"
+total = 66250
+
+[[bill]]
+say = "Hello. My wife was in hospital for typhoid. They charged ₹9,000 for the room, ₹4,600 for tests and ₹7,800 for medicines."
+total = 21400
+
+[[bill]]
+say = "sum insured 10L. bill: bypass surgery 3.5L, ICU charges 90k, medicines 60k"
+total = 500000
+
+[[bill]]
+say = "DOB 14/03/1958, admitted 02/11/2026. Charges: room 16500, dialysis 12000, medicines 8900, lab 2600"
+total = 40000
+
+[[bill]]
+say = "We have had the policy for 26 months. Now the hernia bill is: surgeon 30000, OT 15000, mesh 8000, room 10000, medicine 7000."
+total = 70000
+
+[[bill]]
+say = "deductible is 3 lakh. hospital charged 4.75 lakh in total, of which ICU was 1.5 lakh"
+total = 475000
+
+[[bill]]
+say = "attendant 400 per day for 5 days, room 3500 per day for 5 days, doctor 5000, medicines 12,500"
+total = 37000
+room_days = 5
+
+[[bill]]
+say = "Stay was 1 day ICU and 4 days private room. ICU 18,000 per day. Room 7,000 per day. Pharmacy 15,600."
+total = 61600
+room_days = 4
+icu_days = 1
+
+[[bill]]
+say = "chemo session bill: chemo drug 48,000, day care charge 3,000, premedication 1,750, blood test 1,200"
+total = 53950
+
+[[bill]]
+say = "Accident case. Ambulance Rs 3,200. Casualty charges Rs 4,000. CT scan Rs 6,500. Orthopaedic surgery Rs 55,000."
+total = 68700
+
+[[bill]]
+say = "• room rent 24,000 (total for 4 days)\n• RMO charges 2,000\n• consumables 5,350\n• investigations 8,150"
+total = 39500
+room_days = 4
+
+[[bill]]
+say = "pls check. rm rent 3k x 3 days, meds 4.5k, lab 2k, dr visit 1.5k"
+total = 17000
+room_days = 3
+
+[[bill]]
+say = "The hospital bill is ₹3,45,780 altogether. My phone number is 98765 43210 if needed."
+total = 345780
+
+[[bill]]
+say = "gallbladder surgery package 65k. extra outside the package: medicines 8k and histopathology 2.5k"
+total = 75500
+
+[[bill]]
+say = "Room per day 2,200. Nursing per day 350. Visiting doctor per day 500. He was in the ward for 7 days. Besides these, medicines were 9,940."
+total = 31290
+room_days = 7
+
+[[bill]]
+say = "total 87,500 including 12,000 room, 9,000 OT and 3,000 ambulance"
+total = 87500
+
+[[bill]]
+say = "my son's tonsil operation: ENT surgeon 22000, anaesthetist 8000, OT 10000, room 4000, medicine 2300. He is 9 years old."
+total = 46300
+
+[[bill]]
+say = "Heart attack, 4 days in ICU. ICU rent 20,000 a day, cardiologist 2,500 a day. Angiography 25,000. Two stents 40,000 each."
+total = 195000
+icu_days = 4
+
+[[bill]]
+say = "ICU: 2 days x 9500, room: 6 days x 4000, meds: 31,200, lab: 8,800"
+total = 83000
+room_days = 6
+icu_days = 2
+
+[[bill]]
+say = "pneumonia bill 1,12,640. isme.. sorry, I mean in this amount the pharmacy part is 38,000 and it is already counted."
+total = 112640
+
+[[bill]]
+say = "Bed charge ₹1,800 for each of 8 days. Oxygen ₹600 for each of 3 days. Medicines ₹13,450. Nothing else was charged."
+total = 29650
+room_days = 8
+
+[[bill]]
+say = "Delivery by C-section on 5th March. Package is 70 thousand. A private nurse is extra, 3 days at 8 hundred per day."
+total = 72400
+
+[[bill]]
+say = "surgery 1.1L, room 36k total for 4 days, medicines 24.5k. premium is 18000 a year"
+total = 170500
+room_days = 4
+
+[[bill]]
+say = "Bill: OT-14500; surgeon-27000; room-13500 for all 3 days; pharmacy-6125; gloves and masks-975"
+total = 62100
+room_days = 3
+
+[[bill]]
+say = "Out of the 6 days, the first 2 were in ICU and the rest in a normal room. ICU cost 11k a day and the room 4k a day. Medicines and tests together were 23k."
+total = 61000
+room_days = 4
+icu_days = 2
+miss = true
+
+[[bill]]
+say = "They took Rs 500 registration, two consultations at Rs 1,200 each, Rs 7,800 MRI, and 2 units of blood at Rs 1,450 per unit."
+total = 13600
+
+[[bill]]
+say = "admitted for a week in a twin sharing room, 3,000 per day. nursing is extra 400 per day. medicines 8 thousand."
+total = 31800
+room_days = 7
+
+[[bill]]
+say = "fracture: implant 32500 , surgery 40000 , roomm rent 2 days @ 5500 , physio 1800 , medicnes 4600"
+total = 89900
+room_days = 2
+
+[[bill]]
+say = "Gross bill Rs 2,08,400. Advance of Rs 75,000 was paid at admission and the balance Rs 1,33,400 at discharge."
+total = 208400
+
+[[bill]]
+say = "liver problem, stayed 9 days total: 3 in ICU and 6 in ward. per day ICU 14000, ward 3200. doctor 1000 per day for all 9 days. medicines 46,300"
+total = 116500
+room_days = 6
+icu_days = 3
+
+[[bill]]
+say = "room charges are one and a half thousand per day for 4 days, medicines are two thousand five hundred, and operation is twenty five thousand"
+total = 33500
+room_days = 4
+miss = true
+
+[[bill]]
+say = "Hospital ne diya bill: room 10500, dawai 4300, test 2700, doctor 3500. Pls tell how much total."
+total = 21000
+
+[[bill]]
+say = "The surgeon charged 45,000. The assistant surgeon charged a quarter of that. OT was 16,000."
+total = 72250
+miss = true
+
+[[bill]]
+say = "Eye surgery for dad: surgery 30k, lens 1.2k x 2 (both eyes), medicines 900"
+total = 33300

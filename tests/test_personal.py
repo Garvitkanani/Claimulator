@@ -125,3 +125,15 @@ def test_a_benefit_that_is_only_cashless() -> None:
     assert "NOT paid back" in said(line, "If I pay for it myself, can I claim the money back?")
     assert not said(line, "Is chemotherapy at home covered?")
     assert not said("Paid on a cashless basis or reimbursed", "I paid it myself. Can I claim?")
+
+
+def test_the_age_at_entry_is_not_the_age_today() -> None:
+    question = (
+        "Mother was 67 when we first put her on this policy. She is 71 now. What is our share?"
+    )
+    entry = "25% co-payment where entry age is from 65 years to 69 years"
+    assert "67 is in" in said(entry, question)
+    assert "71" not in said(entry, question)
+    today = "20% co-payment for persons aged 70 years to 74 years"
+    assert "71 is in" in said(today, question)
+    assert "67" not in said(today, question)

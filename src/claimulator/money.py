@@ -5,6 +5,7 @@ from decimal import ROUND_HALF_UP, Decimal
 from fractions import Fraction
 
 _UNITS = {
+    "hundred": 100,
     "k": 1_000,
     "thousand": 1_000,
     "lakh": 100_000,
@@ -19,7 +20,7 @@ _UNITS = {
 _NUMBER = r"\d[\d,]*(?:\.\d+)?"
 AMOUNT = re.compile(
     rf"(?P<sign>₹|rs\.?|inr)?\s*(?P<number>{_NUMBER})\s*"
-    r"(?P<unit>k|thousand|lakhs?|lacs?|l|crores?|cr)?(?![\w%])",
+    r"(?P<unit>hundred|k|thousand|lakhs?|lacs?|l|crores?|cr)?(?![\w%])",
     re.IGNORECASE,
 )
 

@@ -2,6 +2,7 @@
 
 uv run python -m evals.run retrieval
 uv run python -m evals.run claims
+uv run python -m evals.run bills
 uv run python -m evals.run answers --split opened --name before
 uv run python -m evals.run sheet before.jsonl after.jsonl
 """
@@ -29,7 +30,7 @@ from claimulator.config import get_settings
 from claimulator.conversation.assistant import Chat
 from claimulator.conversation.library import Doc, understand
 from claimulator.conversation.session import Turn
-from claimulator.conversation.understanding import builds_on
+from claimulator.conversation.understanding import builds_on, read_charges, read_total
 from claimulator.documents import reader
 from claimulator.documents.matching import find_quote
 from claimulator.documents.model import Document
@@ -312,6 +313,26 @@ def claim_cases() -> list[dict[str, Any]]:
     return tomllib.loads((HERE / "claims.toml").read_text("utf-8"))["claim"]
 
 
+def bills() -> None:
+    """How many everyday messages about a bill are added up right."""
+    key = tomllib.loads((HERE / "bills.toml").read_text("utf-8"))["bill"]
+    tally: Counter[str] = Counter()
+    for case in key:
+        got = whole_bill(case["say"])
+        low = "too low" + (", known" if case.get("miss") else "")
+        grade = "right" if got == case["total"] else low if got < case["total"] else "too high"
+        tally[grade] += 1
+        if grade != "right":
+            print(f"[{grade}] {got} and not {case['total']}: {case['say']}")
+    print(f"{dict(tally)} of {len(key)}")
+
+
+def whole_bill(message: str) -> int:
+    """The sum in rupees that a claim would start from."""
+    charges = read_charges(message)[0]
+    return (sum(charges.values()) or read_total(message) or 0) // 100
+
+
 def claims() -> None:
     """Whole chats that end in a claim, against amounts worked out apart from our calculator."""
     tally: Counter[str] = Counter()
@@ -397,6 +418,7 @@ def main() -> None:
             "answers",
             "verdicts",
             "claims",
+            "bills",
             "sheet",
             "followups",
             "documents",
@@ -415,8 +437,8 @@ def main() -> None:
         documents(args.name)
     elif args.what == "sheet":
         sheet(*args.files)
-    elif args.what in ("followups", "claims", "terms"):
-        {"followups": followups, "claims": claims, "terms": terms}[args.what]()
+    elif args.what in ("followups", "claims", "bills", "terms"):
+        {"followups": followups, "claims": claims, "bills": bills, "terms": terms}[args.what]()
     else:
         {"retrieval": retrieval, "verdicts": verdicts}[args.what](args.split, args.policy)
     print(f"{time.time() - started:.0f} s")

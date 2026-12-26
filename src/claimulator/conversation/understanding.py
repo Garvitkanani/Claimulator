@@ -401,12 +401,12 @@ def read_yes_no(message: str) -> bool | str | None:
 
 _HEAD_WORDS: dict[Head, str] = {
     Head.ICU: r"icu|iccu|intensive",
-    Head.ROOM: r"room|ward|bed",
-    Head.DOCTOR: r"doctor|surgeon|consult\w*|physician|anaesthe\w*|anesthe\w*",
+    Head.ROOM: r"room|ward|bed|rm\b",
+    Head.DOCTOR: r"doctor|dr\b|surgeon|consult\w*|physician|specialist|\w+ologist|anaesthe\w*|anesthe\w*",
     Head.THEATRE: r"theatre|theater|\bot\b|procedure|surger(?:y|ies)|operations?\b",
     Head.AMBULANCE: r"ambulance",
     Head.NURSING: r"nurs\w*",
-    Head.MEDICINES: r"medicines?|pharmacy|drugs?",
+    Head.MEDICINES: r"medic(?!al)\w*|meds?\b|pharmacy|drugs?",
     Head.CONSUMABLES: r"consumables?|disposables?",
     Head.IMPLANTS: r"implants?|stents?|lens",
     Head.DIAGNOSTICS: r"diagnostics?|tests?|labs?|x-?rays?|scans?|mri|ct\b",
@@ -419,7 +419,10 @@ _COUNT = r"(?:\d{1,3}|an?|one|two|three|four|five|six|seven|eight|nine|ten)"
 _FOR_DAYS = re.compile(
     rf"\b{_COUNT}\s*(?:days?|nights?)\b|\b(?:a|one)\s+week\b(?!\s+(?:ago|back))", re.I
 )
-_A_DAY = re.compile(r"(?:\b(?:a|per|each|every)\s+|/\s?)(?:day|night)\b|\bdaily\b", re.I)
+_A_DAY = re.compile(
+    r"(?:\b(?:a|per|each|every)\s+|/\s?)(?:day|night)\b|\bdaily\b|\bfor each of\b(?= \w+ (?:day|night)s)",
+    re.I,
+)
 _IN_HOSPITAL = re.compile(  # "I was in hospital for 4 days", "stayed 2 nights", "5 days in hospital", "1 night,"
     rf"\b(?:hospital|admitted|stay(?:ed)?|discharged[^.;]{{0,25}}? after)\b[^.;,\d]{{0,25}}?(?P<a>{_FOR_DAYS.pattern})"
     rf"|(?P<b>{_FOR_DAYS.pattern})\s+(?:in\s+(?:the\s+|a\s+)?hospital|stay\b)|^\s*(?P<c>{_FOR_DAYS.pattern}),",
@@ -429,8 +432,8 @@ _IN_HOSPITAL = re.compile(  # "I was in hospital for 4 days", "stayed 2 nights",
 
 # Also the end of a sentence, but not the dot of "Rs. 500".
 _CHARGE_ENDS = re.compile(
-    r"[;\n]|:\s|,(?!\d)|\b(?i:and|plus|including|includes)\b|\+"
-    r"|(?<=[a-z0-9])(?<!\b[Rr]s)(?<!\b[Nn]o)(?<!\b[Dd]r)[.?!]\s+(?=[A-Za-z])"
+    r"([;\n]|:\s|,(?!\d)|\b(?i:and|plus|including|includes)\b|\+"
+    r"|(?<=[A-Za-z0-9])(?<!\b[Rr]s)(?<!\b[Nn]o)(?<!\b[Dd]r)[.?!]\s+(?=[A-Za-z]))"
 )
 
 
@@ -460,16 +463,25 @@ def read_charges(
     daily: list[tuple[Head, int]] = []  # prices for one day, whose days may follow
     waiting: Head | None = None  # the "gloves" of "gloves and masks 5,000"
     label = ""  # "total" in "total: 48,000", and "deductible" in "deductible: 25,000"
-    for whole in _CHARGE_ENDS.split(message):
+    sentence_ended = False
+    all_daily = False  # "per day charges were room 6,000, nursing 700"
+    pieces = _CHARGE_ENDS.split(message)  # every second one is what stands between two parts
+    for whole, end in zip(pieces[::2], [*pieces[1::2], ""], strict=True):
         part = _TIMES.sub("", whole)  # the 3 of "hernia surgery after 3 years" is no price
         rest = _FOR_DAYS.sub("", _A_DAY.sub("", part))
-        amounts = [m for m in AMOUNT.finditer(rest) if parse_amount(m[0])]
+        amounts = [m for m in AMOUNT.finditer(rest) if _is_money(m)]
         head, place = _head_of(rest)
+        placed = _DAYS_IN.findall(part)  # "3 in ICU and 6 in the ward"
+        for number, where in placed:
+            days[Head.ICU if where.lower() == "icu" else Head.ROOM] = int(number)
+        all_daily = bool(_DAILY_FIRST.match(part)) or (all_daily and not sentence_ended)
+        sentence_ended = end[:1] in (".", "!", "?", "\n")
         if daily and not head and not amounts and (more := _FOR_DAYS.search(part)):
             days.setdefault(daily[-1][0], _count_days(more[0]))  # "room 4,000 a day, 3 days"
             continue
-        before, label = label, "" if amounts or head else part
-        if _LIMIT.search(part) or (amounts and _EACH.search(rest)):  # "1.2 lakh, 60,000 each"
+        before, label = label, part if end.startswith(":") and not amounts and not head else ""
+        counted = _COUNTED.search(rest)  # "two stents 40,000 each"
+        if _LIMIT.search(part) or (_EACH.search(rest) and not counted):  # "1.2 lakh, 60,000 each"
             continue
         if amounts and _whole_bill(f"{before} {part}", head):
             total = max(total, parse_amount(amounts[0][0]) or 0)
@@ -478,12 +490,16 @@ def read_charges(
             continue
         if head is None:
             # A charge we have no group for. Leaving it out in silence would make the bill too small.
-            known = charges or daily or _COST.search(part)
+            signed = any(m["sign"] for m in amounts)
+            known = (
+                charges or daily or counted or signed or _COST.search(part) or _A_DAY.search(part)
+            )
             head = waiting or (Head.OTHER if amounts and known else None)
         waiting = head if not amounts else None
         if head is None:
             continue
-        if stay := _FOR_DAYS.search(_A_DAY.sub("", part)):
+        stay = _FOR_DAYS.search(_A_DAY.sub("", part))
+        if stay and not placed:
             days[head] = _count_days(stay[0]) + days.get(head, 0)
         if not amounts:
             continue
@@ -494,7 +510,11 @@ def read_charges(
         if times := _TIMES_N.search(rest):  # "Rs 6,000 x 4"
             days[head] = int(times[1])
         at = stay and re.search(r"\bat\s*(?:₹|rs\.?)?\s*$", rest[: near.start("number")], re.I)
-        if times or at or _A_DAY.search(part) or _TIMES_DAYS.search(part):
+        if counted:
+            number = counted["n"].lower()
+            times_n = int(number) if number.isdigit() else _WORDS.index(number) + 2
+            charges[head] = charges.get(head, 0) + amount * times_n
+        elif times or at or all_daily or _A_DAY.search(part) or _TIMES_DAYS.search(part):
             daily.append((head, amount))  # also "3 nights in a room at 6,000"
         else:
             charges[head] = charges.get(head, 0) + amount
@@ -519,7 +539,8 @@ def _add_daily(
     """Prices for one day, times the days. The days in intensive care are no days in the room."""
     for head, price in daily:
         length = days.get(head) or known.get(head) or 0
-        if not length and (whole := stay or days.get(Head.ROOM, 0)):
+        listed = 0 if head is Head.ROOM else days.get(Head.ROOM, 0) + days.get(Head.ICU, 0)
+        if not length and (whole := stay or listed):
             length = max(1, whole - (days.get(Head.ICU, 0) if head is Head.ROOM else 0))
             if head in (Head.ROOM, Head.ICU):
                 days[head] = length
@@ -532,23 +553,43 @@ def _is_no_charge(before: str, part: str) -> bool:
 
 def _whole_bill(part: str, head: Head | None) -> bool:
     """ "Total bill 1,85,000", "the bill is 1,50,000". "The doctor's bill" is one of the charges."""
-    if head in (None, Head.THEATRE) and _BILL.search(part) and not _PAYS.search(part):
-        return True
-    return bool(re.search(r"\btotal\b", part, re.I)) and not _PAYS.search(part)
+    return bool(
+        head in (None, Head.THEATRE)
+        and (_BILL.search(part) or re.search(r"\btotal\b", part, re.I))
+        and not _PAYS.search(part)
+    )
+
+
+def _is_money(match: re.Match[str]) -> bool:
+    """A bare number below a hundred is a count: "the first 2 were in ICU"."""
+    amount = parse_amount(match[0]) or 0
+    return bool(amount and (match["sign"] or match["unit"] or amount >= 10_000))
 
 
 _BILL = re.compile(
-    r"\b(?:my|the|hospital|whole|entire|a)\s+bill\b|\bbill\s+(?:of|is|was|came|\W*\d)", re.I
+    r"\b(?:my|the|hospital|whole|entire|final|gross|net|a)\s+bill\b|\bbill\s+(?:of|is|was|came|\W*\d)",
+    re.I,
 )
 _PAYS = re.compile(r"\b(?:cover|insured|policy|premium|deductible|used|left|claimed)\b", re.I)
-_COST = re.compile(r"\b(?:costs?|charged?|paid|spent|fees?)\b", re.I)
+_COST = re.compile(r"\b(?:costs?|charg(?:es?|ed)|package|paid|spent|fees?)\b", re.I)
 _TIMES = re.compile(r"\b\d+(?:\.\d+)?[\s-]*(?:years?|yrs?|months?|weeks?)\b", re.I)
 _NO_MONEY = re.compile(  # "I am 65", "admitted on 12 March 2026"
-    r"\b(?:years?|months?|weeks?|old|aged?|ago|years'?)\b|\bam \d|\bis \d{1,2}\b(?!,)|\d/\d"
+    r"\b(?:years?|months?|weeks?|old|aged?|ago|years'?)\b|\bam \d|\bis \d{1,2}\b(?!,|\s*(?:k|thousand|lakh|lac|l)\b)|\d/\d"
     r"|\b\d{1,2}(?:st|nd|rd|th)?\s+(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)|\b(?:19|20)\d\d\b",
     re.I,
 )
-_TIMES_DAYS = re.compile(r"[\dk]\s*[x×*]\s*\d{1,3}\s*(?:days?|nights?)\b", re.I)  # "5,000 x 4 days"
+_TIMES_DAYS = re.compile(  # "5,000 x 4 days", "4 days x 5,000", "2 days @ 5500"
+    r"[\dk]\s*[x×*]\s*\d{1,3}\s*(?:days?|nights?)\b|\b(?:days?|nights?)\s*[x×*@]\s*(?:₹|rs\.?)?\s*\d",
+    re.I,
+)
+_DAYS_IN = re.compile(r"\b(\d{1,2}) (?:days? |nights? )?in (?:the |a )?(icu|ward|room)\b", re.I)
+_DAILY_FIRST = re.compile(r"\W*(?:per day|daily|each day|every day)\b", re.I)
+_WORDS = ("two", "three", "four", "five", "six", "seven", "eight", "nine", "ten")
+_COUNTED = re.compile(  # "10 sessions at 600 each", "2 units of blood at Rs 1,450 per unit"
+    rf"\b(?P<n>\d{{1,2}}|{'|'.join(_WORDS)})\s+(?:[a-z]+\s+){{1,4}}{AMOUNT.pattern}\s*"
+    r"(?:each|apiece|per (?:unit|session|visit|piece|bottle|sitting))\b",
+    re.I,
+)
 _EACH = re.compile(r"\d\s*(?:each|apiece)\b", re.I)
 _INCLUDING = re.compile(rf"(?<![\d,.]){AMOUNT.pattern}[^,;.\d]{{0,20}}\binclud(?:es|ing)\b", re.I)
 _TIMES_N = re.compile(r"[\dk]\s*[x×*]\s*(\d{1,2})\b(?![,.]?\d)", re.I)  # "Rs 6,000 x 4"

@@ -41,7 +41,7 @@ def read_person(question: str, clauses: Iterable[Clause], sum_insured: int | Non
 
 def remark(clause: Clause, text: str, person: Person) -> str:
     """The remark beside one line, or nothing."""
-    said = [*_shares(text, person.sum_insured), *_in_age(text, person.ages)]
+    said = [*_shares(text, person.sum_insured), *_in_age(text, _the_age(text, person))]
     said += _daily(text, clause.text, person)
     said += _other_plan(text, person)
     if (
@@ -295,6 +295,28 @@ _AGE_FROM = re.compile(
 def _ages(question: str) -> tuple[int, ...]:
     found = [int(a or b) for a, b in _AGE.findall(question)]
     return tuple(dict.fromkeys(age for age in found if 18 <= age <= 100))
+
+
+_JOINED_AT = re.compile(  # "she was 67 when we first put her on this policy", "insured since he was 50"
+    r"\b(?:was|at|aged?)\s+(\d{2})\s+when\b[^.?!]{0,40}\b(?:first|joined|took|bought|put|started|entered|enrolled)\b"
+    r"|\bsince\s+(?:he|she|i|they)\s+(?:was|were)\s+(\d{2})\b|\bjoined\b[^.?!\d]{0,20}\bat\s+(\d{2})\b",
+    re.IGNORECASE,
+)
+_AT_ENTRY = re.compile(
+    r"\bentry\b|\binception\b|\bfor the first time\b|\bfirst (?:covered|insured|enrolled)\b",
+    re.IGNORECASE,
+)
+
+
+def _the_age(text: str, person: Person) -> tuple[int, ...]:
+    """Some rules look at the age when the cover began, and others at the age today."""
+    joined = _JOINED_AT.search(person.question)
+    if not joined:
+        return person.ages
+    entry = int(next(filter(None, joined.groups())))
+    if _AT_ENTRY.search(text):
+        return (entry,)
+    return tuple(age for age in person.ages if age != entry)
 
 
 def _in_age(text: str, ages: Sequence[int]) -> Iterator[str]:

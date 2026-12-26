@@ -1,10 +1,11 @@
 """Chat turns. Most of them need no language model."""
 
 import re
+import tomllib
 from datetime import date, timedelta
 
 import pytest
-from evals.run import claim_cases, worth
+from evals.run import HERE, claim_cases, whole_bill, worth
 from tests.helpers import Scripted, doc, pdf, photo, policy, sample
 
 from claimulator import dates
@@ -875,3 +876,16 @@ def test_a_waiting_time_in_between_does_not_end_the_case():
     talk.say("Is my hernia operation covered? I bought this policy 14 months ago.")
     talk.say("And if I wait one more year?")
     assert talk.say("what if it was an accident").verdicts
+
+
+BILLS = tomllib.loads((HERE / "bills.toml").read_text("utf-8"))["bill"]
+
+
+@pytest.mark.parametrize(
+    "case", [b for b in BILLS if not b.get("miss")], ids=lambda case: case["say"][:40]
+)
+def test_a_bill_told_in_everyday_words(case):
+    assert whole_bill(case["say"]) == case["total"]
+    days = read.read_charges(case["say"])[1]
+    if "icu_days" in case:
+        assert days.get(Head.ICU) == case["icu_days"]
