@@ -277,7 +277,7 @@ class Chat:
         """Take new facts for the case we are talking about. False if the message holds none."""
         session = self.session
         if session.mode == "claim":
-            charges, days = read.read_charges(message, self._stay_days())
+            charges, days = self._corrected(message)
             figures = read.read_figures(message)
             situation = read.read_situation(message)
             time = read.read_time_covered(message)
@@ -297,6 +297,24 @@ class Chat:
         for fact, value in found.items():
             session.learn(fact, value)
         return bool(found)
+
+    def _corrected(self, message: str) -> tuple[dict[Head, int], dict[Head, int]]:
+        """New charges for the bill at hand. "No, the room was 6,000" is a price for one day again when
+        the first one was, and "what if the bill was 12 lakh" is the new total."""
+        money = self.session.money
+        charges, days = read.read_charges(message, self._stay_days())
+        if read.names_a_daily_price(message):
+            self.session.daily = True
+        elif self.session.daily and not days:
+            for head, length in self._stay_days().items():
+                if head in charges and length:
+                    charges[head] *= length
+        if not charges and (total := read.read_new_total(message)):
+            rest = total - sum(v for head, v in money.charges.items() if head is not Head.OTHER)
+            if rest <= 0:  # less than the charges we knew, so these no longer hold
+                self.session.money = replace(money, charges={})
+            charges = {Head.OTHER: rest if rest > 0 else total}
+        return charges, days
 
     def _again(self, progress: Progress, remembered: list[str]) -> Turn:
         """The same case with the new facts."""
@@ -321,6 +339,7 @@ class Chat:
         if charges or self.shelf.of(Nature.BILL):
             session.money = replace(session.money, charges={}, ward_days=None, icu_days=None)
         session.learn_bill(charges, days)
+        session.daily = read.names_a_daily_price(message)
         for fact, value in read.read_figures(message).items():
             session.learn(fact, value)
         if "accident" in (situation := read.read_situation(message)):

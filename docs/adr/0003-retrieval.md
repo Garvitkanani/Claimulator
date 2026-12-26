@@ -105,6 +105,31 @@ model also read the unrelated question. So the app has to tell follow-ups apart:
 The last one is in use. The 70 pairs were known when the limit of six words was chosen. When nothing is
 found, the question is read again together with the earlier one, and the page says so.
 
+## Second round, 26 December 2026
+
+The question was now whether **every** passage that an answer needs reaches the model, and not only one of them. The
+search words of the model were recorded once and reused, so that all variants saw the same input.
+
+| Known questions | Before: any / all passages | Now: any / all |
+|---|---|---|
+| Blind set 1, 66 | 98% / 92% | 98% / 94% |
+| Blind set 2, 55 | 89% / 75% | 91% / 80% |
+| Blind set 3, 54 | 87% / 80% | 93% / 87% |
+| Long documents, 34 | 97% / 97% | 97% / 97% |
+
+What changed:
+
+- **The size limit is 10,000 characters, and it is filled.** Before, only the first eight clauses and their links were
+  packed, and room was left over. Now the next clauses by rank (up to 24) fill the rest.
+- **Words that run together are split in the index.** "Ambulanceservice" is also found as "ambulance". Both parts must occur
+  on their own in the same document.
+- **A question about an amount prefers a clause that holds one.** A clause gets a small bonus (0.025) when it holds a
+  figure and a word of the question that at most 12 clauses hold. Two more questions got all their passages and none lost one.
+- **A table that goes on in the next clause keeps its column titles.** Before, the model saw "NO | NO | Rs 10,000" without
+  the names of the plans.
+
+Leaving general words such as "sum insured" out of the search words of the model brought no gain and was not kept.
+
 ## Tried and rejected
 
 | Idea | Why not |
@@ -117,7 +142,7 @@ found, the question is read again together with the earlier one, and the page sa
 | Full-precision version of the old model | About equal after the merge, four times the size |
 | A stronger meaning list for documents that are no policies | No gain |
 | Joining hyphenated words in the keyword index | No gain |
-| Evidence of less than 9,000 or of 11,000 characters | Fewer complete clauses, or longer waiting without a gain |
+| Evidence of less than 9,000 or of 11,000 characters, with the first way of packing | Fewer complete clauses, or longer waiting without a gain |
 | Reading the prompt while the person types | With one word missing, the evidence is the same for only 3% of questions |
 
 A trap for later: the published ONNX files of the ettin rerankers stop before the scoring head. Used as

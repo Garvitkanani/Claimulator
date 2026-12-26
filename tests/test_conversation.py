@@ -740,7 +740,7 @@ def test_an_amount_names_what_must_be_true() -> None:
     )
     assert "It pays this only if" in turn.text
     assert "24 months" in turn.text
-    assert "only after an accident" in talk.say("what if i had it for 6 months").text
+    assert "pays nothing yet" in talk.say("what if i had it for 6 months").text
     assert "pays nothing" in talk.say("It was no accident").text
 
 
@@ -889,3 +889,70 @@ def test_a_bill_told_in_everyday_words(case):
     days = read.read_charges(case["say"])[1]
     if "icu_days" in case:
         assert days.get(Head.ICU) == case["icu_days"]
+
+
+def whole(turn):
+    low = turn.estimates[0].simulation.low
+    return low.insurer + low.person
+
+
+def test_a_corrected_room_price_is_again_for_one_day():
+    talk = chat()
+    talk.say("SI 5L. Room 3k/day 2 days, medicine 8k. what do they pay?")
+    turn = talk.say("my mistake, room was 4k")
+    assert whole(turn) == R(16_000)
+    turn = talk.say("the room was 9,000 for 2 days")
+    assert whole(turn) == R(17_000)
+
+
+def test_a_new_total_replaces_the_old_one():
+    talk = chat()
+    talk.say("Cover 10 lakh, bill 2,10,000 for dengue, room 4k x 2 days. what do I get")
+    turn = talk.say("what if the bill was 3 lakh")
+    assert whole(turn) == R(300_000)
+    turn = talk.say("and what if the bill was 5,000")
+    assert whole(turn) == R(5_000)
+
+
+def test_a_bill_after_a_cover_check_is_a_claim_for_the_same_treatment():
+    talk = chat()
+    talk.say("Is dengue covered? I bought the policy 2 years ago")
+    turn = talk.say("cover is 5 lakh, total bill 92,000")
+    assert turn.estimates and "dengue" in turn.text
+
+
+def test_a_later_time_changes_the_case():
+    talk = chat()
+    first = talk.say("Is hernia surgery covered after 1 year?")
+    assert any(part.kind == "waiting" for part in first.parts)
+    later = talk.say("After 5 years?")
+    assert later.verdicts and not any(part.kind == "waiting" for part in later.parts)
+    assert "not declared" in talk.say("I had it before the policy and did not tell them").text
+
+
+@pytest.mark.parametrize(
+    ("message", "days"),
+    [
+        ("kidney stone surgery 95,000. policy 18 months old. what will they give", 547),
+        ("cataract, cover 3 lakh, policy 5 years. how much do i get?", 1826),
+        ("had policy 26 months. what do I get", 791),
+        ("Cancer bill 6 lakh, 2nd year of policy", 365),
+        ("Does the policy 2 years waiting period apply?", None),
+        ("a policy 3 year term", None),
+    ],
+)
+def test_short_ways_to_say_how_long_the_policy_has_run(message, days):
+    found = read.read_time_covered(message)
+    assert found == days or (found and days and abs(found - days) <= 4)
+
+
+def test_from_my_pocket_asks_for_a_claim():
+    message = "ICU 2 days 25000 per day, medicines 30k. how much from my pocket?"
+    assert read.understand(message).kind == "claim"
+
+
+def test_a_claim_in_the_waiting_time_does_not_look_like_a_promise():
+    talk = chat()
+    turn = talk.say("5 lakh cover, hernia surgery 95,000, policy 18 months old. what will they pay")
+    assert turn.parts[0].kind == "waiting" and "pays nothing yet" in turn.parts[0].text
+    assert turn.parts[1].text.startswith("If an accident caused it: of your")

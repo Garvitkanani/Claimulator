@@ -35,7 +35,7 @@ _ABOUT_US = re.compile(
 )
 _CLAIM = re.compile(
     r"\b(?:simulate|estimate)\b|\bcalculate (?:a|my|the) claim\b"
-    r"|\bmy (?:hospital )?bill\b.*\d|\bbill (?:is|was|of)\b.*\d"
+    r"|\bmy (?:hospital )?bill\b.*\d|\bbill (?:is|was|of)\b.*\d|\bbill\s*:?\s*(?:₹|rs\.?)?\s*\d"
     r"|\bbill\b.*\bhow much\b.*\b(?:pay|get|receive|give)|\bhow much\b.*\b(?:pay|get|receive|give)\b.*\bbill\b"
     r"|\bhow much (?:of|from)\b.*\bbill\b|\b(?:claim|get back) (?:for|from|on) (?:this|the|my) bill\b"
     r"|\bhow much\b.*\b(?:insur\w+|policy|they|it)\b.*\bpay\b.*\b(?:this|the bill|my claim|of it)\b"
@@ -52,7 +52,7 @@ _THIS_BILL = re.compile(
 # With charges beside it, this is a claim, also when nobody says "bill".
 _WHAT_IS_PAID = re.compile(
     r"\b(?:how much|what)\b[^.?!]*\b(?:pay|pays|paid|get|give|receive|reimburse[ds]?|bear|owe|covers?|covered"
-    r"|out of (?:my )?pocket|my share|cost me)\b",
+    r"|(?:out of|from) (?:my |our )?(?:own )?pocket|my share|cost me)\b",
     re.I,
 )
 # These have limits and conditions of their own, so the rules for a hospital bill do not fit them.
@@ -524,6 +524,15 @@ def read_charges(
     return charges, days
 
 
+def names_a_daily_price(message: str) -> bool:
+    return bool(_A_DAY.search(message) or _TIMES_DAYS.search(message))
+
+
+def read_new_total(message: str) -> int | None:
+    """The whole bill in "what if the bill was 12 lakh?"."""
+    return read_total(message) if _BILL.search(message) else None
+
+
 def _length_of_stay(message: str) -> int:
     found = _IN_HOSPITAL.search(message)
     return _count_days(next(filter(None, found.groupdict().values()))) if found else 0
@@ -698,9 +707,15 @@ _WHAT_IF = re.compile(
 )
 
 
+_LATER = re.compile(  # "and after 2 years?"
+    r"\W*(?:(?:and|but|ok|so)\W+)*(?:after|in|with)\s+(?:\w+\s+){1,3}(?:years?|months?|days?)\W*$",
+    re.I,
+)
+
+
 def changes_the_case(message: str) -> bool:
     """ "What if it was an accident?" and "3 years, no earlier illness" are about the case at hand."""
-    return bool(_WHAT_IF.match(message)) or not (
+    return bool(_WHAT_IF.match(message) or _LATER.match(message)) or not (
         message.rstrip().endswith("?") or _QUESTION.match(message.strip())
     )
 
@@ -747,7 +762,9 @@ def read_situation(message: str) -> dict[str, Any]:
             found["pre_existing"] = not denied
         elif re.search(r"\bnever had\b|\bfirst time\b", part, re.I):
             found["pre_existing"] = False
-        if re.search(r"\b(?:told|declared|disclosed|informed|mentioned)\b", part, re.I):
+        if re.search(
+            r"\b(?:told|tell|declared?|disclosed?|informed?|mention(?:ed)?)\b", part, re.I
+        ):
             found["declared"] = not denied
         if denied and re.search(r"\b(?:alcohol|drugs?|crime|special|drinking)\b", part, re.I):
             found["special"] = False

@@ -41,6 +41,7 @@ class Session:
     mode: str = ""  # "cover" or "claim" while the last reply was about one
     asking: str | None = None  # the fact we asked for last
     unsure: set[str] = field(default_factory=set)
+    daily: bool = False  # the room was given as a price for one day
     topic: str = ""  # the last message that named a subject; the next one may build on it
     last: Turn | None = None  # our last reply, for "make it shorter"
 

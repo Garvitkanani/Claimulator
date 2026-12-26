@@ -228,16 +228,23 @@ _COVERED = (
         re.I,
     ),
     re.compile(rf"\b{_SPAN}\s+old\s+{_POLICY}\b", re.I),
+    # "policy 18 months old", "policy 5 years", "had the policy 26 months"
+    re.compile(
+        rf"\bpolicy\s+{_SOME}{_SPAN}\b(?!\s+(?:term|ago|before))(?!(?:\W+\w+){{0,2}}\W+wait)", re.I
+    ),
 )
-_NTH = re.compile(
-    r"\bin (?:my|our|the|its) (first|second|third|fourth|fifth|sixth) (?:policy )?year\b", re.I
+_NTH = re.compile(  # "in my third year", "2nd year of the policy"
+    r"\bin (?:my|our|the|its) (?P<a>first|second|third|fourth|fifth|sixth|1st|2nd|3rd|[4-6]th) (?:policy )?year\b"
+    r"|\b(?P<b>first|second|third|fourth|fifth|sixth|1st|2nd|3rd|[4-6]th) year (?:of|with|on|under|in) (?:the |this |my |our )?policy\b",
+    re.I,
 )
 _ORDER = ["first", "second", "third", "fourth", "fifth", "sixth"]
 
 
 def time_covered(question: str) -> tuple[int, int] | None:
     if nth := _NTH.search(question):
-        years = _ORDER.index(nth[1].lower())
+        word = (nth["a"] or nth["b"]).lower()
+        years = int(word[0]) - 1 if word[0].isdigit() else _ORDER.index(word)
         return round(years * 365.25), round((years + 1) * 365.25) - 1
     for number, pattern in enumerate(_COVERED):
         if found := pattern.search(question):

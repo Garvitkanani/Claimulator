@@ -77,6 +77,18 @@ trained by its authors to answer only from given passages, and claims a better s
 has to think first, for about 470 tokens. We have not run it. MiniCPM5-2B is the next candidate for
 computers without a graphics card.
 
+**Trial on 26 December 2026.** Two newer models answered questions about unseen policies with our own prompts, on the
+same card and the same runtime:
+
+| Model | One answer call | Typical whole answer | Result |
+|---|---|---|---|
+| Qwen3.5-4B Q4_K_M (in use) | 4.5 s | 6 to 7 s | Kept |
+| Nanbeige4.3-3B | 12 s | 23 s | Rejected: slower, and its answers were worse |
+| Gemma 4 E4B, 4-bit trained | 15 to 32 s | not finished | Rejected: it does not fit the card with our context |
+
+A newer llama.cpp build (b13718) gave the same 4.54 s for a call and a first start that was 17 s slower, so build b13368
+stays. Models above 4 billion parameters do not fit 4 GB with 8,192 tokens of context and were not run.
+
 Five ready-made checkers were tried for the second look (guard-small, LettuceDetect v2, two NLI models and
 FactCG). On 84 answers of our model they were close to a coin flip (AUC 0.50 to 0.63). They look for text
 that is not in the source. Our mistakes use real policy text and give it to the wrong benefit.

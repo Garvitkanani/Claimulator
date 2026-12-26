@@ -196,7 +196,11 @@ def claim(docs: Sequence[Doc], session: Session) -> Turn:
     insured = session.money.sum_insured
     total = cases[0].result.base.bill.total
     if len(cases) == 1:
-        _one(turn, cases[0], total, what)
+        early = _too_early(cases[0].doc, session) if treatment else None
+        if early:  # the amount below must not look like a promise
+            text = f"Unless an accident caused it, the policy pays nothing yet. {early.text}"
+            turn.add("waiting", text, early.evidence)
+        _one(turn, cases[0], total, what, "If an accident caused it" if early else "")
     else:
         _several(turn, cases, total, what)
     if treatment:
@@ -216,14 +220,23 @@ def claim(docs: Sequence[Doc], session: Session) -> Turn:
     return turn
 
 
-def _one(turn: Turn, case: _Case, total: int, what: str) -> None:
+def _too_early(doc: Doc, session: Session) -> Check | None:
+    """The waiting period that is not over for certain, when only an accident could change that."""
+    if not doc.rules or not doc.verified:
+        return None
+    checks = decide(doc.rules, doc.document, session.situation).checks
+    return next((c for c in checks if c.state is State.UNKNOWN and c.asks == "accident"), None)
+
+
+def _one(turn: Turn, case: _Case, total: int, what: str, only_if: str = "") -> None:
     result = case.result
     low, high = result.simulation.low, result.simulation.high
     exact = low.insurer == high.insurer
     pays = f"{format_rupees(high.person)}" + ("" if exact else f" to {format_rupees(low.person)}")
+    of = f"{only_if}: of" if only_if else "Of"
     turn.add(
         "text",
-        f"Of your {format_rupees(total)} bill{what}, the policy pays {result.text}. You pay {pays}.",
+        f"{of} your {format_rupees(total)} bill{what}, the policy pays {result.text}. You pay {pays}.",
     )
     turn.add("split", f"{low.insurer} | {high.insurer} | {total}", result.proof.get("cover", ()))
     columns = [low] if exact else [low, high]
@@ -270,11 +283,10 @@ def _only_if(turn: Turn, doc: Doc, treatment: Treatment, session: Session, sever
         if check.state is State.UNKNOWN and check.asks is None:
             turn.add("text", f"{lead}It may also pay nothing. {check.text}", check.evidence)
             return
-    early = [c for c in verdict.checks if c.state is State.UNKNOWN and c.asks == "accident"]
-    for check in early:
-        text = f"{lead}It pays this only after an accident. {check.text}"
-        turn.add("waiting", text, check.evidence)
-    if early:
+    if early := _too_early(doc, session):
+        if several:
+            text = f"{lead}It pays this only after an accident. {early.text}"
+            turn.add("waiting", text, early.evidence)
         return
     checks = tuple(c for c in verdict.checks if c.key not in ("stay", "special"))
     rest = _conditions(doc, replace(verdict, checks=checks), treatment, session)
