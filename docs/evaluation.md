@@ -356,6 +356,19 @@ after all. Two of them used to get an instant answer from the claim calculator, 
 
 Eight messages about short documents took 6.2 instead of 4.9 seconds.
 
+## Which document a question goes to
+
+A policy and a contract often share a chat. Measured without the model on 26 December 2026, with two policies and five invented
+documents:
+
+| | Before | Now |
+|---|---|---|
+| Questions about the short document that reach it alone | 22 of 74 | **47 of 74** |
+| Questions about policies sent to the short document by mistake | 0 of 1,750 | 2 of 1,750 |
+
+The other questions still go to all documents. A question that finds nothing in one document is asked again over all of them. The
+rule was tuned on these same questions.
+
 ## Scans
 
 A 25-page policy was turned into slightly tilted, compressed page photos and read with OCR. This took

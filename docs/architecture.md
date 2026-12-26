@@ -77,6 +77,9 @@ Rerankers, late interaction and heading vectors were measured and did not earn t
   [ADR 0005](adr/0005-reading-what-people-tell.md).
 - An illness that our list does not know is looked up in the policy's own waiting list and exclusions. When it stands
   there, the doubt comes before the amount.
+- **One document at a time where possible.** When a policy and a contract share a chat, a question that finds its best line in
+  the contract gets only the contract. Text from the policy led the small model astray. If nothing is found, all
+  documents are searched.
 - There is no interview. A claim is answered at once with a range, and then the one question that changes most is asked.
 - Memory holds facts, the current case and the last subject, not a growing transcript.
 

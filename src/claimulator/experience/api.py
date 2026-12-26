@@ -227,7 +227,7 @@ def create_app(settings: Settings, token: str, model: LocalModel | None = None) 
 
     @app.post("/api/chats")
     def new_chat(chosen: Chosen) -> dict[str, Any]:
-        docs = [library.get(document) for document in chosen.documents]
+        docs = [library.get(document) for document in dict.fromkeys(chosen.documents)]
         key = uuid.uuid4().hex
         with lock:
             chats[key] = Chat(docs, installed(), library.embedder, library.set_profile)
@@ -252,7 +252,7 @@ def create_app(settings: Settings, token: str, model: LocalModel | None = None) 
     @app.put("/api/chats/{chat}/documents")
     def choose_documents(chat: str, chosen: Chosen) -> dict[str, Any]:
         current = _chat(chat)
-        current.use([library.get(document) for document in chosen.documents])
+        current.use([library.get(document) for document in dict.fromkeys(chosen.documents)])
         tidy()
         return show_chat(chat, current)
 

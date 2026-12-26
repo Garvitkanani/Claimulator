@@ -89,6 +89,16 @@ def test_a_document_saved_by_an_older_version_is_read_again(tmp_path):
     assert vault.get_json(saved, "info") == info
 
 
+def test_the_same_file_is_saved_once_and_keeps_what_was_said(tmp_path):
+    library = Library(Vault(tmp_path), tmp_path)
+    first = library.add([policy_pdf()])
+    library.set_profile(first.id, {"sum_insured": 50_000_000})
+    again = library.add([policy_pdf()])
+    assert again.id == first.id and again.profile["sum_insured"] == 50_000_000
+    assert len(library.saved()) == 1
+    assert library.add([policy_pdf("care_supreme")]).id != first.id
+
+
 def test_a_lost_key_is_reported_and_never_replaced(tmp_path):
     Vault(tmp_path)
     (tmp_path / "key.bin").unlink()

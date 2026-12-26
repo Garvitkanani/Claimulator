@@ -1,0 +1,110 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 820" role="img" font-family="'Segoe UI',system-ui,-apple-system,Helvetica,Arial,sans-serif" aria-label="The whole flow. Indexing: a file becomes words with positions, then linked clauses, then a hybrid index, in an encrypted store. Questions: search, evidence, a local model that points to numbered sentences, checks by code, and an answer with proof. Cover and claims: checked rules, a verdict engine and a calculator, all in code.">
+<defs>
+<marker id="yellow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" fill="#f2c40f"/></marker>
+<marker id="green" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" fill="#3fae7c"/></marker>
+<marker id="pink" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" fill="#e0699a"/></marker>
+</defs>
+<rect width="1200" height="820" rx="22" fill="#ffffff"/>
+<rect x="24" y="24" width="1152" height="196" rx="18" fill="#f5f7fb"/>
+<rect x="24" y="44" width="5" height="22" rx="2.5" fill="#e0699a"/>
+<text x="46" y="61" font-size="17" font-weight="700" fill="#a02f61" text-anchor="start">1  Read and index</text>
+<text x="1154" y="61" font-size="14" font-weight="400" fill="#566176" text-anchor="end">once for each document</text>
+<rect x="46" y="84" width="197" height="116" rx="12" fill="#ffffff" stroke="#d3dae6" stroke-width="1.6"/>
+<text x="62" y="113" font-size="17.5" font-weight="600" fill="#18223a" text-anchor="start">Your file</text>
+<text x="62" y="136" font-size="14.2" font-weight="400" fill="#566176" text-anchor="start">PDF, scan or photo.</text>
+<text x="62" y="156" font-size="14.2" font-weight="400" fill="#566176" text-anchor="start">It stays on the laptop</text>
+<rect x="271" y="84" width="197" height="116" rx="12" fill="#ffffff" stroke="#d3dae6" stroke-width="1.6"/>
+<text x="287" y="113" font-size="17.5" font-weight="600" fill="#18223a" text-anchor="start">Words with positions</text>
+<text x="287" y="136" font-size="14.2" font-weight="400" fill="#566176" text-anchor="start">Every word keeps its</text>
+<text x="287" y="156" font-size="14.2" font-weight="400" fill="#566176" text-anchor="start">place on the page</text>
+<text x="287" y="186" font-size="12.6" font-weight="600" fill="#18223a" text-anchor="start">pdfplumber · RapidOCR</text>
+<path d="M244 142H268" fill="none" stroke="#e0699a" stroke-width="2" marker-end="url(#pink)"/>
+<rect x="496" y="84" width="197" height="116" rx="12" fill="#ffffff" stroke="#d3dae6" stroke-width="1.6"/>
+<text x="512" y="113" font-size="17.5" font-weight="600" fill="#18223a" text-anchor="start">Linked clauses</text>
+<text x="512" y="136" font-size="14.2" font-weight="400" fill="#566176" text-anchor="start">Cut at its own numbers,</text>
+<text x="512" y="156" font-size="14.2" font-weight="400" fill="#566176" text-anchor="start">exceptions linked</text>
+<text x="512" y="186" font-size="12.6" font-weight="600" fill="#18223a" text-anchor="start">Clause graph</text>
+<path d="M469 142H493" fill="none" stroke="#e0699a" stroke-width="2" marker-end="url(#pink)"/>
+<rect x="721" y="84" width="197" height="116" rx="12" fill="#ffffff" stroke="#d3dae6" stroke-width="1.6"/>
+<text x="737" y="113" font-size="17.5" font-weight="600" fill="#18223a" text-anchor="start">Hybrid index</text>
+<text x="737" y="136" font-size="14.2" font-weight="400" fill="#566176" text-anchor="start">Keywords and meaning</text>
+<text x="737" y="156" font-size="14.2" font-weight="400" fill="#566176" text-anchor="start">in one search</text>
+<text x="737" y="186" font-size="12.6" font-weight="600" fill="#18223a" text-anchor="start">SQLite FTS5 · ONNX</text>
+<path d="M694 142H718" fill="none" stroke="#e0699a" stroke-width="2" marker-end="url(#pink)"/>
+<rect x="946" y="84" width="197" height="116" rx="12" fill="#ffffff" stroke="#d3dae6" stroke-width="1.6"/>
+<text x="962" y="113" font-size="17.5" font-weight="600" fill="#18223a" text-anchor="start">Encrypted store</text>
+<text x="962" y="136" font-size="14.2" font-weight="400" fill="#566176" text-anchor="start">Policies and what you</text>
+<text x="962" y="156" font-size="14.2" font-weight="400" fill="#566176" text-anchor="start">choose to keep</text>
+<text x="962" y="186" font-size="12.6" font-weight="600" fill="#18223a" text-anchor="start">SQLCipher · DPAPI</text>
+<path d="M919 142H943" fill="none" stroke="#e0699a" stroke-width="2" marker-end="url(#pink)"/>
+<rect x="24" y="244" width="1152" height="62" rx="14" fill="#edf0f6"/>
+<text x="46" y="281" font-size="17.5" font-weight="600" fill="#18223a" text-anchor="start">Your message</text>
+<text x="176" y="281" font-size="15" font-weight="400" fill="#566176" text-anchor="start">Fixed rules decide what it asks for: path 2 or path 3. No mode to pick, no agent loop.</text>
+<rect x="24" y="330" width="1152" height="232" rx="18" fill="#f5f7fb"/>
+<rect x="24" y="350" width="5" height="22" rx="2.5" fill="#f2c40f"/>
+<text x="46" y="367" font-size="17" font-weight="700" fill="#7a5b00" text-anchor="start">2  Questions about the text</text>
+<text x="1154" y="367" font-size="14" font-weight="400" fill="#566176" text-anchor="end">the model reads, code checks</text>
+<rect x="46" y="390" width="197" height="116" rx="12" fill="#ffffff" stroke="#d3dae6" stroke-width="1.6"/>
+<text x="62" y="419" font-size="17.5" font-weight="600" fill="#18223a" text-anchor="start">Search</text>
+<text x="62" y="442" font-size="14.2" font-weight="400" fill="#566176" text-anchor="start">Ranked lists merged, then</text>
+<text x="62" y="462" font-size="14.2" font-weight="400" fill="#566176" text-anchor="start">linked exceptions added</text>
+<text x="62" y="492" font-size="12.6" font-weight="600" fill="#18223a" text-anchor="start">Weighted rank fusion</text>
+<rect x="271" y="390" width="197" height="116" rx="12" fill="#ffffff" stroke="#d3dae6" stroke-width="1.6"/>
+<text x="287" y="419" font-size="17.5" font-weight="600" fill="#18223a" text-anchor="start">Evidence</text>
+<text x="287" y="442" font-size="14.2" font-weight="400" fill="#566176" text-anchor="start">Whole clauses, and every</text>
+<text x="287" y="462" font-size="14.2" font-weight="400" fill="#566176" text-anchor="start">sentence has a number</text>
+<text x="287" y="492" font-size="12.6" font-weight="600" fill="#18223a" text-anchor="start">9,000 characters</text>
+<path d="M244 448H268" fill="none" stroke="#f2c40f" stroke-width="2" marker-end="url(#yellow)"/>
+<rect x="496" y="390" width="197" height="116" rx="12" fill="#ffffff" stroke="#d3dae6" stroke-width="1.6"/>
+<text x="512" y="419" font-size="17.5" font-weight="600" fill="#18223a" text-anchor="start">Local model</text>
+<text x="512" y="442" font-size="14.2" font-weight="400" fill="#566176" text-anchor="start">Points to sentences first,</text>
+<text x="512" y="462" font-size="14.2" font-weight="400" fill="#566176" text-anchor="start">then writes the answer</text>
+<text x="512" y="492" font-size="12.6" font-weight="600" fill="#18223a" text-anchor="start">Qwen3.5-4B · llama.cpp</text>
+<path d="M469 448H493" fill="none" stroke="#f2c40f" stroke-width="2" marker-end="url(#yellow)"/>
+<rect x="721" y="390" width="197" height="116" rx="12" fill="#ffffff" stroke="#f2c40f" stroke-width="1.6"/>
+<text x="737" y="419" font-size="17.5" font-weight="600" fill="#18223a" text-anchor="start">Checks by code</text>
+<text x="737" y="442" font-size="14.2" font-weight="400" fill="#566176" text-anchor="start">Numbers, promises,</text>
+<text x="737" y="462" font-size="14.2" font-weight="400" fill="#566176" text-anchor="start">exceptions, waiting times</text>
+<text x="737" y="492" font-size="12.6" font-weight="600" fill="#18223a" text-anchor="start">Then a second look</text>
+<path d="M694 448H718" fill="none" stroke="#f2c40f" stroke-width="2" marker-end="url(#yellow)"/>
+<rect x="946" y="390" width="197" height="116" rx="12" fill="#ffffff" stroke="#f2c40f" stroke-width="1.6"/>
+<text x="962" y="419" font-size="17.5" font-weight="600" fill="#18223a" text-anchor="start">Answer with proof</text>
+<text x="962" y="442" font-size="14.2" font-weight="400" fill="#566176" text-anchor="start">Each mark opens the</text>
+<text x="962" y="462" font-size="14.2" font-weight="400" fill="#566176" text-anchor="start">real page, highlighted</text>
+<path d="M919 448H943" fill="none" stroke="#f2c40f" stroke-width="2" marker-end="url(#yellow)"/>
+<path d="M800 506V532H594V511" fill="none" stroke="#f2c40f" stroke-width="2" stroke-dasharray="5 5" marker-end="url(#yellow)"/>
+<text x="697" y="552" font-size="13.4" font-weight="400" fill="#566176" text-anchor="middle">refused: one more try</text>
+<path d="M840 506V532H1044V511" fill="none" stroke="#e0699a" stroke-width="2" stroke-dasharray="5 5" marker-end="url(#pink)"/>
+<text x="942" y="552" font-size="13.4" font-weight="400" fill="#566176" text-anchor="middle">refused again: the document's own words</text>
+<rect x="24" y="578" width="1152" height="218" rx="18" fill="#f5f7fb"/>
+<rect x="24" y="598" width="5" height="22" rx="2.5" fill="#3fae7c"/>
+<text x="46" y="615" font-size="17" font-weight="700" fill="#12694a" text-anchor="start">3  Cover and claim amounts</text>
+<text x="1154" y="615" font-size="14" font-weight="400" fill="#566176" text-anchor="end">code alone decides, never the model</text>
+<rect x="46" y="638" width="197" height="116" rx="12" fill="#ffffff" stroke="#d3dae6" stroke-width="1.6"/>
+<text x="62" y="667" font-size="17.5" font-weight="600" fill="#18223a" text-anchor="start">Facts you told</text>
+<text x="62" y="690" font-size="14.2" font-weight="400" fill="#566176" text-anchor="start">The model labels figures,</text>
+<text x="62" y="710" font-size="14.2" font-weight="400" fill="#566176" text-anchor="start">code finds and checks</text>
+<rect x="271" y="638" width="197" height="116" rx="12" fill="#ffffff" stroke="#d3dae6" stroke-width="1.6"/>
+<text x="287" y="667" font-size="17.5" font-weight="600" fill="#18223a" text-anchor="start">Checked rules</text>
+<text x="287" y="690" font-size="14.2" font-weight="400" fill="#566176" text-anchor="start">Nine policies, quotes</text>
+<text x="287" y="710" font-size="14.2" font-weight="400" fill="#566176" text-anchor="start">found again in your file</text>
+<text x="287" y="740" font-size="12.6" font-weight="600" fill="#18223a" text-anchor="start">Rule packs · TOML</text>
+<path d="M244 696H268" fill="none" stroke="#3fae7c" stroke-width="2" marker-end="url(#green)"/>
+<rect x="496" y="638" width="197" height="116" rx="12" fill="#ffffff" stroke="#3fae7c" stroke-width="1.6"/>
+<text x="512" y="667" font-size="17.5" font-weight="600" fill="#18223a" text-anchor="start">Verdict engine</text>
+<text x="512" y="690" font-size="14.2" font-weight="400" fill="#566176" text-anchor="start">Covered, not covered, or</text>
+<text x="512" y="710" font-size="14.2" font-weight="400" fill="#566176" text-anchor="start">it depends, and on what</text>
+<path d="M469 696H493" fill="none" stroke="#3fae7c" stroke-width="2" marker-end="url(#green)"/>
+<rect x="721" y="638" width="197" height="116" rx="12" fill="#ffffff" stroke="#3fae7c" stroke-width="1.6"/>
+<text x="737" y="667" font-size="17.5" font-weight="600" fill="#18223a" text-anchor="start">Claim calculator</text>
+<text x="737" y="690" font-size="14.2" font-weight="400" fill="#566176" text-anchor="start">Exact paise, and a clause</text>
+<text x="737" y="710" font-size="14.2" font-weight="400" fill="#566176" text-anchor="start">for each step</text>
+<text x="737" y="740" font-size="12.6" font-weight="600" fill="#18223a" text-anchor="start">Integer arithmetic</text>
+<path d="M694 696H718" fill="none" stroke="#3fae7c" stroke-width="2" marker-end="url(#green)"/>
+<rect x="946" y="638" width="197" height="116" rx="12" fill="#ffffff" stroke="#3fae7c" stroke-width="1.6"/>
+<text x="962" y="667" font-size="17.5" font-weight="600" fill="#18223a" text-anchor="start">Amount or range</text>
+<text x="962" y="690" font-size="14.2" font-weight="400" fill="#566176" text-anchor="start">Unknown facts give a</text>
+<text x="962" y="710" font-size="14.2" font-weight="400" fill="#566176" text-anchor="start">range and one question</text>
+<path d="M919 696H943" fill="none" stroke="#3fae7c" stroke-width="2" marker-end="url(#green)"/>
+<text x="46" y="780" font-size="13.4" font-weight="400" fill="#566176" text-anchor="start">A policy that nobody has checked gets no verdict. Its questions take path 2, with a warning.</text>
+</svg>

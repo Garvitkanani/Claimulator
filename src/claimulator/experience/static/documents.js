@@ -182,6 +182,8 @@ function crop(place) {
   const edge = (key, pick) => pick(...boxes.map((b) => b[key]));
   const [x0, x1, y0, y1] = [edge("x0", Math.min), edge("x1", Math.max), edge("y0", Math.min), edge("y1", Math.max)];
   frame.append(leaf(place, place.page, (box, image) => {
+    if (!frame.isConnected) return;
+    place.anchor && show($("peek"), place.anchor); // a scroll may have closed it, and hidden it has no width
     const width = frame.clientWidth;
     const zoom = Math.max(1, Math.min(1.9, 0.94 / (x1 - x0)));
     const [w, h] = [width * zoom, (width * zoom * image.naturalHeight) / image.naturalWidth];

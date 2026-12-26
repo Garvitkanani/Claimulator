@@ -4,6 +4,7 @@ Policies and schedules are saved. A bill stays in memory only. Any other documen
 until the person asks to keep it.
 """
 
+import contextlib
 import json
 import re
 import threading
@@ -95,7 +96,10 @@ class Library:
     def add(
         self, files: Sequence[bytes], name: str = "", password: str = "", step: Step = _quiet
     ) -> Doc:
-        doc = self._read(uuid.uuid4().hex, to_pdf(files), password, name, step)
+        pdf = to_pdf(files)
+        if twin := self._saved_twin(pdf, password):
+            return twin
+        doc = self._read(uuid.uuid4().hex, pdf, password, name, step)
         if doc.nature in KEPT:
             try:
                 self._save(doc)
@@ -104,6 +108,15 @@ class Library:
         with self._lock:
             self._open[doc.id] = doc
         return doc
+
+    def _saved_twin(self, pdf: bytes, password: str) -> Doc | None:
+        """The saved document that is the same file. It still knows what the person said about it."""
+        # ponytail: opens every saved file. Store a hash beside each when somebody keeps hundreds.
+        for entry in self._vault.saved():
+            with contextlib.suppress(VaultError):  # a damaged one is read again from the new file
+                if self._vault.get(entry.id, "pdf") == pdf and self.pdf(entry.id)[1] == password:
+                    return self.get(entry.id)
+        return None
 
     def _read(self, key: str, pdf: bytes, password: str, name: str, step: Step) -> Doc:
         document = read_pdf(pdf, password, lambda page, of: step("page", page, of))
