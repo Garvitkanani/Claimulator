@@ -64,14 +64,14 @@ quotes = [
   "Up to Rs. 500,000 for Non Network; Upto Sum Insured for Network Provider",
 ]
 [terms.bonus]
-value = { text = "50% a year, up to 100%, if chosen" }
+value = { text = "50% a year, up to 100%, if chosen", yearly = 50, most = 100 }
 summary = "Cover grows by 50% for each year without a claim, up to 100%, and shrinks by 50% after a claim. Your schedule may show a premium discount instead."
 quotes = [
   "50% cumulative bonus will be applied on the Sum Insured of the expiring Policy",
   "Either of the two options is to be selected",
 ]
 [terms.restore]
-value = { text = "Once a year" }
+value = { text = "Once a year", later_claims = 100 }
 summary = "If the cover runs out, it is refilled once a year, but not for the first claim. For a related illness you must wait 45 days after discharge."
 quotes = [
   "This benefit can be availed once during the policy year",

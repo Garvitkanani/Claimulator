@@ -73,11 +73,11 @@ quotes = [
   "Air Ambulance: Only in case of Emergency. Maximum INR 2,50,000 per hospitalization",
 ]
 [terms.bonus]
-value = { text = "Unused cover, up to 3, 5 or 10 times" }
+value = { text = "Unused cover, up to 3, 5 or 10 times", yearly = 100, most = 300 }
 summary = "Base cover that you do not use is carried forward, up to 3, 5 or 10 times the base sum insured. Your plan decides which."
 quotes = ["Unutilized Base Sum Insured carries forward. Maximum it will accumulate up to 3/5/10 times (based on the plan you have chosen) of the Base Sum Insured"]
 [terms.restore]
-value = { text = "Unlimited after the first paid claim" }
+value = { text = "Unlimited after the first paid claim", later_claims = 100 }
 summary = "Starts with your first paid claim and then refills the cover without a limit in number. For any single claim it adds at most the base sum insured."
 quotes = [
   "The first paid claim in the life of the policy triggers ReAssure “Forever”",

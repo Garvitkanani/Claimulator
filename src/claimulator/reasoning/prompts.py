@@ -1,5 +1,6 @@
 """Every prompt and output shape in one place, so that a change can be measured."""
 
+import re
 from collections.abc import Sequence
 from typing import Any
 
@@ -325,3 +326,80 @@ def _object(**properties: Any) -> dict[str, Any]:
         "required": list(properties),
         "additionalProperties": False,
     }
+
+
+READ_MESSAGE = """\
+A person in India writes about a hospital claim and a health policy. Every figure in the message is \
+numbered, like [1: 5 lakh]. Say what each figure stands for. Do not calculate.
+
+Amounts:
+whole_bill: the total bill, or the one price of the whole treatment when no other charge is named
+room_for_one_day, room_whole_stay: rent of a normal room, for each day or for all days together
+icu_for_one_day, icu_whole_stay: the same for intensive care
+doctor_or_surgeon, surgery_or_theatre, nursing, medicines, tests, implant (stent, lens, plate), ambulance
+non_medical_items: gloves, masks, kits, laundry, telephone, TV, registration, food for visitors
+other_charge: any other charge of the hospital
+before_or_after_the_stay: tests before the admission or medicines after the discharge
+sum_insured: how much cover the policy gives. Also "Care Supreme 10L" or "a 5 lakh policy"
+insurer_paid_earlier: what the insurer already paid for other claims this year
+cover_left: what is still left of the cover
+deductible: the part that the person pays first, as their policy says
+room_limit: the room rent that the policy allows
+not_used: a figure that the person takes back, last year's figure, or anything else
+
+Times:
+time_with_the_policy: how long the person has had the policy
+days_in_hospital: the whole stay
+days_in_room, days_in_icu: days in one of them, when the message tells them apart
+other_time: age, when the illness began, a waiting time, or anything else
+
+Shares: co_payment is the share of each claim that the person pays. Else other_share.
+
+illness: the illness or operation, in one to four plain English words.
+wants: "amount" for how much is paid, "covered" for whether something is paid at all, else "other"."""
+
+# A role is offered only when one of its words stands in the message. So "45k" cannot become a deductible
+# that nobody spoke of.
+_ONLY_WITH = {
+    "icu_for_one_day": r"\bicc?u\b|intensive", "icu_whole_stay": r"\bicc?u\b|intensive",
+    "days_in_icu": r"\bicc?u\b|intensive", "days_in_room": r"\bicc?u\b|intensive",
+    "room_for_one_day": r"(?s)(?=.*(?:room|ward|bed|suite|cabin|sharing|rent))(?=.*(?:day|night|daily|/|@|\bx\b|rupee))",
+    "room_whole_stay": r"room|ward|bed|suite|cabin|sharing|rent",
+    "nursing": r"nurs", "ambulance": r"ambulance", "deductible": r"deductible",
+    "before_or_after_the_stay": r"before|after|follow|later|earlier|prior|post|pre",
+    "insurer_paid_earlier": r"already|earlier|previous|claimed|used|settled|spent|claim|paid|took|gave|cut",
+    "cover_left": r"\bleft\b|remain|balance", "co_payment": r"co-?\s?pay|share|myself|bear|\bpay\b",
+    "room_limit": r"limit|eligible|allowed|entitled|sharing|capped|\bcap\b",
+    "sum_insured": r"insur|\bsi\b|cover|policy|plan|base|supreme|secure|sanjeevani|medi|reassure|activ|assured",
+}  # fmt: skip
+_ROLES = {
+    "money": [
+        "whole_bill", "room_for_one_day", "room_whole_stay", "icu_for_one_day", "icu_whole_stay",
+        "doctor_or_surgeon", "surgery_or_theatre", "nursing", "medicines", "tests", "implant", "ambulance",
+        "non_medical_items", "other_charge", "before_or_after_the_stay", "sum_insured",
+        "insurer_paid_earlier", "cover_left", "deductible", "room_limit", "not_used",
+    ],
+    "time": ["time_with_the_policy", "days_in_hospital", "days_in_room", "days_in_icu", "other_time"],
+    "percent": ["co_payment", "other_share"],
+}  # fmt: skip
+
+
+def message_schema(message: str, figures: list[tuple[str, str, bool]]) -> dict[str, Any]:
+    """One label for each figure (its kind, its text, and whether it can be a sum insured), in order. So the model can neither invent an amount
+    nor skip one."""
+    offered = {
+        kind: [r for r in roles if re.search(_ONLY_WITH.get(r, ""), message, re.IGNORECASE)]
+        for kind, roles in _ROLES.items()
+    }
+    labels = {
+        f"{n}: {text}": {
+            "type": "string",
+            "enum": [r for r in offered[kind] if r != "sum_insured" or could_be_cover],
+        }
+        for n, (kind, text, could_be_cover) in enumerate(figures, start=1)
+    }
+    return _object(
+        illness={"type": "string", "maxLength": 40},
+        **labels,
+        wants={"type": "string", "enum": ["amount", "covered", "other"]},
+    )

@@ -152,7 +152,8 @@ high = "(20000 + 90000 + 30000) * 95/100"
 policy = "care_supreme"
 say = ["My cover is 10 lakh and I already claimed 9,50,000 this year. Surgeon 80,000, medicines 20,000. How much will be paid?"]
 low = "50000"
-high = "50000"
+high = "80000 + 20000"
+why = "50,000 is left. After a first claim the unlimited recharge gives back up to the sum insured (3.1.4)"
 [[claim]]
 policy = "new_india_mediclaim"
 say = ["My cover is 5 lakh with a 20% co-pay. Surgeon 1,00,000, medicines 50,000. How much will be paid?"]

@@ -62,11 +62,11 @@ value = { days = 180 }
 summary = "Costs in the 180 days after discharge."
 quotes = ["For a period of 180 days immediately after the Insured Person's date of discharge"]
 [terms.bonus]
-value = { text = "50% a year, up to 100%" }
+value = { text = "50% a year, up to 100%", yearly = 50, most = 100 }
 summary = "Cover grows by 50% a year, up to 100%."
 quotes = ["the Company will enhance the Sum Insured by 50% flat, on a cumulative basis"]
 [terms.restore]
-value = { text = "Unlimited" }
+value = { text = "Unlimited", later_claims = 100 }
 summary = "If the cover runs out, the base sum insured is refilled without a limit in the year."
 quotes = ["the Company agrees to automatically make the re-instatement of up to the base Sum Insured unlimited times in a policy year"]
 [terms.initial_wait]

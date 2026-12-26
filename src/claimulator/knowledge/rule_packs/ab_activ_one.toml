@@ -68,11 +68,11 @@ value = { kind = "actuals", claim_note = "Only a road ambulance is paid. If your
 summary = "Only a road ambulance is covered. It is paid in full up to the sum insured, for an emergency, a transfer between hospitals or the way home."
 quotes = ["Road Ambulance Cover (per hospitalization) | Actuals up to Sum Insured"]
 [terms.bonus]
-value = { text = "100% a year, up to 500%" }
+value = { text = "100% a year, up to 500%", yearly = 100, most = 500 }
 summary = "Cover grows by 100% a year, even after a claim, up to 500% and at most ₹3 crore."
 quotes = ["100% of Base Sum Insured per year, up to 500% of Base Sum Insured (up to Max of INR 3 Crores under this benefit)"]
 [terms.restore]
-value = { text = "Unlimited, not for the first claim" }
+value = { text = "Unlimited, not for the first claim", later_claims = 100 }
 summary = "If the cover runs out, the base sum insured is refilled without a limit in the year. For any single claim it adds at most the base sum insured. This does not help with the first claim in the life of the policy."
 quotes = [
   "We shall provide for a reload amounting to the Base Sum Insured (“Super Reload”), unlimited times during the Policy Year",

@@ -52,7 +52,8 @@ _THIS_BILL = re.compile(
 # With charges beside it, this is a claim, also when nobody says "bill".
 _WHAT_IS_PAID = re.compile(
     r"\b(?:how much|what|kitna|kitne)\b[^.?!]*\b(?:pay|pays|paid|payable|get|give|receive|reimburse[ds]?|bear|owe|covers?|covered"
-    r"|(?:get|see) the money\b[^.?!]*\bhow much|come|comes|expect|settled?|claim|milega|milenge|insurance"
+    r"|(?:get|see) the money\b[^.?!]*\bhow much|come|comes|expect|settled?|claim|milega|milenge|aayega|insurance"
+    r"|the amount|amount\\?"
     r"|(?:out of|from) (?:my |our )?(?:own )?pocket|my share|cost me)\b",
     re.I,
 )
@@ -201,6 +202,20 @@ def understand(
     return Meaning("ask", treatment)
 
 
+def may_be_a_claim(message: str) -> bool:
+    """Whether figures in the message may belong to a hospital bill. The model then decides."""
+    return not _is_apart(message) and not re.search(r"\bapproved\b|\badmissible\b", message, re.I)
+
+
+def asks_for_cover(message: str) -> bool:
+    asked = " ".join(re.findall(r"[^.?!]+\?", message)) or message
+    return bool(_COVER.search(asked)) and not _DETAIL.search(asked)
+
+
+def is_another_benefit(message: str) -> bool:
+    return bool(_ANOTHER_BENEFIT.search(message))
+
+
 def _has_a_bill(message: str, treatment: str | None) -> bool:
     """Two charges, a whole bill, or the price of a treatment that we know: "cataract 60,000"."""
     charges, _, total = _read_bill(message, None)
@@ -212,8 +227,36 @@ def _asks_a_date(message: str) -> bool:
     return bool(_DEADLINE.search(message)) and not re.search(r"\bhow much\b", message, re.I)
 
 
+_NO_OPTION = re.compile(  # "no optional benefits, no add-ons"
+    r"\b(?:no|nothing|without|any|not any)\s+(?:optional|add[- ]?ons?|riders?|extras?)\b(?:\s+(?:covers?|benefits?|taken))*",
+    re.I,
+)
+_NOT_ADMITTED = re.compile(
+    r"\b(?:never|not|wasn'?t) admitted\b|\bwithout (?:any )?admission\b|\bat (?:his|her|the|a|my) (?:clinic|dentist)\b"
+    r"|\bin (?:his|her|the|a) clinic\b|\bopd\b",
+    re.I,
+)
+_HINDI_TIMES = {
+    r"mahin[ae]|mahine": "months",
+    r"saal|sal(?= )": "years",
+    r"din": "days",
+    r"haft[ae]": "weeks",
+    r"ghant[ae]": "hours",
+}
+
+
+def in_english_units(message: str) -> str:
+    """ "15 mahine" is 15 months."""
+    for word, unit in _HINDI_TIMES.items():
+        message = re.sub(rf"(?<=\d)\s*(?:{word})\b", f" {unit}", message, flags=re.I)
+    return message
+
+
 def _is_apart(message: str) -> bool:
     """A lens or a consultation among the charges of a stay is a part of that bill."""
+    message = _NO_OPTION.sub(" ", message)
+    if _NOT_ADMITTED.search(message):
+        return True
     heads = read_charges(message, {})[0]
     in_hospital = len(heads) > 1 or Head.ROOM in heads or Head.ICU in heads
     in_hospital = in_hospital or bool(
@@ -382,7 +425,7 @@ _HAD_BEFORE = re.compile(
     r"|(?<!month )(?<!months )(?<!year )(?<!years )(?<!yrs )\bold\b(?=\s+\w)(?!\s+(?:policy|age|man|woman|people|mother|father|parents?)\b)"
     r"|\bsince (?:childhood|birth)\b|\bpre-?\s?existing\b"
     r"|\bsince before\b"
-    r"|\bha(?:s|d|ve)\b(?:(?!policy|cover|insur).)*\bfor\b(?:(?!policy|cover|insur).){1,20}\byears\b",
+    r"|\bha(?:s|d|ve)\b(?:(?!policy|cover|insur|activ|secure|supreme|reassure|medicare|mediclaim|sanjeevani).)*\bfor\b(?:(?!policy|cover|insur).){1,20}\byears\b",
     re.I,
 )
 
@@ -429,7 +472,7 @@ _HEAD_WORDS: dict[Head, str] = {
     Head.IMPLANTS: r"implants?|stents?|lens|plates?\b|screws?\b",
     Head.DIAGNOSTICS: r"diagnostics?|tests?|labs?|x-?rays?|scans?|mri|ct\b",
     Head.NON_MEDICAL: (
-        r"non-?medical|gloves?|masks?|kits?|toiletr\w+|laundry|telephone|attendant|binder|crepe|slings?\b"
+        r"non-?medical|gloves?|masks?|kits?|toiletr\w+|laundry|telephone|television|registration|attendant|binder|crepe|slings?\b"
         r"|thermometer|diapers?|slippers"
     ),
     Head.OTHER: r"others?|misc\w*|remaining|rest",
@@ -511,7 +554,7 @@ def _read_bill(
         for number, where in placed:
             days[Head.ICU if where.lower() == "icu" else Head.ROOM] = int(number)
         all_daily = bool(_DAILY_FIRST.match(part)) or (all_daily and not sentence_ended)
-        not_in_the_stay = bool(_NOT_IN_THE_STAY.search(part)) or (
+        not_in_the_stay = bool(NOT_IN_THE_STAY.search(part)) or (
             not_in_the_stay and not sentence_ended
         )
         sentence_ended = end[:1] in (".", "!", "?", "\n")
@@ -623,7 +666,7 @@ _BILL = re.compile(r"\bbills?\b|\btotal\b|\beverything\b|\baltogether\b|\ball in
 _NONE_OF_IT = re.compile(  # "nothing non-medical in it", "no gloves billed"
     r"\b(?:no|nothing|without|zero)\s+(?:non-?medical|gloves|consumables)\b[^,.;)]*", re.I
 )
-_NOT_IN_THE_STAY = re.compile(
+NOT_IN_THE_STAY = re.compile(
     r"\bbefore (?:admission|that|the (?:admission|operation|surgery))\b|\bfollow-?\s?up\b"
     r"|\bafter (?:discharge|that|coming home|the (?:surgery|operation))\b",
     re.I,
@@ -794,18 +837,42 @@ _ELIGIBLE_ROOM = re.compile(  # "the hospital's twin sharing is 6,000"
 )
 
 
+_SAME_PRICE = re.compile(
+    r"\bsame\b[^.]{0,30}\b(?:fees?|prices?|charges?|rates?)\b[^.]{0,40}\b(?:rooms?|icu|wards?)\b",
+    re.I,
+)
+
+
+# New India: who lives in zone 2 and is treated in Maharashtra or Gujarat pays a share of the claim.
+_ZONE_ONE = "maharashtra|gujarat|mumbai|pune|nagpur|nashik|thane|ahmedabad|surat|vadodara|baroda|rajkot|gandhinagar|kolhapur"
+_AT_HOME = re.compile(
+    r"\b(?:our|my) (?:own|home) (?:city|town)\b|\b(?:we|i) (?:live|stay) (?:here|there|in \w+ (?:only|too))\b"
+    r"|\bwhere (?:we|i) (?:live|stay)\b|\bnear (?:my|our) (?:house|home|place)\b|\bwe are from\b|\bnear home\b",
+    re.I,
+)
+
+
 def read_own_covers(message: str) -> dict[str, Any]:
     """What the person says about the options of their own policy."""
     found: dict[str, Any] = {
         fact: 0 for fact, pattern in _NO_FIGURE.items() if pattern.search(message)
     }
+    if re.search(r"\bzone\s*-?\s*(?:2|two|ii)\b", message, re.I) and (
+        place := re.search(rf"\b(?:{_ZONE_ONE})\b", message, re.I)
+    ):
+        found["zone_copay"] = not re.search(rf"\b(?:live|stay|from) in {place[0]}", message, re.I)
+    elif _AT_HOME.search(message):
+        found["zone_copay"] = False
     if room := _ELIGIBLE_ROOM.search(message):
         found["room_limit"] = parse_amount(room[1]) or 0
     for part in re.split(r"[.;?!]\s+|,\s+|\bbut\b", message):
         if _UNSURE.search(part) or "?" in part:
             continue
+        same = _SAME_PRICE.search(part)
+        if same and not _DENIED.search(part):
+            found["same_price"] = True
         if named := _EXTRAS_COVER.search(part):
-            denied = bool(_DENIED.search(part))
+            denied = bool(_DENIED.search(part[max(0, named.start() - 40) : named.start()]))
             general = re.match(r"add|extra|optional", named[0], re.I)
             if denied or not general:  # "I have an add-on" does not say which
                 found["extras_covered"] = not denied
@@ -868,15 +935,25 @@ _BARE = re.compile(
 )
 
 
+_WILL_COMPLETE = re.compile(
+    rf"\b(?:complet\w+|finish\w*|will be)\s+((?:{_LENGTH.pattern}))\s+(?:in|after)\s+(?:another\s+)?((?:{_LENGTH.pattern}))",
+    re.I,
+)
+
+
 def read_time_covered(message: str) -> int | None:
     """How long the cover has run, in days, from a message that also holds other lengths of time."""
+    if soon := _WILL_COMPLETE.search(message):  # "completes 2 years in two months time"
+        whole, missing = in_days(soon[1]), in_days(soon[2])
+        if whole and missing and whole > missing:
+            return whole - missing
     if (found := time_covered(message)) and found[0]:
         return found[0]
     bare = None
     for part in re.split(r"[.;?!,]\s+|\bbut\b|\band\b(?! (?:a )?half| \d+ month)", message):
         if not (length := _LENGTH.search(part)):
             continue
-        days = _in_days(length[0])
+        days = in_days(length[0])
         if not days or days > 11_000:  # thirty years: an age
             continue
         rest = part.replace(length[0], " ")
@@ -894,7 +971,7 @@ def read_time_covered(message: str) -> int | None:
     return bare
 
 
-def _in_days(length: str) -> int | None:
+def in_days(length: str) -> int | None:
     """Also "two and a half years" and "a year and half"."""
     half = re.search(r"\band (?:a )?half\b", length, re.I)
     days = read_duration(re.sub(r"\s*\band (?:a )?half\b", "", length, flags=re.I))
@@ -927,7 +1004,7 @@ def began_after(message: str, covered: int | None) -> bool:
             continue
         ago = next((d for words, d in _SINCE_WHEN if re.search(rf"\b(?:{words})\b", part, re.I)), 0)
         if (told := _LENGTH.search(part)) and re.search(r"\b(?:ago|back)\b", part, re.I):
-            ago = _in_days(told[0]) or 0
+            ago = in_days(told[0]) or 0
         if ago and covered > ago:
             return True
     return False
@@ -939,6 +1016,11 @@ _POLICY_BEGAN = re.compile(
 )
 
 
+_NEVER_ILL = re.compile(  # "no BP, sugar or heart issue ever", "first heart attack of my life"
+    r"\bno (?!(?:i|we)\b)[^.;?!]{1,60}\bever\b|\bfirst\b[^.;?!]{1,40}\b(?:of|in) (?:my|his|her) life\b"
+    r"|\b(?:were|was) (?:fine|healthy|fit)\b[^.;?!]{0,15}\bbefore\b",
+    re.I,
+)
 _NONE_BEFORE = re.compile(
     r"\b(?:nothing|no(?! (?:i|we|he|she|it|they)\b)(?=\s\w))\b(?:(?!\b(?:but|had|have|has|with)\b)[^.;?!]){0,60}"
     r"\bbefore (?:that|this|the (?:policy|cover)|buying|taking|(?:i|we|he|she) (?:bought|took|joined))\b",
@@ -963,6 +1045,7 @@ def read_situation(message: str) -> dict[str, Any]:
         found["days_covered"] = time
     for part in re.split(r"[,;.]\s+|\bbut\b|\band\b(?! a half)", message):
         denied = bool(_DENIED.search(part))
+        guess = bool(_UNSURE.search(message))
         days = read_duration(part)
         nights = re.search(r"\b(?:\d+|one|two|three|four|five|six|seven) nights?\b", part, re.I)
         if (_STAY.search(part) or nights) and (
@@ -980,7 +1063,8 @@ def read_situation(message: str) -> dict[str, Any]:
             part,
             re.I,
         ) or had_before(part):
-            found["pre_existing"] = not denied
+            if not guess:
+                found["pre_existing"] = not denied
         elif re.search(
             r"\bnever had\b|\bfirst time\b|\b(?:no|nothing)\b[^.]*\bbefore\b", part, re.I
         ):
@@ -995,7 +1079,9 @@ def read_situation(message: str) -> dict[str, Any]:
             found["special"] = False
         elif re.search(r"\b(?:was|were|been) (?:drunk|drinking)\b", part, re.I):
             found["special"] = True
-    if _NONE_BEFORE.search(message):  # "no heart problem, sugar or BP before I bought it"
+    if _NONE_BEFORE.search(message) or _NEVER_ILL.search(
+        message
+    ):  # "no heart problem, sugar or BP before I bought it"
         found["pre_existing"] = False
     if "pre_existing" not in found and began_after(message, found.get("days_covered")):
         found["pre_existing"] = False

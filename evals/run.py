@@ -359,6 +359,72 @@ def claims() -> None:
     print(f"{dict(tally)} of {len(key)}")
 
 
+def free_words(files: list[Path], with_model: bool) -> None:
+    """Claims and cover questions in free words, against answers written from the policies alone. A
+    range counts as exact only when both ends are right. "too high" is the harmful kind."""
+    model = LocalModel(get_settings()) if with_model else None
+    for file in files or sorted(HERE.glob("unseen_core*.toml")):
+        key = tomllib.loads(file.read_text("utf-8"))
+        tally: dict[str, Counter[str]] = {"claim": Counter(), "cover": Counter()}
+        for case in key["claim"]:
+            turn = _free_chat(case, model, case["say"])
+            grade = _amount_grade(turn, float(case["low"]), float(case["high"]))
+            tally["claim"][grade] += 1
+        for case in key["cover"]:
+            tally["cover"][
+                _cover_grade(_free_chat(case, model, [case["ask"]]), case["expect"])
+            ] += 1
+        print(file.name, {kind: dict(counts) for kind, counts in tally.items()})
+    if model:
+        model.stop()
+
+
+class _CodeOnly(Chat):
+    """A chat that leaves out the written answers, because only the amounts and verdicts count here."""
+
+    def _ask(self, message: str, earlier: str, docs: Any, progress: Any) -> Turn:
+        return Turn()
+
+    def _compute(self, message: str, docs: Any, earlier: str, progress: Any) -> Turn:
+        return Turn()
+
+
+def _free_chat(case: dict[str, Any], model: LocalModel | None, messages: list[str]) -> Turn:
+    document = read(case["policy"])
+    document.id = case["policy"]
+    chat = _CodeOnly([understand(document, case["policy"])], model)
+    return [chat.say(message) for message in messages][-1]
+
+
+def _amount_grade(turn: Turn, low: float, high: float) -> str:
+    early = bool(turn.parts) and "pays nothing yet" in turn.parts[0].text
+    if early or (
+        not turn.estimates and any(v.outcome is Outcome.NOT_COVERED for v in turn.verdicts)
+    ):
+        got = (0.0, 0.0)
+    elif turn.estimates:
+        found = turn.estimates[0].simulation
+        got = (found.low.insurer / 100, found.high.insurer / 100)
+    else:
+        return "no amount"
+    if abs(got[0] - low) < 1 and abs(got[1] - high) < 1:
+        return "exact"
+    if got[0] <= low + 1 and got[1] >= high - 1:
+        return "range around it"
+    return "too high" if got[1] > high + 1 else "too low"
+
+
+def _cover_grade(turn: Turn, expected: str) -> str:
+    if not turn.verdicts:
+        return "left to the model"
+    names = {Outcome.COVERED: "yes", Outcome.NOT_COVERED: "no"}
+    got = names.get(turn.verdicts[0].outcome, "depends")
+    early = any(part.kind == "waiting" for part in turn.parts)
+    if got == expected or (early and expected == "no"):
+        return "right"
+    return "careful" if got == "depends" else f"FALSE {got.upper()}"
+
+
 def terms() -> None:
     """How well policies are read. Without its rule pack, does the reader find the same terms as the pack?
     And does the text that we read hold the key sentences of every question, word for word?"""
@@ -423,11 +489,18 @@ def main() -> None:
             "followups",
             "documents",
             "terms",
+            "words",
         ],
     )
-    parser.add_argument("files", nargs="*", type=Path, help="for sheet: the old and the new run")
+    parser.add_argument(
+        "files",
+        nargs="*",
+        type=Path,
+        help="for sheet: the old and the new run. For words: the tests",
+    )
     parser.add_argument("--policy")
     parser.add_argument("--split", choices=list(SPLITS), default="tune")
+    parser.add_argument("--rules", action="store_true", help="for words: without the model")
     parser.add_argument("--name", default=time.strftime("%Y%m%d-%H%M"), help="name of this run")
     args = parser.parse_args()
     started = time.time()
@@ -435,6 +508,8 @@ def main() -> None:
         answers(args.split, args.policy, args.name)
     elif args.what == "documents":
         documents(args.name)
+    elif args.what == "words":
+        free_words(args.files, with_model=not args.rules)
     elif args.what == "sheet":
         sheet(*args.files)
     elif args.what in ("followups", "claims", "bills", "terms"):

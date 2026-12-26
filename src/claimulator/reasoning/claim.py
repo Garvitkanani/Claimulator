@@ -139,6 +139,17 @@ def _ambulance_cap(rules: PolicyRules, money: Money) -> int | None:
     return int(value["max"]) * 100 if "max" in value else None
 
 
+def _more_cover(rules: PolicyRules, money: Money, years: int) -> int:
+    """What a refill or a yearly bonus may add when the bill is larger than what is left. Whether they apply
+    depends on earlier claims and on the schedule, so the result becomes a range."""
+    if money.sum_insured is None or money.cover_left is not None:
+        return 0
+    refill = rules.term("restore").value.get("later_claims", 0) if money.cover_used else 0
+    bonus = rules.term("bonus").value
+    grown = min(int(bonus.get("yearly", 0)) * years, int(bonus.get("most", 0)))
+    return money.sum_insured * (int(refill) + grown) // 100
+
+
 def _icu_cap(term: Term, money: Money) -> int | None:
     if isinstance(money.icu_limit, int):
         return money.icu_limit
@@ -164,7 +175,11 @@ def _room_over_limit(rules: PolicyRules, money: Money) -> bool:
 
 
 def estimate(
-    rules: PolicyRules, money: Money, treatment: str | None = None, accident: bool | None = None
+    rules: PolicyRules,
+    money: Money,
+    treatment: str | None = None,
+    accident: bool | None = None,
+    years: int = 0,  # full years with the policy, for the bonus
 ) -> Estimate:
     if money.sum_insured is None:
         raise ValueError("The sum insured is needed first.")
@@ -213,10 +228,10 @@ def estimate(
         zone = _copay(rules, replace(money, zone_copay=True), treatment, accident)
         dearest = replace(base, copay_percent=zone)
         unknowns.append(Unknown("zone_copay", {"no": {}, "yes": {"copay_percent": zone}}))
-    figures = (("room_limit", "room limit"), ("deductible", "deductible"), ("copay", "co-payment"))
-    if absent := [f"no {name}" for fact, name in figures if getattr(money, fact) == UNSURE]:
-        listed = " and ".join(filter(None, [", ".join(absent[:-1]), absent[-1]]))
-        notes.append(f"I assumed {listed}. If your schedule shows one, the result is lower.")
+    if more := _more_cover(rules, money, years):
+        grown = {"cover_left": base.cover_left + more}
+        unknowns.append(Unknown("more_cover", {"no": {}, "yes": grown}))
+    notes += _assumed(money)
     if own_share := _own_share(rules, money):
         notes.append(own_share)
     if charges.get(Head.AMBULANCE) and not rules.term("ambulance").known:
@@ -278,6 +293,15 @@ def _room_rule(penalty: Term) -> RoomRule:
     )
 
 
+def _assumed(money: Money) -> list[str]:
+    figures = (("room_limit", "room limit"), ("deductible", "deductible"), ("copay", "co-payment"))
+    absent = [f"no {name}" for fact, name in figures if getattr(money, fact) == UNSURE]
+    if not absent:
+        return []
+    listed = " and ".join(filter(None, [", ".join(absent[:-1]), absent[-1]]))
+    return [f"I assumed {listed}. If your schedule shows one, the result is lower."]
+
+
 def _own_share(rules: PolicyRules, money: Money) -> str:
     """What to say when the person names another co-payment than the policy prints."""
     printed = rules.term("copay").value.get("percent")
@@ -325,5 +349,6 @@ CAUSES = {
     "zone_copay": "whether the zone co-payment applies",
     "nursing": "whether nursing charges count inside the room limit",
     "icu_share": "which charges belong to the ICU days",
+    "more_cover": "whether a bonus or a refill adds to your cover",
     "order": "the order of deductions, which the policy does not state",
 }

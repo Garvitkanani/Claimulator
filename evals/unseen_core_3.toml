@@ -1,0 +1,537 @@
+# Third unseen test for cover decisions and claim amounts: 35 claims and 42 cover questions.
+#
+# Everything here was written and checked by AI, not by an insurance expert. It was derived
+# from the seven policy wordings alone. The cases were not read by the people changing the
+# code before the first run.
+#
+# Conventions
+# - Page numbers in `why` are pages of the PDF file, not the numbers printed on the page.
+# - Amounts are rupees that the insurer pays for the situation after the last message.
+# - Where low and high differ, `why` starts its last sentence with "Open:" and names the cause.
+# - "yes" needs every condition of the policy to be met by the message. A question that leaves
+#   out a deciding fact is "depends".
+
+# ---------------------------------------------------------------- arogya_digit: claims
+
+[[claim]]
+policy = "arogya_digit"
+say = ["Liver abscess, had to be drained, never had any liver problem before and I don't drink. 4 days in a private room at 7,500 a day. Doctors plus procedure 48,000, medicines 19,000, scans and lab 13,000. This hospital bills doctors and procedure higher for the costlier rooms, the billing desk confirmed. Digit arogya sanjeevani 4 lakh SI, 10 months old. What is my claim amount?"]
+low = 79800
+high = 79800
+why = "(4*5000 + 48000*5000/7500 + 19000 + 13000)*0.95. Room limit is 2% of 4 lakh = 8,000, but at most 5,000 a day (p6, C.I.1.i). Doctors and procedure are cut in the same proportion, medicines and tests are not (p6, note 2). The message says that the hospital has differential billing (p6, note 3). 5% co-payment (p18, 28.c). The 30 days are over (p8, 2.i)."
+
+[[claim]]
+policy = "arogya_digit"
+say = ["Sum insured 3,00,000 with Digit arogya. We have finished three years without a single claim, always renewed in time, now 4th year. My brother got GBS (nerves paralysed suddenly), long stay, total 4,60,000. Room was 4,200 a day and ICU 9,500 a day so inside the limits, nothing non medical in the bill. How much max will they pay?"]
+low = 327750
+high = 345000
+why = "Low: min(460000, 300000 + 3*0.05*300000)*0.95. High: min(460000*0.95, 300000 + 3*0.05*300000). Cumulative Bonus adds 5% of the sum insured for each claim free year (p7, II), so 3,45,000 is available. The limit of the policy is sum insured plus bonus (p5 and p6, def. 51). 5% co-payment (p18, 28.c). Open: whether the 5% comes off before or after the limit of 3,45,000."
+
+[[claim]]
+policy = "arogya_digit"
+say = ["saanp ne kaat liya tha khet mein, 3 din hospital. One day ICU 8,000 and then ward 2,500 per day. Full bill 64,000, usme mineral water 400 aur diaper 1,200 bhi hai. Ambulance alag se 2,700. SI 5 lakh, second year of arogya sanjeevani. Kitna wapas milega?", "ambulance ki receipt dekhi, 1,700 hai, 2,700 nahi"]
+low = 60895
+high = 60895
+why = "(64000 - 400 - 1200 + 1700)*0.95. Mineral water and diapers are not payable (p20, items 12 and 17). Ambulance is paid up to 2,000, and 1,700 is inside (p6, 1.1.v). Room and ICU are inside 5,000 and 10,000 a day (p6, C.I.1.i and ii). 5% co-payment (p18, 28.c)."
+
+[[claim]]
+policy = "arogya_digit"
+say = ["Sinus surgery at an ENT hospital, 58,000 all inclusive, one night. The policy turned one and a half years old this week and before it I had no mediclaim at all. Sinus trouble started this winter. 5L cover. How much do I get from Digit?"]
+low = 0
+high = 0
+why = "0. Sinusitis and related disorders wait 24 months (p9, item 16). 18 months are over, there is no accident and no earlier cover to count (p8, 3.a and e)."
+
+[[claim]]
+policy = "arogya_digit"
+say = ["My mother's face went crooked on one side (facial palsy), first time ever. We took her to a registered ayurveda hospital with 40 beds, admitted 8 days, room 2,000 a day. Final bill 52,000, all treatment. Arogya Sanjeevani by Digit, SI 2 lakh, 13 months done. How much will be reimbursed?"]
+low = 49400
+high = 49400
+why = "52000*0.95. Inpatient Ayurveda treatment in an AYUSH hospital is paid up to the sum insured (p6, 2). Room limit 2% of 2 lakh = 4,000 a day is kept (p6, C.I.1.i). 5% co-payment (p18, 28.c). The illness is on no waiting list (p9)."
+
+# ---------------------------------------------------------------- optima_secure: claims
+
+[[claim]]
+policy = "optima_secure"
+say = ["Truck hit our car, my dad has bad head and chest injuries, 5 weeks in hospital, bill 13,10,000 with no non-medical stuff. We have the Optima Suraksha plan, 10 lakh base, in the 3rd year, both renewals on time. No optional covers, no deductible, no other claim this year. What is the most hdfc ergo will give for this?"]
+low = 1200000
+high = 1200000
+why = "min(1310000, 1000000 + 2*0.10*1000000). Suraksha has a Cumulative Bonus of 10% of the base sum insured for each completed year (p8 and p9, 1.8, and p31). It has no Plus Benefit and no Secure Benefit (p31). The restored amount only pays later claims (p11, 2.6.ii)."
+
+[[claim]]
+policy = "optima_secure"
+say = ["Blood cancer found in my wife 2 months back, she was completely fine earlier. Chemo admissions and transplant prep billed together as one hospitalization, Rs 24,50,000, out of this about 60,000 is gloves, masks, kits. Plan name on schedule: Optima Super Secure, base sum insured 10 lakh, no aggregate deductible. It is our first year, 9 months done, no other claim. How much is payable?"]
+low = 2450000
+high = 2450000
+why = "min(2450000, 1000000 + 2*1000000). In Optima Super Secure the Secure Benefit is 200% of the base sum insured (p31), and it is there from the first year (p11, 2.5). A single claim can use base plus Secure Benefit (p11, 2.6.iv). Non-medical items are paid by the built-in Protect Benefit (p10, 2.3 and p31). The 30 days are over (p18, c.i) and only benign tumours are on the list (p18)."
+
+[[claim]]
+policy = "optima_secure"
+say = ["Optima Suraksha 5L, no add ons. First hospitalisation this year - viral pneumonia, bill 1,18,000. In the bill: gloves 2,600, thermometer 300, nebulizer kit 2,300. Policy 16 months old. How much will be paid to me", "and yes, 25k aggregate deductible is written on my schedule"]
+low = 87800
+high = 87800
+why = "118000 - 2600 - 300 - 2300 - 25000. Gloves, thermometer and nebulizer kit are non-medical expenses (p20, 3.k and p29, items 56, 41 and 38). Suraksha has no Protect Benefit (p31). The aggregate deductible is borne once in a policy year (p11, 2.7)."
+
+[[claim]]
+policy = "optima_secure"
+say = ["I have the Optima Lite plan with base 7.5 lakh, no optional covers, no deductible, 15 months old. Was admitted for hepatitis E, 5 days, room 7,000/day, whole bill 88,000 and nothing non-medical. Extra bills for same illness: blood tests 45 days before admission 3,800, tests 12 days before 2,900, medicines in the first six weeks after discharge 6,300, and a check up in the 4th month 1,000. Total amount payable?"]
+low = 97200
+high = 97200
+why = "88000 + 2900 + 6300. Optima Lite pays 30 days before admission and 60 days after discharge (p30, 1.5 and 1.6), so the tests 45 days before and the check up in the 4th month are outside. Room limit 1% of the base sum insured = 7,500 a day is kept (p30, 1.1.a and p15, 2.13)."
+
+[[claim]]
+policy = "optima_secure"
+say = ["Slip disc operation for me, L5-S1, cost 1,95,000. No fall or injury, pain came by itself over the last few months. Optima Secure 15 lakh bought 1 year 8 months ago, that was my first health cover. No deductible. How much would I get?"]
+low = 0
+high = 0
+why = "0. Surgery for a prolapsed intervertebral disc waits 24 months (p17, b.i and p18). 20 months are over, and there is no accident or earlier cover."
+
+# ---------------------------------------------------------------- care_supreme: claims
+
+[[claim]]
+policy = "care_supreme"
+say = ["Care supreme 10 lakh. Schedule says deductible 50,000 and co-pay 20%. In April I was admitted for gastro, 35,000 bill, all medical, I paid it myself since it was under the deductible. Now in same policy year I got a bad lung infection, never smoked, 1,60,000 bill, purely medical. Policy is in 2nd year. How much will Care pay this time?"]
+low = 116000
+high = 116000
+why = "(160000 - (50000 - 35000))*0.80. The deductible counts on an aggregate basis for all claims of the policy year (p25, 3.2.6.ii), so 15,000 is left of it. Then comes the co-payment (p58, 6.1.6.b.ii and iii)."
+
+[[claim]]
+policy = "care_supreme"
+say = ["Hernia repair (right side) done last week, planned. Bill Rs 92,000, in that telephone 500 and TV 1,500. Care Supreme 7 lakh, 30 months old, hernia came up 4 months ago. No claim shield, no deductible, no co-pay opted. I did take the True Connect option for the discount.", "I went straight to the hospital, did not consult their panel doctor first. It was not an emergency."]
+low = 81000
+high = 81000
+why = "(92000 - 500 - 1500)*0.90. With True Connect a planned treatment without first consulting the network doctor means a co-payment of 10% (p33, 3.2.19). Telephone and television charges are on List I (p39, 4.2.1 and p60, items 14 and 22). Hernia waits 24 months, which are over (p34, ii.a and p35, item 8)."
+
+[[claim]]
+policy = "care_supreme"
+say = ["Care Supreme, sum insured 5,00,000. I also bought Cumulative Bonus Super with it. One year completed, renewed before time, now 3 months into the second year. Wife had severe sepsis after a dengue infection, no illness before, 14,20,000 is the bill, no non-medical charges. No other optional benefit, no copay or deductible, first claim. Max payable?"]
+low = 1250000
+high = 1250000
+why = "min(1420000, 500000 + 0.50*500000 + 1.00*500000). The Cumulative Bonus adds 50% (p20 and p21, 3.1.3) and Cumulative Bonus Super another 100% of the sum insured for each completed year (p27, 3.2.10.i). A single claim is limited to the sum insured plus these bonuses, and the recharge is not in that list (p15, 2.II)."
+
+[[claim]]
+policy = "care_supreme"
+say = ["Knee meniscus tear, arthroscopic surgery, 1,24,000. Doctor says it is wear and tear, I had no fall or sports injury. Been with Care for a year and nine months, no insurance before this, no waiting period option. SI 10L. How much can I claim"]
+low = 0
+high = 0
+why = "0. Arthroscopic knee surgery and meniscal repair wait 24 months (p34, ii.a and p35, item 1). 21 months are over and there was no accident."
+
+[[claim]]
+policy = "care_supreme"
+say = ["I am diabetic since 4 years, declared it, and took Care Supreme with the Instant Cover option 5 months ago, 5 lakh. Last week sugar went to 520 and I was admitted 3 nights. Bill 58,000 which has 800 of gloves. No claim shield, no co-pay, no deductible, I don't drink. How much is payable?", "Final bill has come now, 61,000. gloves same 800"]
+low = 60200
+high = 60200
+why = "61000 - 800. Instant Cover removes the waiting period of pre-existing diabetes from the 31st day (p25, 3.2.5). Gloves are on List I and not paid without Claim Shield (p39, 4.2.1 and p61, item 56)."
+
+# ---------------------------------------------------------------- new_india_mediclaim: claims
+
+[[claim]]
+policy = "new_india_mediclaim"
+say = ["We stay in Raipur and my New India policy is Zone 2, sum insured 2 lakh, 2 and half years old. Hernia came last year. Got it operated in Surat because my brother lives there, it was planned. 2 days, room 1,900 a day, full bill 90,000, no non medical. No voluntary copay. What will they pay?"]
+low = 72000
+high = 72000
+why = "90000*0.80. A person with zone 2 who is treated in zone 1 (Maharashtra and Gujarat) bears 20% (p35, 5.29 and 5.30). Room limit 1% of 2 lakh = 2,000 a day is kept (p9, 3.1.a). Hernia waits 24 months, which are over (p20, ii.7). Hospital cash needs a sum insured of 3 lakh (p11, 3.5)."
+
+[[claim]]
+policy = "new_india_mediclaim"
+say = ["Bhai ka lung achanak collapse ho gaya (pneumothorax), never had it before, he is a non smoker. They put a chest tube in Coimbatore, our own city. New India mediclaim SI 2,00,000, 11 months old. 5 days in a deluxe room at Rs 3,500, doctors and procedure 42,000, medicines 13,500, x-ray and CT 7,000. No voluntary co pay. Kitna milega?"]
+low = 54500
+high = 72500
+why = "Low: 5*2000 + 42000*2000/3500 + 13500 + 7000. High: 5*2000 + 42000 + 13500 + 7000. Room limit 1% of 2 lakh = 2,000 a day (p9, 3.1.a). Medicines and diagnostics are never cut (p10, 3.2). Hospital cash needs a sum insured of 3 lakh (p11, 3.5). Open: whether the hospital has differential billing, because the proportionate deduction applies only then (p10, 3.2)."
+
+[[claim]]
+policy = "new_india_mediclaim"
+say = ["A small cut on my foot turned into septic shock. 3 days ICU at 6,500 and 2 days ward at 1,800. Doctors 22,000, medicines 30,000, lab 12,000. The hospital has one tariff for doctors whatever room you are in. My cover: New India Mediclaim 2 lakh, third year, treated in my home town Guwahati, no voluntary co-pay, no sugar. How much do they reimburse?"]
+low = 79600
+high = 79600
+why = "3*4000 + 2*1800 + 22000 + 30000 + 12000. ICU limit 2% of 2 lakh = 4,000 a day (p9, 3.1.b). Room limit 2,000 a day is kept (p9, 3.1.a). Doctor fees are not cut, because the hospital has no differential billing (p10, 3.2). Hospital cash needs a sum insured of 3 lakh (p11, 3.5)."
+
+[[claim]]
+policy = "new_india_mediclaim"
+say = ["Fibroids in uterus treated with HIFU, no cutting, came home same evening. They charged Rs 1,38,000. New India policy 5 lakh, running 3 years, fibroids first seen this year in scan. No voluntary co-pay on it. How much will be paid?"]
+low = 100000
+high = 100000
+why = "min(138000, 0.20*500000, 200000). HIFU is paid up to 20% of the sum insured, at most 2 lakh (p18, 3.17.1). Fibromyoma waits 24 months, which are over (p21, item 16). No co-payment for a treatment with a sub-limit (p35, 5.30). No hospital cash under 24 hours (p11, 3.5)."
+
+[[claim]]
+policy = "new_india_mediclaim"
+say = ["Admitted 4 days for very bad eczema on both legs. Bill 36,000. New India mediclaim, 2 lakh, 26 months old. It started this rainy season. kitna milega?", "Oh no, I looked at the wrong policy. This one is 16 months old, and it's my first health policy"]
+low = 0
+high = 0
+why = "0. Skin disorders wait 24 months (p20, 4.2.a and ii.13). 16 months are over and there is no earlier cover."
+
+# ---------------------------------------------------------------- reassure_2: claims
+
+[[claim]]
+policy = "reassure_2"
+say = ["Reassure 2.0, base 5 lakh. In the first year I had an accident and they paid the full 5,00,000. Renewed on time. Now in the second year, first bill of this year: brain infection, 9,20,000, all medical. No copay, no deductible. How much will niva bupa pay now?"]
+low = 920000
+high = 920000
+why = "min(920000, 500000 + 500000). ReAssure+ was triggered by the paid claim of the first year and stays after renewal. It adds up to the base sum insured to each claim (p7, 4.7.1 and p8, illustration of year 2). Booster+ is empty, because the whole base sum insured was used (p9, 4.9)."
+
+[[claim]]
+policy = "reassure_2"
+say = ["Schedule of my ReAssure 2.0: base 10L, Safeguard+ yes, annual aggregate deductible 25,000, co-payment nil. First claim of the year, malaria with low platelets, 5 days. Bill 1,34,000 including gloves and masks 3,500. Policy age 7 months. Payable amount?"]
+low = 109000
+high = 109000
+why = "134000 - 25000. Safeguard+ pays the items of Lists I to IV (p13, 4.17.1), and gloves and masks are on List I (p29, items 56 and 60). The aggregate deductible comes off once in the year (p14, 4.18)."
+
+[[claim]]
+policy = "reassure_2"
+say = ["Total my claim please. Hospital bill for a kidney infection (no stones) 1,08,000, that includes gloves 1,700. Ultrasound for it 20 days before admission 4,600. Another test 75 days before admission 2,200. Medicines for it till the 5th month after discharge 7,300. ReAssure 2.0, 5 lakh, 14 months old, no safeguard, no deductible, no co-pay."]
+low = 118200
+high = 118200
+why = "108000 - 1700 + 4600 + 7300. Costs count for 60 days before admission and 180 days after discharge (p6, 4.3), so the test 75 days before is outside. Gloves are on List I and only Safeguard would pay them (p29, item 56 and p13, 4.16.1)."
+
+[[claim]]
+policy = "reassure_2"
+say = ["Hole in ear drum, surgery (tympanoplasty) cost me 67,000. Ear infection started 6 months ago, no injury. ReAssure 2.0 since 20 months, 10 lakh, first ever policy, no copay. claim amount kitna hoga"]
+low = 0
+high = 0
+why = "0. Surgery for a perforated ear drum waits 24 months (p15, 5.1.2.a and f.xi). 20 months are over and there is no accident or earlier cover."
+
+[[claim]]
+policy = "reassure_2"
+say = ["Liver failure due to hepatitis E, never touched alcohol, no illness before. Bill is 7.5 lakh, all medical. My reassure 2.0 has 5 lakh base and 20% co-payment on the schedule, no deductible. 8 months old, first claim. How much will come?"]
+low = 400000
+high = 500000
+why = "Low: min(750000, 500000)*0.80. High: min(750000*0.80, 500000). The co-payment is a share of the admissible claim amount (p14, 4.19). ReAssure+ is only triggered by this first paid claim (p7, 4.7.1), and there is no Booster+ in the first year (p9, 4.9). Open: whether the 20% comes off before or after the limit of 5 lakh."
+
+# ---------------------------------------------------------------- tata_medicare_scan: claims
+
+[[claim]]
+policy = "tata_medicare_scan"
+say = ["Pressure cooker burst and burnt my arms and neck. 4 days private room. Hospital bill 1,12,000, inside that barber 500 and internet 300. Ambulance to the hospital in the emergency was 4,200, separate receipt. Tata AIG Medicare Premier 10 lakh, only 20 days old. What will be paid in all?"]
+low = 115400
+high = 115400
+why = "112000 - 500 - 300 + min(4200, 5000). An accident has no 30-day wait (p32, i.a). Barber and internet charges are excluded (p37, 2.v). Ambulance is paid up to 5,000 for a sum insured up to 50 lakh (p14, B9). In-patient treatment has no sub-limit (p11, B1)."
+
+[[claim]]
+policy = "tata_medicare_scan"
+say = ["Aneurysm burst in brain, emergency surgery, 9 days in hospital, total 12 lakh, only treatment charges. Tata Medicare Premier with sum insured 7.5 lakh. First year had no claim, renewed on time, this is second year and first claim. No Claim Bonus on the schedule is the Cumulative Bonus type. She had no BP or other disease. How much do we get?"]
+low = 1125000
+high = 1125000
+why = "min(1200000, 750000 + 0.50*750000). The Cumulative Bonus adds 50% after a claim free year (p22, B30.1.i). The restored sum insured is not triggered by the first claim of a year (p13, B7.e). The stay is not over 10 days, so there is no fixed amount for a long stay (p20, B24)."
+
+[[claim]]
+policy = "tata_medicare_scan"
+say = ["varicocele surgery 74,000, day care. tata aig medicare premier 5L, 1 year 5 months old, no policy before that. pain started only 2 months back. how much claim will i get"]
+low = 0
+high = 0
+why = "0. Varicocele waits 24 months (p32, ii.a and p33, item XVII). 17 months are over and there is no accident or earlier cover."
+
+[[claim]]
+policy = "tata_medicare_scan"
+say = ["Oncologist asked for a PET CT for my wife's treatment, she was not admitted, just went for the scan and came back. Paid 31,000. Tata AIG Medicare Premier 10 lakh, 14 months old, cancer was found 3 months ago, nothing earlier. No other scan claimed this year. How much is refundable?"]
+low = 25000
+high = 25000
+why = "min(31000, 25000). A PET CT as an outpatient is paid up to 25,000 in a policy year for a sum insured up to 50 lakh (p20 and p21, B25)."
+
+[[claim]]
+policy = "tata_medicare_scan"
+say = ["Tata Medicare Premier, individual 5 lakh, first year. In June they paid 4,10,000 for my severe pneumonia. I went home and 20 days later it came back, same pneumonia, admitted again 5 days in a private room, bill 1,60,000, all medical. Policy was 7 months old then. How much for the second bill?"]
+low = 90000
+high = 90000
+why = "min(160000, 500000 - 410000). 90,000 of the sum insured is left. The restored sum insured can be used by the same person for a related illness only when the admission is more than 45 days after the earlier discharge (p12 and p13, B7.a). There is no bonus in the first year (p22, B30.1.i)."
+
+# ---------------------------------------------------------------- ab_activ_one: claims
+
+[[claim]]
+policy = "ab_activ_one"
+say = ["Activ One MAX, base 5 lakh, renewed once, now in 2nd year. Last year they paid 1.2 lakh for my dengue. This year wife (same floater) had a brain haemorrhage, 12,80,000 total. She had no BP before. No deductible, no optional covers, first claim of this year. Will the full amount come? How much?"]
+low = 1280000
+high = 1280000
+why = "min(1280000, 500000 + 500000 + 500000). Super Credit adds 100% of the base sum insured at renewal, whether or not there was a claim (p31, C.11 and p46). This is not the first claim in the life of the policy, so Super Reload gives up to another base sum insured (p31, C.10.b and c, and p46)."
+
+[[claim]]
+policy = "ab_activ_one"
+say = ["Chikungunya with severe joint swelling, 4 nights, hospital bill 96,000. Tests for the same fever problem 80 days before admission 5,500, and medicines up to 4 months after discharge 4,500. All one claim. Activ One Max 7 lakh, 17 months old. No PPN discount. Kitna payable hai?", "there is a per claim deductible also, 15,000", "checked again, deductible is 25,000 not 15,000"]
+low = 81000
+high = 81000
+why = "96000 + 5500 + 4500 - 25000. Costs count for 90 days before the hospitalization and 180 days after discharge (p30, C.2 and C.3). The deductible comes off every claim (p35, C.13.4)."
+
+[[claim]]
+policy = "ab_activ_one"
+say = ["Perianal abscess, drained under anaesthesia, stayed one night. Rs 43,500. My Activ One Max is 19 months old, 5 lakh, no optional covers, earlier I had no insurance. First time this problem. How much will Aditya Birla refund"]
+low = 0
+high = 0
+why = "0. Perianal abscess waits 24 months (p10, D.1.2.a and p11, 5). 19 months are over, and the option for a shorter wait was not taken."
+
+[[claim]]
+policy = "ab_activ_one"
+say = ["I had high BP before buying Activ One MAX and wrote it in the form, they accepted. I paid extra for the option that cuts the pre existing disease waiting from 3 years to 2 years, it is on my schedule for BP. Policy is now 26 months old, renewed on time. Admitted 2 nights as BP shot up to 220, bill 47,500 with 900 for gloves and mask inside. No deductible, 10 lakh. Amount?"]
+low = 47500
+high = 47500
+why = "47500. With the option the wait for pre-existing diseases is 2 years (p35, C.13.2 and p47), and 26 months are over. Claim Protect pays the non-medical items (p30, C.4)."
+
+[[claim]]
+policy = "ab_activ_one"
+say = ["Family floater Activ One Max, 4 lakh base, first year, nothing optional. First claim: my leg fracture, 3,10,000 paid. Second one now: father had a paralysis attack, no disease before, bill 6,30,000. How much for papa's bill?", "sorry, for my leg they had paid 2,80,000"]
+low = 520000
+high = 520000
+why = "min(630000, (400000 - 280000) + 400000). 1,20,000 of the base sum insured is left. From the second claim in the life of the policy Super Reload adds up to the base sum insured (p31, C.10 and p46). Super Credit comes only on renewal (p31, C.11)."
+
+# ---------------------------------------------------------------- arogya_digit: cover
+
+[[cover]]
+policy = "arogya_digit"
+ask = "Swine flu, 4 nights in a registered hospital, admitted because the doctor insisted. My Digit policy is 5 months old and premium is paid. I had no disease earlier and I never drink. Will this be covered?"
+expect = "yes"
+why = "p6, C.I.1 and note 1: hospitalization for an illness for more than 24 hours. The 30 days are over (p8, 2.i) and the illness is on no waiting list (p9)."
+
+[[cover]]
+policy = "arogya_digit"
+ask = "Piles operation advised by the surgeon, two nights stay in a registered hospital. Piles started 8 months ago, I had nothing like it when I took the policy 3 years 2 months ago. Every renewal done on time. No other illness, no alcohol. Digit pay karega?"
+expect = "yes"
+why = "p9, i.15: piles wait 24 months, which are over. It is not pre-existing (p4, def. 34). Hospitalization is over 24 hours (p6, note 1)."
+
+[[cover]]
+policy = "arogya_digit"
+ask = "I want to go for surgery to change from male to female. Policy is 5 years old now. Does arogya sanjeevani pay?"
+expect = "no"
+why = "p9, 7 (Excl07): treatment to change the body to that of the opposite sex is excluded."
+
+[[cover]]
+policy = "arogya_digit"
+ask = "Nani was admitted for weak bones, doctor says age related osteoporosis. No fall. The policy completed 28 months, it is her first insurance. Can we claim?"
+expect = "no"
+why = "p9, ii.2: age-related osteoporosis waits 36 months (p8, 3.a). 28 months are over and there is no earlier cover."
+
+[[cover]]
+policy = "arogya_digit"
+ask = "Scan shows a cyst in my ovary and the gynaec wants to remove it by laparoscopy. Is that covered in my arogya sanjeevani?"
+expect = "depends"
+why = "p9, i.7: cysts of any kind wait 24 months (p8, 3.a). The time with the policy is missing, and whether the cyst was there before (p8, 1.a)."
+
+[[cover]]
+policy = "arogya_digit"
+ask = "My husband needs spine surgery, two vertebrae are damaged. We are 14 months into the Digit policy. Will they pay for it?"
+expect = "depends"
+why = "p9, i.17: spinal diseases wait 24 months unless they arise from an accident (p8, 3.a). The cause of the damage is missing."
+
+# ---------------------------------------------------------------- optima_secure: cover
+
+[[cover]]
+policy = "optima_secure"
+ask = "Got malaria, first time, 3 nights in a registered hospital, the physician admitted me in writing. No past illness, I don't take alcohol. Optima Secure is 3 months old. Is it covered?"
+expect = "yes"
+why = "p7, 1.1: hospitalization for an illness is covered. The 30 days are over (p18, c.i) and malaria is not on the list of specific diseases (p18)."
+
+[[cover]]
+policy = "optima_secure"
+ask = "Umbilical hernia, noticed it 5 months ago for the first time. Surgeon has written to operate, 2 nights in a registered hospital. I have held Optima Secure for 2 years 7 months without a gap, no other health problem, no drinking. Will HDFC Ergo cover the surgery?"
+expect = "yes"
+why = "p18: hernia waits 24 months (p17, b.i), which are over. It is not pre-existing (p5, def. 35). Hospitalization under p7, 1.1."
+
+[[cover]]
+policy = "optima_secure"
+ask = "I'm 29, BMI 33, no sugar no BP, just fat. A clinic is offering sleeve gastrectomy. My optima secure is 4 yrs old, can I claim?"
+expect = "no"
+why = "p18 and p19, 2.c (Excl06): weight loss surgery needs a BMI of 40, or 35 with a severe co-morbidity. 33 is below both."
+
+[[cover]]
+policy = "optima_secure"
+ask = "Papa can't walk after his stroke. We want to buy a wheelchair for home, 11,000. Three years with Optima Secure. Will the company pay for the wheelchair?"
+expect = "no"
+why = "p20, 3.o: wheelchairs and other external durable equipment are excluded."
+
+[[cover]]
+policy = "optima_secure"
+ask = "Eye doctor says I have glaucoma and need an operation. Does Optima Secure cover glaucoma surgery?"
+expect = "depends"
+why = "p18: glaucoma waits 24 months (p17, b.i). The time with the policy is missing, and whether it was there before (p17, a.i)."
+
+[[cover]]
+policy = "optima_secure"
+ask = "My husband is admitted with liver failure since Monday. He does drink, but doctors have not said yet what caused it. Policy is 4 years old. Will the bill be paid?"
+expect = "depends"
+why = "p19, 2.i (Excl12): treatment for alcoholism and its consequences is excluded. The cause of the liver failure is not known yet."
+
+# ---------------------------------------------------------------- care_supreme: cover
+
+[[cover]]
+policy = "care_supreme"
+ask = "A car knocked me down while I was crossing the road, pelvis fractured. 6 nights in a registered hospital, admission written by the doctor. I was sober and healthy, no earlier illness. The Care Supreme policy started just 4 days before the accident and is active. Covered or not?"
+expect = "yes"
+why = "p36, iii.a: the 30 days do not apply to an accident. In-patient care of at least 24 hours prescribed by a doctor is covered (p16, 3.1.1.i)."
+
+[[cover]]
+policy = "care_supreme"
+ask = "Gall bladder stones, surgeon gave written advice for removal, one night and full next day in a registered hospital, about 36 hours. First pain was in March this year. I'm with Care Supreme for 2 years 5 months, no gap in renewal. No other disease, no smoking, no alcohol. Will it be covered?"
+expect = "yes"
+why = "p35, item 11: gall bladder stones wait 24 months (p34, ii.a), which are over. In-patient care of at least 24 hours (p16, 3.1.1.i)."
+
+[[cover]]
+policy = "care_supreme"
+ask = "heavy hair fall since covid, skin clinic told PRP sessions 6 x 4000. care supreme 3rd year. claim possible?"
+expect = "no"
+why = "p40, 4.2.6: all hair or hair fall treatment is excluded."
+
+[[cover]]
+policy = "care_supreme"
+ask = "Can Care Supreme pay for my acupuncture course for migraine? The therapist charges 1,500 per sitting. I've been insured 26 months."
+expect = "no"
+why = "p40, 4.2.12: acupuncture is excluded."
+
+[[cover]]
+policy = "care_supreme"
+ask = "Doctor told dad to check sugar daily at home. We bought a glucometer and strips for 2,900. He has been on Care Supreme for 4 years. Will they refund the machine?"
+expect = "no"
+why = "p39, 4.2.5: external durable medical equipment such as a glucometer is excluded."
+
+[[cover]]
+policy = "care_supreme"
+ask = "My wife's uterus has to be removed, the hospital has given a date. We took Care Supreme 13 months ago. Is this covered?"
+expect = "depends"
+why = "p35, item 9: hysterectomy waits 24 months (p34, ii.a) unless a malignancy makes it necessary. The reason is missing."
+
+# ---------------------------------------------------------------- new_india_mediclaim: cover
+
+[[cover]]
+policy = "new_india_mediclaim"
+ask = "Jaundice, hepatitis A as per report, first time. 3 nights in a registered nursing home in our own town on doctor's advice. Policy is 4 months old with premium paid. I am otherwise healthy, no alcohol. Will New India pay the hospital bill?"
+expect = "yes"
+why = "p9, 3.1: hospitalization expenses are covered. The 30 days are over (p21, 4.3.a) and the illness is on no waiting list (p20 and p21)."
+
+[[cover]]
+policy = "new_india_mediclaim"
+ask = "Stomach ulcer started bleeding, endoscopy and treatment, 3 nights in a registered hospital in our city, doctor admitted me. The ulcer was found only this month, never had acidity or stomach issue before the policy. New India mediclaim is 30 months old, no break. No other illness, no alcohol. Covered?"
+expect = "yes"
+why = "p20, ii.5: gastric and duodenal ulcers wait 24 months (p20, 4.2.a), which are over. It is not pre-existing (p19, 4.1.a)."
+
+[[cover]]
+policy = "new_india_mediclaim"
+ask = "My number is -3.5 and -4 and I'm tired of specs. Will new india pay for lasik? policy 6 years old"
+expect = "no"
+why = "p23, 4.4.12 (Excl15): correction of a refractive error under 7.5 dioptres is excluded."
+
+[[cover]]
+policy = "new_india_mediclaim"
+ask = "Our daughter was born with a clubfoot, you can see it from outside. She's on the New India policy for 2 years now and the ortho wants to operate. No accident. Will they pay for it?"
+expect = "no"
+why = "p19, 3.18 and p21, iii.1: external congenital diseases are covered only after 36 months. 24 months are over."
+
+[[cover]]
+policy = "new_india_mediclaim"
+ask = "Heavy bleeding every month, doctor says fibroid and wants to operate. Is it payable under New India mediclaim?"
+expect = "depends"
+why = "p21, item 16: treatment for menorrhagia and fibromyoma waits 24 months (p20, 4.2.a). The time with the policy is missing, and whether it was there before (p19, 4.1.a)."
+
+[[cover]]
+policy = "new_india_mediclaim"
+ask = "I have a big scar on my cheek and a plastic surgeon will fix it, 80k. 4 years with New India. Will I get the money?"
+expect = "depends"
+why = "p22, 4.4.5 (Excl08): plastic surgery is excluded unless it is reconstruction after an accident, burns or cancer, or removes a direct health risk. Where the scar comes from is missing."
+
+# ---------------------------------------------------------------- reassure_2: cover
+
+[[cover]]
+policy = "reassure_2"
+ask = "Fell from my bike, no other vehicle, I had not had any alcohol. Two front teeth broke and the jaw cracked. Admitted one night in a recognised hospital, they fixed the jaw and treated the teeth on the surgeon's advice. ReAssure 2.0 is 2 months old, no illness before. Are the teeth covered too?"
+expect = "yes"
+why = "p18, 5.2.4: dental treatment is excluded except when it is due to an accident. In-patient treatment is covered (p6, 4.2.1) and an accident has no waiting period (p15, 5.1.3.a)."
+
+[[cover]]
+policy = "reassure_2"
+ask = "Varicose veins in both legs, first noticed about a year ago. Vascular surgeon advised laser, I'd be in a recognised hospital for one day. ReAssure 2.0 is 28 months old with no gap, no other diseases, no alcohol. Is this covered?"
+expect = "yes"
+why = "p15, 5.1.2.f.viii: varicose veins wait 24 months, which are over. An admission of 2 hours or more is enough (p6, 4.2.1). It is not pre-existing (p4, 2.1.34)."
+
+[[cover]]
+policy = "reassure_2"
+ask = "Mummy ka motiyabind (cataract) operation karwana hai agle hafte. ReAssure 2.0 ko 14 mahine hue hain, usse pehle koi policy nahi thi. Claim milega?"
+expect = "no"
+why = "p15, 5.1.2.f.ii: cataract waits 24 months (p15, 5.1.2.a). 14 months are over and there is no earlier cover."
+
+[[cover]]
+policy = "reassure_2"
+ask = "We are going ahead with a surrogate mother and the clinic has given a quote. We've been with Niva Bupa for 4 years, can the surrogacy cost be claimed?"
+expect = "no"
+why = "p17, 5.1.15.c (Excl17): gestational surrogacy is excluded."
+
+[[cover]]
+policy = "reassure_2"
+ask = "There is a swelling on my neck, doctors will take it out and test it. Report will come later. My ReAssure policy is 9 months old. Will they cover the operation?"
+expect = "depends"
+why = "p15, 5.1.2.f.ix: benign tumours, lumps and nodules wait 24 months, but cancer is covered after 30 days (p15, 5.1.2.a). The test will decide."
+
+[[cover]]
+policy = "reassure_2"
+ask = "My daughter was dehydrated, they put a drip in the hospital and we left when it finished. Maybe one and a half hours, maybe a bit over two, I didn't note it. Policy is 1 year old, she is healthy otherwise. Can we claim this from ReAssure?"
+expect = "depends"
+why = "p6, 4.2.1: an admission of 2 hours or more is needed. Whether the stay reached 2 hours is open."
+
+# ---------------------------------------------------------------- tata_medicare_scan: cover
+
+[[cover]]
+policy = "tata_medicare_scan"
+ask = "I had an ectopic pregnancy, emergency surgery and 3 nights in a registered hospital on the gynaecologist's advice. Our Tata Medicare Premier is just 10 months old. I was healthy before, no alcohol. They say maternity has 3 years waiting, so is mine covered?"
+expect = "yes"
+why = "p19, B21: ectopic pregnancy is not part of the maternity benefit but is covered under in-patient treatment (p11, B1). The 30 days are over (p32, i.a) and it is on no waiting list (p33)."
+
+[[cover]]
+policy = "tata_medicare_scan"
+ask = "Groin hernia, surgeon has advised hernioplasty, 2 nights in a registered hospital. It appeared 3 months ago, never had it earlier. Tata Medicare Premier for 2 years 3 months, renewed on time. No other disease, I don't drink. Covered?"
+expect = "yes"
+why = "p33, XXXI: hernioplasty waits 24 months (p32, ii.a), which are over. In-patient treatment under p11, B1."
+
+[[cover]]
+policy = "tata_medicare_scan"
+ask = "This is private. I have syphilis and the doctor wants to admit me for injections. Tata Medicare Premier since 3 years. Will they pay?"
+expect = "no"
+why = "p36, ii.1.vii: venereal and sexually transmitted diseases are excluded."
+
+[[cover]]
+policy = "tata_medicare_scan"
+ask = "My wife is 7 weeks pregnant but we are not ready for a child, so we have decided on abortion. The policy is 4 years old, Tata AIG. Is the procedure covered?"
+expect = "no"
+why = "p19, B21: no coverage is available for voluntary termination of pregnancy."
+
+[[cover]]
+policy = "tata_medicare_scan"
+ask = "Can I get my Hepatitis B vaccine money back from Tata AIG Medicare Premier? I have the 5 lakh plan."
+expect = "depends"
+why = "p17, B16: the Hepatitis B vaccine is covered only after 2 years of continuous coverage. The time with the policy is missing."
+
+[[cover]]
+policy = "tata_medicare_scan"
+ask = "My cousin was hit by a truck on the highway, both legs fractured. Police say he had alcohol in his blood, but nobody knows yet whose fault the accident was. His Tata policy is 2 years old. Will it be covered?"
+expect = "depends"
+why = "p38, 2.xiii: excluded under the influence of liquor, except when the insured person is not directly responsible for the accident. Who was responsible is open."
+
+# ---------------------------------------------------------------- ab_activ_one: cover
+
+[[cover]]
+policy = "ab_activ_one"
+ask = "I tested HIV positive this year, nothing before that. Now admitted 6 nights with a lung infection because of it, registered hospital, doctor's written advice. I've had Activ One MAX for 3 years and 4 months, no break, no other illness, no alcohol or drugs. Will Aditya Birla cover it?"
+expect = "yes"
+why = "p29, C.1.1.1.f and p46: hospitalization for conditions caused by HIV is covered. It is not pre-existing, and all waiting periods are over (p47)."
+
+[[cover]]
+policy = "ab_activ_one"
+ask = "Tonsils removal for my 11 year old son, ENT surgeon advised in writing, 1 night and more than 24 hours in a registered hospital. Problem began last winter. Activ One MAX has been running 26 months, renewed on time. He has no other illness. Covered?"
+expect = "yes"
+why = "p10, 2: tonsillitis waits 24 months (p10, D.1.2.a), which are over. Hospitalization over 24 hours (p29, C.1.1 and note a)."
+
+[[cover]]
+policy = "ab_activ_one"
+ask = "Sleep doctor told me to buy a CPAP machine for my sleep apnoea, 45,000. I have Activ One Max for 3 years, no optional covers. Can I claim the machine?"
+expect = "no"
+why = "p13, D.2.4.c: devices used for the treatment of sleep apnea are excluded."
+
+[[cover]]
+policy = "ab_activ_one"
+ask = "Fibroids, planning myomectomy in January. I took Activ One Max 14 months ago, my first policy, and I chose no optional covers. The fibroids were seen 2 months ago. Will it be paid?"
+expect = "no"
+why = "p10, 3: fibroids wait 24 months (p10, D.1.2.a). 14 months are over and the shorter wait was not chosen (p35, C.13.1)."
+
+[[cover]]
+policy = "ab_activ_one"
+ask = "I have sugar since 2019 and told them when I took Activ One Max 5 months ago. Yesterday I was admitted because of very high sugar. My agent added some extra covers but I don't know which. Will this claim be paid?"
+expect = "depends"
+why = "p47: pre-existing diseases wait 3 years (p10, D.1.1.a), but the Chronic Care option removes that wait for diabetes. Whether it was taken is open."
+
+[[cover]]
+policy = "ab_activ_one"
+ask = "Surgeon says my appendix has to come out next week. Activ One is 15 months old. Is appendix surgery covered?"
+expect = "depends"
+why = "p11, 5: chronic appendicitis and an appendicular lump or abscess wait 24 months (p10, D.1.2.a), but acute appendicitis is not on the list. Which one it is, is missing."

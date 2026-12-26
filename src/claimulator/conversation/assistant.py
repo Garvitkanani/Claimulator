@@ -18,6 +18,7 @@ from claimulator.conversation.asks import ASKS, read_reply
 from claimulator.conversation.bill import BillLine, ReadBill, added_up, biggest, label, read_bill
 from claimulator.conversation.library import PROFILE_KEYS, Doc, Shelf, remembered
 from claimulator.conversation.session import Session, Turn
+from claimulator.conversation.telling import Told, by_rules, figures_in, tell, together
 from claimulator.conversation.understanding import Meaning
 from claimulator.knowledge.clauses import Clause
 from claimulator.knowledge.nature import Nature
@@ -57,6 +58,10 @@ TOPICS = (
 )  # fmt: skip
 
 
+# Parts of a bill that stay the same when the person corrects its total.
+_PARTS = frozenset({Head.ROOM, Head.ICU, Head.NON_MEDICAL, Head.AMBULANCE})
+
+
 class Chat:
     def __init__(
         self,
@@ -67,6 +72,8 @@ class Chat:
     ) -> None:
         self.model = model
         self.session = Session()
+        self._left_out: list[str] = []  # costs of this claim that came too early or too late
+        self._told: Told | None = None  # what the model read in the message at hand
         self._embedder = embedder
         self._save = save  # keeps values that the person confirmed
         self._bills: dict[str, ReadBill] = {}
@@ -135,7 +142,8 @@ class Chat:
         if session.asking and read.read_yes_no(message) is not None and len(message.split()) < 3:
             return _text(f"I did not get that. {ASKS[session.asking].text}")
         session.asking = None
-        message = read.completed(message, session.topic)
+        message = read.completed(read.in_english_units(message), session.topic)
+        self._told = None
         meaning = read.understand(
             message,
             policy=bool(policies),
@@ -146,6 +154,10 @@ class Chat:
         )
         if meaning.kind == "chat":
             return _text(HELLO)
+        if meaning.kind in ("ask", "cover", "claim", "compute") and self._tells_a_case(
+            message, meaning
+        ):
+            meaning = self._read_message(message, meaning, progress)
         remembered = self._remember(message)
         if session.mode and meaning.kind in ("ask", "cover", "claim", "compute"):
             same = meaning.treatment in (None, session.situation.treatment)
@@ -156,6 +168,50 @@ class Chat:
         if not meaning.again or len(turn.parts) > 1 or any(p.sources for p in turn.parts):
             session.last = turn
         return turn
+
+    def _tells_a_case(self, message: str, meaning: Meaning) -> bool:
+        """Whether the message holds figures about the person's own claim, or a treatment in words that our
+        list does not know. Only a checked policy can use them."""
+        if self.model is None or not any(d.verified for d in self.shelf.of(Nature.POLICY)):
+            return False
+        if read.is_another_benefit(message):
+            return False
+        if any(figure.kind == "money" for figure in figures_in(message)):
+            return bool(
+                self.session.mode == "claim"
+                or meaning.kind == "claim"
+                or read.may_be_a_claim(message)
+            )
+        return meaning.kind == "ask" and not meaning.treatment and read.asks_for_cover(message)
+
+    def _read_message(self, message: str, meaning: Meaning, progress: Progress) -> Meaning:
+        assert self.model  # noqa: S101
+        progress.tell("stage", "message")
+        earlier = self.session.topic if self.session.mode else ""
+        if not (told := tell(self.model, message, earlier, progress)):
+            return meaning
+        self._told = told = together(message, by_rules(message, self._stay_days()), told)
+        treatment = told.treatment or meaning.treatment
+        if (
+            self.session.mode == "claim"
+            and not told.total
+            and treatment in (None, self.session.situation.treatment)
+        ):
+            return replace(meaning, treatment=treatment)
+        if told.charges and told.wants != "other":
+            return replace(meaning, kind="claim", treatment=treatment)
+        if (
+            treatment
+            and not told.charges
+            and meaning.kind == "ask"
+            and read.asks_for_cover(message)
+        ):
+            return replace(meaning, kind="cover", treatment=treatment)
+        return replace(meaning, treatment=treatment)
+
+    def _facts_told(self, message: str) -> Told:
+        """What this message says, read by the model if it was asked, else by the rules."""
+        return self._told or by_rules(message, self._stay_days())
 
     def _answer(self, message: str, meaning: Meaning, progress: Progress) -> Turn:
         earlier = self._earlier(message) if meaning.kind != "write" else self.session.topic
@@ -278,30 +334,31 @@ class Chat:
         session = self.session
         if session.mode == "claim":
             charges, days = self._corrected(message)
-            figures = read.read_figures(message)
-            situation = read.read_situation(message)
-            time = read.read_time_covered(message)
+            told = self._facts_told(message)
+            figures: dict[str, Any] = dict(told.figures)
+            situation = told.situation
+            time = situation.get("days_covered") if self._told else read.read_time_covered(message)
             if time is None and not (charges or days or figures):  # "what if I had it for 5 years"
                 time = situation.get("days_covered")
             if time is not None:
                 figures["days_covered"] = time
             figures |= {fact: situation[fact] for fact in ("accident",) if fact in situation}
-            options = self._learn_options(message)
+            options = self._learn_options(told)
             for fact, value in figures.items():
                 session.learn(fact, value)
             if charges or days:
                 session.learn_bill(charges, days)
             return bool(charges or days or figures or options)
-        found = read.read_situation(message)
+        found = dict(self._facts_told(message).situation)
         if session.situation.exact_time:
             found.pop("days_covered", None)
         for fact, value in found.items():
             session.learn(fact, value)
         return bool(found)
 
-    def _learn_options(self, message: str) -> bool:
+    def _learn_options(self, told: Told) -> bool:
         """ "No co-pay, and I have Safeguard". A share that the policy itself prints stays."""
-        found = read.read_own_covers(message)
+        found = dict(told.options)
         rules = [doc.rules for doc in self.shelf.of(Nature.POLICY) if doc.rules]
         if any(r.term("copay").value.get("percent") for r in rules) and found.get("copay") == 0:
             del found["copay"]
@@ -313,7 +370,23 @@ class Chat:
         """New charges for the bill at hand. "No, the room was 6,000" is a price for one day again when
         the first one was, and "what if the bill was 12 lakh" is the new total."""
         money = self.session.money
-        charges, days = read.read_charges(message, self._stay_days())
+        told = self._facts_told(message)
+        charges, days = dict(told.charges), dict(told.days)
+        if told.instead and not self.session.daily and len(charges) == 1:
+            wrong, right = told.instead
+            ((head, _),) = charges.items()
+            head = next(
+                (h for h in (head, *money.charges) if money.charges.get(h, 0) >= wrong), head
+            )
+            return {head: max(0, money.charges.get(head, 0) - wrong) + right}, days
+        if self._told and told.total:  # a new whole bill. What we know of its parts stays.
+            kept = {h: v for h, v in money.charges.items() if h in _PARTS and h not in charges}
+            inside = sum(v for h, v in kept.items() if h is not Head.AMBULANCE)
+            if inside < charges.get(Head.OTHER, 0):
+                charges[Head.OTHER] -= inside
+                charges |= kept
+            self.session.money = replace(money, charges={})
+            return charges, days
         if read.names_a_daily_price(message):
             self.session.daily = True
         elif self.session.daily and not days:
@@ -344,20 +417,41 @@ class Chat:
         session = self.session
         if treatment and treatment != session.situation.treatment:
             session.new_case(treatment)
-        charges, days = read.read_charges(message, self._stay_days())
-        if not charges and (total := read.read_total(message)):
-            charges = {Head.OTHER: total}
+        told = self._facts_told(message)
+        charges, days = self._in_time(told), told.days
+        if not charges and told.total:
+            charges = {Head.OTHER: told.total}
         if charges or self.shelf.of(Nature.BILL):
             session.money = replace(session.money, charges={}, ward_days=None, icu_days=None)
         session.learn_bill(charges, days)
         session.daily = read.names_a_daily_price(message)
-        for fact, value in read.read_figures(message).items():
+        for fact, value in told.figures.items():
             session.learn(fact, value)
-        self._learn_options(message)
-        if "accident" in (situation := read.read_situation(message)):
-            session.learn("accident", situation["accident"])
-        if (days := read.read_time_covered(message)) is not None:
-            session.learn("days_covered", days)
+        self._learn_options(told)
+        if "accident" in told.situation:
+            session.learn("accident", told.situation["accident"])
+        time = told.situation.get("days_covered") if self._told else read.read_time_covered(message)
+        if time is not None:
+            session.learn("days_covered", time)
+
+    def _in_time(self, told: Told) -> dict[Head, int]:
+        """The charges without tests and medicines that came too long before or after the stay."""
+        charges = dict(told.charges)
+        self._left_out = []
+        policies = [doc for doc in self.shelf.of(Nature.POLICY) if doc.verified and doc.rules]
+        if len(policies) != 1:
+            return charges
+        rules = policies[0].rules
+        assert rules  # noqa: S101
+        for amount, side, days in told.outside:
+            term = rules.term("pre_days" if side == "before" else "post_days")
+            if term.known and days > int(term.value["days"]) + 3:
+                charges[Head.MEDICINES] = charges.get(Head.MEDICINES, 0) - amount
+                self._left_out.append(
+                    f"I left out {format_rupees(amount)}. The policy pays costs {side} the stay only within"
+                    f" {term.value['days']} days."
+                )
+        return {head: amount for head, amount in charges.items() if amount > 0}
 
     def _claim(self, policies: Sequence[Doc], progress: Progress) -> Turn:
         notes = []
@@ -365,6 +459,10 @@ class Chat:
             for doc in self.shelf.of(Nature.BILL):
                 notes += self._read_bill(doc, progress)
         turn = insurance.claim(policies, self.session)
+        if self._told and turn.estimates:
+            turn.notes.append(_what_i_read(self.session))
+        for text in self._left_out:
+            turn.add("text", text)
         turn.notes = notes + turn.notes
         return turn
 
@@ -880,3 +978,22 @@ def starters(docs: Sequence[Doc]) -> list[str]:
     if others or Nature.POLICY in kinds:
         out += ["Summarise it", "What should I watch out for?"]
     return list(dict.fromkeys(out))[:4]
+
+
+def _what_i_read(session: Session) -> str:
+    """The figures behind a claim, so that a misread one is seen."""
+    money, names = session.money, {Head.OTHER: "the rest of the bill", Head.ICU: "ICU"}
+    said = [
+        f"{names.get(head, head.value.replace('_', '-'))} {format_rupees(amount)}"
+        for head, amount in money.charges.items()
+        if amount
+    ]
+    if money.sum_insured:
+        said.append(f"cover {format_rupees(money.sum_insured)}")
+    if money.cover_used:
+        said.append(f"used earlier this year {format_rupees(money.cover_used)}")
+    if isinstance(money.deductible, int) and money.deductible:
+        said.append(f"deductible {format_rupees(money.deductible)}")
+    if session.situation.days_covered:
+        said.append(f"policy held for about {round(session.situation.days_covered / 30.44)} months")
+    return f"I read this from your message: {', '.join(said)}. Tell me if something is wrong."

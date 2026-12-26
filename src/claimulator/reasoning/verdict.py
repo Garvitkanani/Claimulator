@@ -99,7 +99,7 @@ def _waited(situation: Situation, months: int) -> State:
     """Whether a waiting period is over. A rounded "2 years" cannot prove exactly 24 months."""
     if situation.days_covered is None:
         return State.UNKNOWN
-    slack = 0.05 if situation.exact_time else 1.0
+    slack = 0.05 if situation.exact_time else 1.0 if months >= 12 else 0.5
     covered = _months(situation.days_covered)
     if covered >= months + slack:
         return State.PASS
@@ -286,6 +286,8 @@ def _existing(rules: PolicyRules, situation: Situation) -> Check:
     term = rules.term("pre_existing_wait")
     if situation.pre_existing is False:
         return Check(key, State.PASS, "It is not linked to a condition you already had.")
+    if situation.pre_existing is None and situation.accident:
+        return Check(key, State.PASS, "An accident is no condition that you already had.")
     if not term.known:
         return _not_stated(key, "the wait for existing conditions")
     months = int(term.value["months"])

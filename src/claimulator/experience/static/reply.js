@@ -13,6 +13,7 @@ const STAGES = {
   calculating: "Working out the figures",
   comparing: "Comparing",
   bill: "Reading the bill",
+  message: "Reading your message",
 };
 
 export function exchange(text) {

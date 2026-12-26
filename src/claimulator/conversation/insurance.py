@@ -16,10 +16,17 @@ from claimulator.conversation.asks import ASKS
 from claimulator.conversation.library import Doc
 from claimulator.conversation.session import Session, Turn
 from claimulator.knowledge.clauses import Clause, Kind
-from claimulator.knowledge.terms import OVERVIEW, Evidence, Treatment, treatments
+from claimulator.knowledge.terms import (
+    OVERVIEW,
+    Evidence,
+    PolicyRules,
+    Treatment,
+    limit_for,
+    treatments,
+)
 from claimulator.money import format_rupees, rupees
 from claimulator.reasoning.answer import Part
-from claimulator.reasoning.calculator import Settlement
+from claimulator.reasoning.calculator import Head, Settlement
 from claimulator.reasoning.claim import CAUSES, UNSURE, Estimate, Money, estimate, next_figure
 from claimulator.reasoning.verdict import Check, Outcome, State, Verdict, decide
 
@@ -165,6 +172,7 @@ def claim(docs: Sequence[Doc], session: Session) -> Turn:
     turn = Turn()
     treatment, accident = session.situation.treatment, session.situation.accident
     what = f" for {_called(treatments()[treatment])}" if treatment else ""
+    years = (session.situation.days_covered or 0) // 365
     cases: list[_Case] = []
     for doc in docs:
         assert doc.rules  # noqa: S101
@@ -180,6 +188,9 @@ def claim(docs: Sequence[Doc], session: Session) -> Turn:
                     " “room 6,000 a day for 4 days, surgeon 60,000, medicines 25,000”.",
                 )
                 return turn
+            if fact == "ward_days" and _within_the_limit(doc.rules, money):
+                money = replace(money, ward_days=1)  # the days change nothing then
+                continue
             if fact in ("ward_days", "icu_days"):
                 _ask(turn, session, fact)
                 return turn
@@ -187,7 +198,7 @@ def claim(docs: Sequence[Doc], session: Session) -> Turn:
         if not doc.verified and money.room_limit is None and not doc.rules.term("room_limit").known:
             money = replace(money, room_limit=UNSURE)
         try:
-            cases.append(_Case(doc, estimate(doc.rules, money, treatment, accident), money))
+            cases.append(_Case(doc, estimate(doc.rules, money, treatment, accident, years), money))
         except ValueError as error:
             turn.add("text", f"{doc.name}: {error}")
     if not cases:
@@ -253,6 +264,20 @@ def _more_cover(turn: Turn, case: _Case) -> None:
             " If you tell me the full amount you have, I use that.",
             proof,
         )
+
+
+def _within_the_limit(rules: PolicyRules, money: Money) -> bool:
+    """One day's room rent that the policy pays in full, inside a bill whose total is known."""
+    if not money.charges.get(Head.OTHER) or money.sum_insured is None:
+        return False
+    term = rules.term("room_limit")
+    if isinstance(money.room_limit, int):
+        cap = money.room_limit
+    elif term.known and term.value.get("kind") in ("tiers", "amount", "percent"):
+        cap = limit_for(term, money.sum_insured)
+    else:
+        return False
+    return cap is not None and money.charges.get(Head.ROOM, 0) <= cap
 
 
 def _too_early(doc: Doc, session: Session) -> Check | None:
