@@ -1013,3 +1013,15 @@ def test_a_full_payment_is_a_promise_unless_a_checked_fact_gives_the_figure() ->
     fact = replace(wait[0], fact="Room rent limit: up to ₹5,000 a day.")
     room = "What room rent is allowed?"
     assert check([1], "Yes, your policy allows ₹5,000 a day.", room, [fact]).in_words
+
+
+def test_nobody_knows_what_a_schedule_does_not_list() -> None:
+    room = sentences(
+        clause("Room rent is paid in full unless the schedule shows a limit.", kind=Kind.BENEFIT)
+    )
+    asked = "Is there a cap on room charges?"
+    text = "There is no cap on room charges, because your schedule does not list a limit."
+    assert not check([1], text, asked, room).in_words
+    assert check(
+        [1], "There is no cap unless your schedule does list a limit.", asked, room
+    ).in_words

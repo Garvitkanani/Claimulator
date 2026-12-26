@@ -662,7 +662,7 @@ _HAS_EXCEPTION = re.compile(  # "Except to the extent covered under Coverage 2(U
 # "because your schedule specifies ...", but not "unless your schedule specifies ..."
 _OWN_SCHEDULE = re.compile(
     r"(?:^|[.!?]\s)(?:(?!\b(?:if|unless|when|whether|until|where|as|whatever|what|depend\w*)\b)[^.!?])*?"
-    r"\byour (?:policy )?schedule (?:specif|show|say|list|state|mention)",
+    r"\byour (?:policy )?schedule (?:does not |doesn't )?(?:specif|show|say|list|state|mention)",
     re.IGNORECASE,
 )
 _HAPPENED = re.compile(
