@@ -217,3 +217,24 @@ quotes = [
   "of each modern treatment shall be 25% of Sum Insured",
   "Stem Cell Surgery (except Hematopoietic stem cells for bone marrow transplant for haematological conditions)",
 ]
+[limited.mental_illness]
+value = {}
+summary = "Paid only in a hospital with its own department for mental illness and under a psychiatrist. Counselling and psychotherapy without a hospital stay are not paid."
+quotes = [
+  "provided the treatment shall be undertaken at a Hospital with a specific department for Mental Illness, under a Medical Practitioner qualified as Psychiatrist",
+  "Any kind of Psychological counselling, cognitive/ family/ group/ behavior/ palliative therapy or other kinds of psychotherapy for which Hospitalisation is not necessary shall not be covered",
+]
+[limited.schizophrenia]
+value = {}
+summary = "Paid only in a hospital with its own department for mental illness and under a psychiatrist. Counselling and psychotherapy without a hospital stay are not paid."
+quotes = [
+  "provided the treatment shall be undertaken at a Hospital with a specific department for Mental Illness, under a Medical Practitioner qualified as Psychiatrist",
+  "Any kind of Psychological counselling, cognitive/ family/ group/ behavior/ palliative therapy or other kinds of psychotherapy for which Hospitalisation is not necessary shall not be covered",
+]
+[limited.mood_disorder]
+value = {}
+summary = "Paid only in a hospital with its own department for mental illness and under a psychiatrist. Counselling and psychotherapy without a hospital stay are not paid."
+quotes = [
+  "provided the treatment shall be undertaken at a Hospital with a specific department for Mental Illness, under a Medical Practitioner qualified as Psychiatrist",
+  "Any kind of Psychological counselling, cognitive/ family/ group/ behavior/ palliative therapy or other kinds of psychotherapy for which Hospitalisation is not necessary shall not be covered",
+]

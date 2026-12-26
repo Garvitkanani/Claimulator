@@ -1086,6 +1086,10 @@ def test_a_room_limit_from_the_schedule_is_read(message, limit):
         ("She had a fall in the bathroom", True),
         ("After a fall in platelets he was admitted", None),
         ("He had a fall of blood pressure", None),
+        ("After a fall in the platelet count she was admitted", None),
+        ("He had a fall in the blood pressure", None),
+        ("He had a fall in his sugar level", None),
+        ("She had a fall in her kitchen", True),
         ("Is hair fall treatment covered?", None),
     ],
 )

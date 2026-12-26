@@ -409,11 +409,8 @@ def _in_words(key: str, result: Estimate) -> str:
                 " off the whole claim."
             )
         case "head_limit":
-            most = [
-                f"{format_rupees(cap)} for {name}"
-                for name, heads, cap in case.head_caps
-                if sum(case.bill[head] for head in heads) > cap
-            ]
+            above = [c for c in case.head_caps if sum(case.bill[head] for head in c[1]) > c[2]]
+            most = [f"{format_rupees(cap)} for {name}" for name, _, cap in above or case.head_caps]
             return f"Limits for each kind of cost: the policy pays at most {' and '.join(most)}."
         case "deductible":
             return f"Deductible: you pay the first {format_rupees(case.deductible)} yourself."

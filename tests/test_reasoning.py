@@ -333,7 +333,10 @@ def test_a_bill_without_parts_is_a_range_when_each_part_has_a_limit():
     rules = _pack("national_mediclaim")[1]
     money = Money({Head.OTHER: R(260_000)}, sum_insured=R(400_000), copay=0)
     result = estimate(rules, money)
-    assert result.text == "₹2,00,000 to ₹2,60,000"
+    assert result.text == "₹1,00,000 to ₹2,60,000"  # it may all be the surgeon's fee
+    small = replace(money, charges={Head.OTHER: R(190_000)})
+    assert estimate(rules, small).text == "₹1,00,000 to ₹1,90,000"
+    assert estimate(rules, replace(money, charges={Head.OTHER: R(90_000)})).text == "₹90,000"
     assert [c.key for c in result.simulation.causes] == ["parts"]
 
 

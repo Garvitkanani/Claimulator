@@ -10,7 +10,7 @@ expected answer and every grade was written and checked by AI, not by an insuran
 - **Claims told in free words work far more often.** Of 35 new claims, 13 got the exact amount and 5 a range around it. The
   version before got 1 and 0. But 5 of the 35 amounts were too high.
 - **Coverage verdicts come from code.** On 42 new questions 22 were right, 9 too careful and none wrong. The version before
-  had 3 right and 2 wrong. All 193 known scenarios are right too, but some were written from mistakes that we had
+  had 3 right and 2 wrong. All 194 known scenarios are right too, but some were written from mistakes that we had
   just fixed, so they are a safety net and not an independent measurement.
 - **Written answers about policies that nobody has checked did not get better.** In the fourth blind test 29 of 60 were
   correct and 18 wrong, against 28 and 15 before. We took back what had caused this.
@@ -74,19 +74,22 @@ No run of any version gave a false "Yes" on cover.
 ## Two more checked policies, 26 December 2026
 
 Bajaj Health Guard and National Mediclaim have checked rule packs now. Both files come from the insurers' own sites. AI wrote each
-pack and then read the policy a second time, from the document to the pack. **No blind test covers these two policies yet.** All
+pack, then went through every exclusion, limit and waiting list again, from the document to the pack. That found one gap: National pays for
+mental illness only in a hospital with a department for it. **No blind test covers these two policies yet.** All
 figures below come from the same work as the packs, so they show that the packs do what was intended, and not how often they are
 right on new messages.
 
 | Check | Result |
 |---|---|
-| Cover scenarios, expected result written from the policy first | 62 of 62 |
-| Claims, expected amount written from the policy first | 10 of 11 exact at once. Now 12 of 12, one of them added with a repair |
+| Cover scenarios, expected result written from the policy first | 63 of 63, one of them added after the second reading |
+| Claims, expected amount written from the policy first | 9 of 11 exact at once. Now 12 of 12, one of them added with a repair |
 | 25 questions from earlier tests, wrong answers | 4 before the packs, 1 now |
 | ... withheld | 0 before, 1 now |
 | Three sets of claims about the other seven policies, by rules alone | the same as before |
 
-The one claim that was wrong at once promised too much: "my room limit is 5,000 a day" was not read. The 25 answers were graded
+Both claims that were wrong at once promised too much. "My room limit is 5,000 a day" was not read. And for a bill of
+₹2,60,000 without parts, the lowest amount left out that all of it could be doctors' fees. A review found the second one, because the expected
+amount had the same mistake. The 25 answers were graded
 by the AI that wrote the packs, and it knew which version wrote which answer.
 
 What we know is still wrong or missing in these two:
@@ -97,6 +100,8 @@ What we know is still wrong or missing in these two:
   exclusion for professionals.
 - Two answers about National have the right result with a wrong reason. They name a waiting period for treatment at home and for teeth
   after an accident, and the policy has none there.
+- "5 days in a 4,500 room" and "room 5,000 x 6" were not read as a price for each day. The app then asks for the number of days in
+  place of an amount. This holds for every policy.
 - The app does not use the plan that a person names, such as Silver. It gives a range or the lower limit, and says so.
 - The share for treatment in a dearer zone (Health Guard) is named beside the amount and not taken off.
 

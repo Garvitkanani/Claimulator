@@ -178,17 +178,23 @@ def _lowest_plan(rules: PolicyRules, money: Money, case: Case) -> list[Unknown]:
 
 
 def _parts(case: Case) -> list[Unknown]:
-    """ "The rest of the bill" may hold every kind of cost that nobody named, each with its own limit."""
+    """ "The rest of the bill" may be one kind of cost that nobody named, such as the surgeon, or all of
+    them. Each kind has its own limit, so the lowest amount has all of it under the smallest one."""
     caps, charges = case.head_caps, case.bill.charges
     if not caps or not charges.get(Head.OTHER):
         return []
+    rest = frozenset({Head.OTHER})
     open_ = [c for c in caps if Head.OTHER in c[1] or not any(charges.get(h) for h in c[1])]
     heads = frozenset[Head]().union(*(c[1] for c in open_))
     together = (
         *(c for c in caps if c not in open_),
         ("the rest of the bill", heads, sum(c[2] for c in open_)),
     )
-    return [Unknown("parts", {"one kind": {}, "every kind": {"head_caps": together}})]
+    options: dict[str, dict[str, Any]] = {"every kind": {"head_caps": together}}
+    for kind in caps:
+        moved = tuple((c[0], c[1] | rest if c is kind else c[1] - rest, c[2]) for c in caps)
+        options[kind[0]] = {"head_caps": moved}
+    return [Unknown("parts", options)]
 
 
 def _icu_cap(term: Term, money: Money) -> int | None:

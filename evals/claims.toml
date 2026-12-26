@@ -400,6 +400,6 @@ why = "40000+100000+60000 = 200000. 200000*90/100 = 180000."
 [[claim]]
 policy = "national_mediclaim"
 say = ["My cover is 4 lakh. My total hospital bill is 2,60,000 for dengue, 6 days. How much will I get?"]
-low = "200000"
+low = "100000"
 high = "260000"
-why = "Nobody said how much of the bill is for the room or for doctors. Other costs alone: at most 50% = 200000. Spread over all three kinds: 260000."
+why = "Nobody said how much of the bill is for the room or for doctors. If all of it were doctors' fees: at most 25% = 100000. Spread over all three kinds: 260000. Was 200000 to 260000 before the review."

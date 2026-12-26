@@ -215,6 +215,7 @@ cases = [
   ["slipped_disc", 500, false, false, "full", "U"],     # only surgery is named
   ["slipped_disc", 300, true, false, "full", "C"],      # "unless arising from accident"
   ["ulcer", 300, false, false, "full", "C"],            # on no list
+  ["mood_disorder", 300, false, false, "full", "U"],    # 3.9.4: only in a hospital with a department for mental illness
   ["joint_replacement", 900, false, false, "full", "N"], # 4.2 f iv
   ["joint_replacement", 300, true, false, "full", "C"], # "unless necessitated due to an accident"
   ["osteoporosis", 900, false, false, "full", "N"],
