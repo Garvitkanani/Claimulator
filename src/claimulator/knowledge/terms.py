@@ -201,6 +201,10 @@ def checked_facts(
 
 
 def _in_rupees(term: Term, sum_insured: int | None) -> str:
+    needed = int(term.value.get("from", 0)) * 100
+    if sum_insured is not None and sum_insured < needed:
+        given, least = format_rupees(sum_insured), format_rupees(needed)
+        return f"none with a sum insured of {given}. It needs at least {least}."
     if sum_insured is None or term.value.get("kind") not in ("percent", "tiers"):
         return term.summary
     try:

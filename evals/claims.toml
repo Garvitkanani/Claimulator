@@ -343,6 +343,12 @@ high = "135000"
 why = "5000*5 = 25000. Surgeon 80000*5000/8000 = 50000. Medicines and tests in full. 25000+50000+30000 = 105000. In a hospital with one price for every room 25000+80000+30000 = 135000."
 [[claim]]
 policy = "bajaj_health_guard"
+say = ["My cover is 3 lakh. Room 4,500 a day for 5 days for dengue, doctor 25,500, medicines 18,000. How much will the policy pay?"]
+low = "50000"
+high = "66000"
+why = "Silver: 1% of 300000 = 3000 a day. 15000 + 25500*3000/4500 + 18000 = 50000. Gold and Platinum in a single private room: 22500+25500+18000 = 66000."
+[[claim]]
+policy = "bajaj_health_guard"
 say = ["My cover is 4 lakh. The bill for my cataract surgery on one eye: surgeon 95,000. How much will the policy pay?"]
 low = "80000"
 high = "80000"

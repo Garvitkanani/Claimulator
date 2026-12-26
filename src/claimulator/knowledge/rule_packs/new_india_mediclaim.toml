@@ -69,7 +69,7 @@ value = { text = "25% a year", yearly = 25, most = 50 }
 summary = "Cover grows by 25% for each year without a claim, up to the limit in the bonus table."
 quotes = ["The Sum Insured under Policy shall be increased by 25% at each renewal in respect of each claim free year of insurance"]
 [terms.restore]
-value = { text = "Once a year" }
+value = { text = "Once a year", from = 500000 }
 summary = "From ₹5 lakh, a used-up sum insured is refilled once a year for a different illness."
 quotes = ["Such Reinstatement of Sum Insured shall be effected only where the Sum Insured is Rs. 5 Lakhs or more"]
 [terms.initial_wait]

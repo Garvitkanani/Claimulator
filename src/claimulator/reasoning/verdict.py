@@ -222,7 +222,9 @@ def _listed_wait(rules: PolicyRules, treatment: Treatment | None, situation: Sit
             text = f"The {time} waiting list may include this treatment. The wording is not clear."
             return Check(key, State.UNKNOWN, text, proof)
         if not rule.accident_exempt:
-            text = f"This treatment is covered only after {time}. The policy names no exception for an accident."
+            text = f"This treatment is covered only after {time}."
+            if not treatment.exclusion:  # nobody asks whether an accident caused a birth
+                text += " The policy names no exception for an accident."
             return Check(key, State.UNKNOWN if situation.accident else State.FAIL, text, proof)
         if situation.accident is None:
             text = f"This treatment has a wait of {time}, and yours is not over. Only an accident changes that."

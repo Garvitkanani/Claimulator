@@ -164,6 +164,19 @@ def _head_caps(
     )
 
 
+def _lowest_plan(rules: PolicyRules, money: Money, case: Case) -> list[Unknown]:
+    """Plans of one policy pay different rooms. While the plan is open, the strictest one counts too."""
+    least = rules.term("room_limit").value.get("least_percent")
+    if not least or money.room_limit not in (None, UNSURE) or not money.sum_insured:
+        return []
+    strictest = {"ward_cap": money.sum_insured * int(least) // 100}
+    return (
+        [Unknown("plan_room", {"any room": {}, "lowest plan": strictest})]
+        if not case.ward_cap
+        else []
+    )
+
+
 def _parts(case: Case) -> list[Unknown]:
     """ "The rest of the bill" may hold every kind of cost that nobody named, each with its own limit."""
     caps, charges = case.head_caps, case.bill.charges
@@ -260,7 +273,7 @@ def estimate(
     if more := _more_cover(rules, money, years):
         grown = {"cover_left": base.cover_left + more}
         unknowns.append(Unknown("more_cover", {"no": {}, "yes": grown}))
-    unknowns += _parts(base)
+    unknowns += _parts(base) + _lowest_plan(rules, money, base)
     notes += _assumed(money)
     if own_share := _own_share(rules, money):
         notes.append(own_share)
@@ -385,6 +398,7 @@ def _proof(rules: PolicyRules, sublimit: Any) -> dict[str, tuple[Evidence, ...]]
 CAUSES = {
     "penalty": "whether this policy cuts other charges when the room costs more than the limit",
     "same_price": "whether the hospital charges the same price in every room",
+    "plan_room": "which room your plan pays",
     "parts": "how much of the bill is for the room, for doctors and for other costs",
     "extras_covered": "whether your plan pays for non-medical items",
     "zone_copay": "whether the zone co-payment applies",

@@ -46,8 +46,8 @@ quotes = [
   "Up to 10% of Basic Sum Insured (excluding Cumulative Bonus, if any) of base Policy",
 ]
 [terms.organ_donor]
-value = { covered = true }
-summary = "Paid: when you receive an organ, the policy pays the donor's hospital costs for removing it. The donor's costs before and after that, complications, and the organ itself are left out."
+value = { text = "Only the stay for removing the organ" }
+summary = "When you receive an organ, the policy pays the donor's hospital stay for removing it, and nothing else for the donor: no costs before or after the stay, no complications and not the organ itself."
 quotes = [
   "The Company shall indemnify the Medical Expenses incurred in respect of an organ donor’s Hospitalisation during the Policy Period for harvesting of the organ donated to an Insured Person",
   "Any medical treatment or complication in respect of the donor, consequent to harvesting",
@@ -59,11 +59,11 @@ quotes = ["admission in a Hospital for a minimum period of twenty four consecuti
 [terms.pre_days]
 value = { days = 45 }
 summary = "Costs in the 45 days before admission."
-quotes = ["Up to forty five (45) days immediately before the Insured Person is Hospitalised"]
+quotes = ["Pre hospitalisation - 45 days immediately before hospitalisation"]
 [terms.post_days]
 value = { days = 60 }
 summary = "Costs in the 60 days after discharge."
-quotes = ["Up to sixty (60) days immediately after the Insured Person is discharged"]
+quotes = ["Post hospitalisation - 60 days immediately after discharge"]
 [terms.ambulance]
 value = { kind = "percent", percent = 1, max = 2000 }
 summary = "1% of the sum insured, at most ₹2,000 a year for each person, in an emergency and only if the hospital claim is paid."
@@ -73,8 +73,8 @@ value = { text = "5% a year, up to 50%", yearly = 5, most = 50 }
 summary = "5% more for each year without a claim, up to 50%. A year with a claim takes 5% away again."
 quotes = ["Cumulative Bonus (CB) at the rate of 5% of the Basic Sum Insured of the expiring Policy"]
 [terms.restore]
-value = { text = "Once a year from ₹6 lakh, for another illness" }
-summary = "From a basic sum insured of ₹6 lakh, a used-up cover is refilled once a year, only for a later hospital stay and only for a different illness."
+value = { text = "Once a year from ₹6 lakh, for another illness", from = 600000 }
+summary = "Only with a basic sum insured of ₹6 lakh or more: a used-up cover is refilled once a year, for a later hospital stay and a different illness."
 quotes = [
   "For Insured Persons with Basic Sum Insured of ₹ 6 lacs and above",
   "Any Illness/ Injury for which a claim has been admitted or paid under the Policy prior to such reinstatement, shall not be considered under the Reinstated Basic Sum Insured",

@@ -1077,3 +1077,17 @@ def test_treatments_in_everyday_words(message, treatment):
 )
 def test_a_room_limit_from_the_schedule_is_read(message, limit):
     assert read.read_own_covers(message).get("room_limit") == limit
+
+
+@pytest.mark.parametrize(
+    ("message", "accident"),
+    [
+        ("Hip replacement after a fall, my policy is 14 months old", True),
+        ("She had a fall in the bathroom", True),
+        ("After a fall in platelets he was admitted", None),
+        ("He had a fall of blood pressure", None),
+        ("Is hair fall treatment covered?", None),
+    ],
+)
+def test_a_fall_is_an_accident(message, accident):
+    assert read.read_situation(message).get("accident") is accident

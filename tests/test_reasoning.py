@@ -337,6 +337,27 @@ def test_a_bill_without_parts_is_a_range_when_each_part_has_a_limit():
     assert [c.key for c in result.simulation.causes] == ["parts"]
 
 
+def test_an_unknown_plan_gives_a_range_from_its_strictest_room_limit():
+    """Health Guard Silver pays 1% of the cover a day, and the other plans pay more."""
+    rules = _pack("bajaj_health_guard")[1]
+    bill = {Head.ROOM: R(22_500), Head.DOCTOR: R(25_500), Head.MEDICINES: R(18_000)}
+    money = Money(bill, 5, sum_insured=R(300_000), copay=0, deductible=0)
+    assert estimate(rules, money).text == "₹50,000 to ₹66,000"  # 15,000 + 17,000 + 18,000
+    assert estimate(rules, replace(money, room_limit="none")).text == "₹66,000"
+    assert estimate(rules, replace(money, sum_insured=R(500_000))).text == "₹66,000"
+
+
+def test_a_refill_that_needs_a_larger_cover_is_not_promised():
+    rules = _pack("national_mediclaim")[1]
+    ask = "Will the cover be filled again?"
+    small = [text for text, _ in checked_facts(rules, ask, R(500_000)) if "Refill" in text]
+    assert small == [
+        "Refill of cover: none with a sum insured of ₹5,00,000. It needs at least ₹6,00,000."
+    ]
+    large = [text for text, _ in checked_facts(rules, ask, R(600_000)) if "Refill" in text]
+    assert "once a year" in large[0]
+
+
 def test_a_chosen_copay_does_not_apply_where_the_treatment_has_its_own_limit():
     rules = _pack("bajaj_health_guard")[1]
     money = Money({Head.DOCTOR: R(140_000)}, sum_insured=R(1_000_000), copay=20, deductible=0)

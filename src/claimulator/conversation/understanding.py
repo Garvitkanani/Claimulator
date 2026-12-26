@@ -1057,7 +1057,8 @@ _NONE_BEFORE = re.compile(
     re.I,
 )
 _ACCIDENT = re.compile(
-    r"\b(?:accident|fell(?! (?:ill|sick))|falling (?:off|from|down)|crash(?:ed)?|collision|hit by|slipped(?! dis[ck])"
+    r"\b(?:accident|fell(?! (?:ill|sick))|falling (?:off|from|down)"
+    r"|(?:after|had|from|due to|because of) an? (?:bad |nasty )?fall(?! (?:in|of)\b(?! the))|crash(?:ed)?|collision|hit by|slipped(?! dis[ck])"
     r"|tripped|skidded|knocked down|(?:tyre|pipe|cylinder|cooker|boiler|geyser|crackers?) (?:has |had )?burst|exploded|explosion|electric shock|bitten|(?:snake|dog) ?bite|hit (?:our|my|his|her) (?:car|bike|scooter|auto))\b",
     re.I,
 )
