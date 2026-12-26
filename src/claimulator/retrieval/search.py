@@ -19,6 +19,11 @@ from claimulator.knowledge.terms import treatments
 from claimulator.retrieval.encoders import Embedder
 
 RANK_OFFSET = 5  # small, so the top of each list counts most; see docs/adr/0003-retrieval.md
+FIGURE = 0.025  # for a clause that holds an amount for the very thing that was asked about
+_HOW_MUCH = re.compile(
+    r"\b(?:how much|most|maximum|limits?|get back|pay|what (?:will|do|can) i get)\b", re.IGNORECASE
+)
+_MONEY = re.compile(r"(?:₹|rs\.?|inr)\s*\d|\d\s*%")
 MEANING = 0.6  # keywords with the word list are right more often than the meaning model
 
 ABROAD = r"abroad|overseas|foreign|outside india|another country|\b(?:usa|uk|america|london|dubai|singapore|nepal|bangkok|thailand)\b"
@@ -174,7 +179,20 @@ class ClauseIndex:
         for ranking, trust in ranked:
             for rank, clause_id in enumerate(ranking):
                 scores[clause_id] = scores.get(clause_id, 0.0) + trust / (RANK_OFFSET + rank)
+        for clause_id in self._with_a_figure(question):
+            scores[clause_id] = scores.get(clause_id, 0.0) + FIGURE
         return {i: score * _weight(self.clauses[i], question) for i, score in scores.items()}
+
+    def _with_a_figure(self, question: str) -> Iterator[int]:
+        """ "How much for the ambulance?" needs the row with the ambulance and its limit. It counts for
+        each word of the question that few clauses hold."""
+        if not _HOW_MUCH.search(question):
+            return
+        texts = [clause.text.lower() for clause in self.clauses]
+        for word in search_words(question):
+            have = [n for n, text in enumerate(texts) if len(word) > 4 and _has(text, word)]
+            if len(have) <= 12:
+                yield from (n for n in have if _MONEY.search(texts[n]))
 
     def with_links(self, hits: Sequence[Hit], limit: int = 4) -> list[Hit]:
         """Add clauses that the strongest hits point to, and definitions of the terms they use."""

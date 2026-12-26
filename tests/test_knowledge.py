@@ -181,3 +181,11 @@ def test_the_sections_of_a_law_count_on_through_its_chapters():
     assert "a photo" in by_label["4"].text
     staying = next(c for c in clauses if "as section 5 provides" in c.text)
     assert staying.links == (by_label["5"].id,)
+
+
+def test_a_question_about_an_amount_finds_the_row_with_the_figure():
+    rows = [f"{n}. Rule {n}\nThe ambulance rules number {n} apply to a claim." for n in range(1, 9)]
+    rows.append("9. Table\nService | Limit\nAmbulance charges | Rs. 1,000 for each illness")
+    index = ClauseIndex(cut(document("\n".join(rows))))
+    best = index.search("How much do I get for the ambulance?", 1)[0]
+    assert "1,000" in best.clause.text
