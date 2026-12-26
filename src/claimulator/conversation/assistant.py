@@ -557,7 +557,9 @@ class Chat:
         subject = message if find_treatment(message) else earlier  # "What is the limit for it?"
         insured = self._sum_insured(message)
         person = Person()
-        if insurance := [doc for doc in docs if doc.nature is Nature.POLICY]:
+        # In a policy that nobody has checked, our remarks made the model bolder and not more right.
+        insurance = [doc for doc in docs if doc.nature is Nature.POLICY]
+        if insurance and all(doc.verified for doc in insurance):
             person = read_person(
                 message, (c for doc in insurance for c in self.shelf.clauses(doc)), insured
             )

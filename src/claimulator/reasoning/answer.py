@@ -506,9 +506,8 @@ def check(
 
     asks_limit = _OPEN.search(question) or re.search(r"\blimit\b", question, re.IGNORECASE)
     asks_limit = asks_limit and not _CLOSED.search(question)
-    if (
-        asks_limit and said and _MOST.search(question)
-    ):  # "Which limit?" - "Yes, it is ₹5,000." This yes promises nothing
+    if asks_limit and said and _MOST.search(question):
+        # "Which limit?" - "Yes, it is ₹5,000." This yes promises nothing.
         text = _START.sub(lambda m: m[1].upper(), text)
     problem = (
         too_high(text, quotes, sum_insured)
@@ -551,15 +550,12 @@ def _false_promise(
     asks_cover = _ASKS_COVER.search(f"{earlier} {question}")
     if not (_PROMISE.search(text) or (_YES.match(text) and asks_cover)):
         return ""
-    if _NO.match(text) and asks_cover and not re.search(r"\bexclu", question, re.IGNORECASE):
-        return ""  # "No. Only the Diamond plan pays for this."
     kinds = {p.clause.kind for p in proof}
     if not (_HAPPENED.search(question) and _meets_exception(text, quotes)):
         limited = kinds & _LIMITS_COVER or any(
             _NEGATIVE.search(_COUNT.sub(" ", p.fact or p.quote)) for p in proof
         )
-        asks_most = _MOST.search(question) and not _CLOSED.search(question)
-        if limited and not asks_most and not _LIMITED.search(text):
+        if limited and not _LIMITED.search(text):
             return "It promises cover without the policy's condition."
         # One exclusion that does not apply leaves all others open: "Dengue is new, so yes."
         denies = _NO.match(text) or _REFUSAL.search(text)
