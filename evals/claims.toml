@@ -320,3 +320,9 @@ say = ["My cover is 10 lakh. My schedule shows no deductible, no co-payment and 
 low = "320000"
 high = "320000"
 why = "10000+60000 = 70000. Air ambulance (4.1.2): at most 250000. 70000+250000 = 320000. Was 470000 before the second reading."
+[[claim]]
+policy = "arogya_digit"
+say = ["My cover is 5 lakh. Hernia surgery after 3 years with this policy: room 5,000 a day for 3 days, surgeon 60,000, medicines 20,000, ambulance 3,000. How much will the policy pay?"]
+low = "(5000*3 + 60000 + 20000 + 2000) * 95/100"
+high = "(5000*3 + 60000 + 20000 + 2000) * 95/100"
+why = "the 3 of 3 years is no charge, and the ambulance is paid up to 2,000"

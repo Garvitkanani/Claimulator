@@ -434,7 +434,8 @@ def read_charges(
     waiting: Head | None = None  # the "gloves" of "gloves and masks 5,000"
     named = 0
     other = False  # the "total" of "total: 48,000"
-    for part in _CHARGE_ENDS.split(message):
+    for whole in _CHARGE_ENDS.split(message):
+        part = _TIMES.sub("", whole)  # the 3 of "hernia surgery after 3 years" is no price
         head = next(
             (h for h, words in _HEAD_WORDS.items() if re.search(rf"\b(?:{words})", part, re.I)),
             None,
@@ -466,6 +467,7 @@ def read_charges(
     return charges, days
 
 
+_TIMES = re.compile(r"\b\d+(?:\.\d+)?[\s-]*(?:years?|yrs?|months?|weeks?)\b", re.I)
 _TOTAL = re.compile(r"\btotal\b", re.I)
 _NO_MONEY = re.compile(  # "I am 65", "admitted on 12 March 2026"
     r"\b(?:years?|months?|weeks?|old|aged?|ago|years'?)\b|\bam \d|\bis \d{1,2}\b(?!,)"

@@ -764,6 +764,8 @@ def test_the_sum_insured_in_a_sentence(message, expected):
         ("Surgeon 30,000, medicines 10,000. Deductible: 25,000", 40_000),
         ("Surgeon 30,000, medicines 10,000, admitted on 12 March 2026", 40_000),
         ("Surgeon 30,000, medicines 10,000, scan 5,000", 45_000),
+        ("Hernia surgery after 3 years with this policy: surgeon 30,000", 30_000),
+        ("Knee surgery 2 months ago cost 90,000", 90_000),
     ],
 )
 def test_a_total_an_age_or_a_date_is_no_charge(message, charges):
