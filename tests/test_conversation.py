@@ -3,6 +3,7 @@
 from datetime import date, timedelta
 
 import pytest
+from evals.run import claim_cases, worth
 from tests.helpers import Scripted, doc, pdf, photo, policy, sample
 
 from claimulator import dates
@@ -115,6 +116,44 @@ def test_charges_are_read_from_words():
         Head.NON_MEDICAL: R(5_000),
     }  # fmt: skip
     assert days == {Head.ROOM: 5}
+
+
+@pytest.mark.parametrize("case", claim_cases(), ids=lambda case: case["say"][-1][:60])
+def test_a_claim_in_plain_words_gets_the_amount_worked_out_by_hand(case):
+    talk = chat(case["policy"])
+    turn = [talk.say(message) for message in case["say"]][-1]
+    (result,) = turn.estimates
+    paid = [result.simulation.low.insurer, result.simulation.high.insurer]
+    assert paid == [worth(case["low"]), worth(case["high"])]
+
+
+@pytest.mark.parametrize(
+    ("message", "expected"),
+    [
+        ("4 lakh of my cover is already used", {"cover_used": R(400_000)}),
+        ("we have used up 50,000 this year", {"cover_used": R(50_000)}),
+        ("only 1 lakh is left", {"cover_left": R(100_000)}),
+        ("I claimed 2 lakh last year", {}),
+        ("How much have I used?", {}),
+    ],
+)
+def test_used_cover_is_read_from_words(message, expected):
+    assert read.read_figures(message) == expected
+
+
+@pytest.mark.parametrize(
+    ("message", "expected"),
+    [
+        ("gloves and masks 5,000", {Head.NON_MEDICAL: R(5_000)}),
+        ("room 5,000 x 4 days", {Head.ROOM: R(20_000)}),
+        ("room 4,000 a day for 2 days, physio 900", {Head.ROOM: R(8_000), Head.OTHER: R(900)}),
+        ("my room limit is 4,000, surgeon 9,000", {Head.DOCTOR: R(9_000)}),
+        ("total bill 90,000: surgeon 90,000", {Head.DOCTOR: R(90_000)}),
+        ("surgeon 9,000 and I paid an advance of 5,000", {Head.DOCTOR: R(9_000)}),
+    ],
+)
+def test_no_charge_is_lost_or_invented(message, expected):
+    assert read.read_charges(message)[0] == expected
 
 
 def test_a_coverage_question_gets_its_conditions_at_once_and_ends_covered():

@@ -34,6 +34,7 @@ dev = [
     "hypothesis>=6.179",
     "ruff>=0.17",
     "pyright>=1.1.414",
+    "pytest-xdist>=3.9.0",
 ]
 
 [build-system]
@@ -46,7 +47,7 @@ packages = ["src/claimulator"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["."]
-addopts = "-q --strict-markers -m 'not model'"
+addopts = "-q --strict-markers -m 'not model' -n 6 --dist loadfile"
 markers = [
     "corpus: needs the public policy PDFs in var/corpus",
     "model: needs downloaded model weights and a running llama-server",

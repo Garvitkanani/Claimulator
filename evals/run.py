@@ -1,6 +1,7 @@
 """Measure retrieval, answers and calculations on real policies.
 
 uv run python -m evals.run retrieval
+uv run python -m evals.run claims
 uv run python -m evals.run answers --split opened --name before
 uv run python -m evals.run sheet before.jsonl after.jsonl
 """
@@ -14,6 +15,7 @@ import time
 import tomllib
 from collections import Counter, defaultdict
 from dataclasses import dataclass, field
+from fractions import Fraction
 from functools import cache
 from hashlib import sha256
 from importlib import import_module
@@ -33,6 +35,7 @@ from claimulator.documents.matching import find_quote
 from claimulator.documents.model import Document
 from claimulator.knowledge import packs
 from claimulator.knowledge.clauses import Clause
+from claimulator.money import round_paise
 from claimulator.reasoning.answer import NOT_FOUND, WORDS_ONLY, numbers_in
 from claimulator.reasoning.runtime import LocalModel
 from claimulator.reasoning.verdict import Situation, decide
@@ -303,11 +306,46 @@ def verdicts(split: str, policy: str | None) -> None:
     print(f"{dict(tally)} of {sum(tally.values())}")
 
 
+def claim_cases() -> list[dict[str, Any]]:
+    return tomllib.loads((HERE / "claims.toml").read_text("utf-8"))["claim"]
+
+
+def claims() -> None:
+    """Whole chats that end in a claim, against amounts worked out apart from our calculator."""
+    tally: Counter[str] = Counter()
+    key = claim_cases()
+    for case in key:
+        document = read(case["policy"])
+        document.id = case["policy"]
+        chat = Chat([understand(document, case["policy"])], None)
+        turns = [chat.say(message) for message in case["say"]]
+        expected = [worth(case["low"]), worth(case["high"])]
+        found = [turn.estimates[0].simulation for turn in turns[-1:] if turn.estimates]
+        got = [paise for s in found for paise in (s.low.insurer, s.high.insurer)]
+        grade = "exact" if got == expected else "none" if not got else "WRONG"
+        if got and got[1] > expected[1]:
+            grade = "PROMISES TOO MUCH"
+        tally[grade] += 1
+        if grade != "exact":
+            shown = [paise / 100 for paise in (*got, *expected)]
+            print(f"[{grade}] {case['policy']}: {case['say'][-1]}\n    got, expected: {shown}")
+    print(f"{dict(tally)} of {len(key)}")
+
+
+def worth(sum_in_rupees: str) -> int:
+    """ "(5000*4 + 20000) * 95/100" in paise. Exact, and only figures and signs are allowed."""
+    if not re.fullmatch(r"[\d\s()+*/.-]+", sum_in_rupees):
+        raise ValueError(f"not a sum: {sum_in_rupees}")
+    exact = eval(re.sub(r"\d+", r"Fraction(\g<0>)", sum_in_rupees), {"Fraction": Fraction})  # noqa: S307
+    return round_paise(exact * 100)
+
+
 def main() -> None:
     sys.stdout.reconfigure(encoding="utf-8")  # type: ignore[union-attr]
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
-        "what", choices=["retrieval", "answers", "verdicts", "sheet", "followups", "documents"]
+        "what",
+        choices=["retrieval", "answers", "verdicts", "claims", "sheet", "followups", "documents"],
     )
     parser.add_argument("files", nargs="*", type=Path, help="for sheet: the old and the new run")
     parser.add_argument("--policy")
@@ -321,8 +359,8 @@ def main() -> None:
         documents(args.name)
     elif args.what == "sheet":
         sheet(*args.files)
-    elif args.what == "followups":
-        followups()
+    elif args.what in ("followups", "claims"):
+        {"followups": followups, "claims": claims}[args.what]()
     else:
         {"retrieval": retrieval, "verdicts": verdicts}[args.what](args.split, args.policy)
     print(f"{time.time() - started:.0f} s")

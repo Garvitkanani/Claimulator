@@ -1,0 +1,167 @@
+# Claims with the amount that the policy pays. Each expected amount is a sum in rupees that was written
+# from the policy text by AI, and not by our calculator. `low` and `high` differ when the policy or
+# the person leaves something open. Not checked by an insurance expert.
+#
+# policy: id in corpus.toml. say: the messages of one chat. why: what stays open.
+
+# --- Arogya Sanjeevani: room 2% of the cover, at most 5,000 a day. ICU 5%, at most 10,000. 5% co-pay ---
+[[claim]]
+policy = "arogya_digit"
+say = ["My cover is 5 lakh. Room 6,000 a day for 4 days, surgeon 60,000, medicines 20,000. How much will the policy pay?"]
+low = "(5000*4 + 60000*5000/6000 + 20000) * 95/100"
+high = "(5000*4 + 60000 + 20000) * 95/100"
+why = "the cut does not apply in a hospital with one price for every room"
+[[claim]]
+policy = "arogya_digit"
+say = ["I've got a bill: room rent 6000/day for 4 days, surgeon fee 60k, pharmacy 20k. Sum insured 5L. What do I get back?"]
+low = "(5000*4 + 60000*5000/6000 + 20000) * 95/100"
+high = "(5000*4 + 60000 + 20000) * 95/100"
+why = "the same claim in other words"
+[[claim]]
+policy = "arogya_digit"
+say = ["My cover is 5 lakh. Room 4,000 a day for 3 days, doctor 30,000, medicines 8,000, gloves and kits 2,000. How much will be paid?"]
+low = "(4000*3 + 30000 + 8000) * 95/100"
+high = "(4000*3 + 30000 + 8000) * 95/100"
+[[claim]]
+policy = "arogya_digit"
+say = [
+  "My cover is 5 lakh. Room 4,000 a day for 3 days, doctor 30,000, medicines 8,000. How much will be paid?",
+  "What if the room was 10,000 a day?",
+]
+low = "(5000*3 + 30000*5000/10000 + 8000) * 95/100"
+high = "(5000*3 + 30000 + 8000) * 95/100"
+[[claim]]
+policy = "arogya_digit"
+say = ["My cover is 1 lakh. Room 2,000 a day for 5 days, surgeon 1,50,000. How much will the policy pay?"]
+low = "100000 * 95/100"
+high = "100000"
+why = "the policy does not say whether the co-pay comes before or after the cover runs out"
+[[claim]]
+policy = "arogya_digit"
+say = ["My cover is 3 lakh. ICU 20,000 a day for 2 days, doctor 40,000, medicines 10,000. What will the insurer pay?"]
+low = "(10000*2 + 40000*10000/20000 + 10000) * 95/100"
+high = "(10000*2 + 40000 + 10000) * 95/100"
+why = "5% of 3 lakh is 15,000, but at most 10,000 a day counts"
+[[claim]]
+policy = "arogya_digit"
+say = ["My cover is 1 lakh. The bill for my cataract surgery: surgeon 60,000. How much will the policy pay?"]
+low = "25000 * 95/100"
+high = "25000"
+why = "25% of the cover for each eye, and the order of limit and co-pay is not stated"
+[[claim]]
+policy = "arogya_digit"
+say = ["My hospital bill is 2 lakh in total and my cover is 5 lakh. How much will the policy pay?"]
+low = "200000 * 95/100"
+high = "200000 * 95/100"
+[[claim]]
+policy = "arogya_digit"
+say = ["My cover is 5 lakh but 4 lakh is already used this year. Room 3,000 a day for 2 days, surgeon 1,50,000. How much will the policy pay?"]
+low = "100000 * 95/100"
+high = "100000"
+[[claim]]
+policy = "arogya_digit"
+say = ["Cover 10 lakh. Room 5,000 a day for 2 days, nursing 2,500, surgeon 40,000, stent 30,000, blood tests 6,000. How much will be paid?"]
+low = "(5000*2 + 40000*10000/12500 + 30000 + 6000) * 95/100"
+high = "(5000*2 + 2500 + 40000 + 30000 + 6000) * 95/100"
+why = "nursing may count inside the room limit"
+
+# --- Optima Secure: no limits unless the schedule shows one. Extras only with the Protect Benefit ---
+[[claim]]
+policy = "optima_secure"
+say = ["My cover is 10 lakh. Room 12,000 a day for 5 days, surgeon 1,20,000, medicines 40,000. How much will the policy pay?"]
+low = "12000*5 + 120000 + 40000"
+high = "12000*5 + 120000 + 40000"
+[[claim]]
+policy = "optima_secure"
+say = ["My cover is 10 lakh and my deductible is 50,000. Room 12,000 a day for 5 days, surgeon 1,20,000, medicines 40,000. How much will the policy pay?"]
+low = "12000*5 + 120000 + 40000 - 50000"
+high = "12000*5 + 120000 + 40000 - 50000"
+[[claim]]
+policy = "optima_secure"
+say = ["My cover is 10 lakh. Room 8,000 a day for 3 days, surgeon 90,000, gloves and masks 5,000. How much will be paid?"]
+low = "8000*3 + 90000"
+high = "8000*3 + 90000 + 5000"
+why = "whether the plan has the Protect Benefit"
+[[claim]]
+policy = "optima_secure"
+say = ["My cover is 5 lakh. Room 10,000 a day for 10 days, surgeon 4,00,000, medicines 1,50,000. How much do they pay?"]
+low = "500000"
+high = "500000"
+
+# --- Care Supreme: deductible, then co-pay, then the limits ---
+[[claim]]
+policy = "care_supreme"
+say = ["My cover is 7 lakh with a 20% co-pay. Room 5,000 a day for 4 days, doctor 50,000, medicines 30,000, gloves and kits 4,000. How much will be paid?"]
+low = "(5000*4 + 50000 + 30000) * 80/100"
+high = "(5000*4 + 50000 + 30000 + 4000) * 80/100"
+why = "whether the plan has Claim Shield"
+[[claim]]
+policy = "care_supreme"
+say = ["My cover is 7 lakh, my deductible is 25,000 and I have a 20% co-pay. Room 5,000 a day for 4 days, doctor 50,000, medicines 30,000. How much will be paid?"]
+low = "(5000*4 + 50000 + 30000 - 25000) * 80/100"
+high = "(5000*4 + 50000 + 30000 - 25000) * 80/100"
+[[claim]]
+policy = "care_supreme"
+say = ["My cover is 5 lakh with a 20% co-pay. Surgeon 6,00,000, medicines 1,00,000. How much will the policy pay?"]
+low = "500000"
+high = "500000"
+why = "the co-pay comes before the cover limit, and 80% of 7 lakh is still more than 5 lakh"
+[[claim]]
+policy = "care_supreme"
+say = ["My cover is 10 lakh. Room 9,000 a day for 2 days, ICU 25,000 a day for 3 days, surgeon 2,00,000. How much will the policy pay?"]
+low = "9000*2 + 25000*3 + 200000"
+high = "9000*2 + 25000*3 + 200000"
+
+# --- New India Mediclaim: room 1% of the cover, ICU 2%. A Zone 2 policy may add a 20% co-pay ---
+[[claim]]
+policy = "new_india_mediclaim"
+say = ["My cover is 5 lakh. Room 8,000 a day for 5 days, surgeon 80,000, medicines 30,000. How much will the policy pay?"]
+low = "(5000*5 + 80000*5000/8000 + 30000) * 80/100"
+high = "5000*5 + 80000 + 30000"
+[[claim]]
+policy = "new_india_mediclaim"
+say = ["My cover is 25 lakh. Room 20,000 a day for 3 days, doctor 1,00,000. How much will the policy pay?"]
+low = "(20000*3 + 100000) * 80/100"
+high = "20000*3 + 100000"
+[[claim]]
+policy = "new_india_mediclaim"
+say = ["My cover is 5 lakh. After a road accident: room 4,000 a day for 5 days, surgeon 80,000, implants 45,000, admission kit 1,000. How much will the policy pay?"]
+low = "4000*5 + 80000 + 45000"
+high = "4000*5 + 80000 + 45000"
+why = "the zone co-pay does not count after an accident"
+[[claim]]
+policy = "new_india_mediclaim"
+say = ["My cover is 5 lakh. ICU 15,000 a day for 2 days, doctor 40,000 after an accident. How much is paid?"]
+low = "10000*2 + 40000"
+high = "10000*2 + 40000"
+why = "a costly ICU does not cut the other charges here"
+
+# --- Words that people use, and lines that are easy to lose ---
+[[claim]]
+policy = "arogya_digit"
+say = ["Cover 5 lakh. Surgery 80,000, room 4,000 a day for 2 days, ambulance 3,500, physiotherapy 5,000. How much do I get?"]
+low = "(80000 + 4000*2 + 2000 + 5000) * 95/100"
+high = "(80000 + 4000*2 + 2000 + 5000) * 95/100"
+why = "the ambulance is limited to 2,000"
+[[claim]]
+policy = "arogya_digit"
+say = ["Total bill 1,40,000: room 5,000 x 4 days, operation 90,000, medicines 30,000. Cover is 5 lakh. What will they pay?"]
+low = "(20000 + 90000 + 30000) * 95/100"
+high = "(20000 + 90000 + 30000) * 95/100"
+[[claim]]
+policy = "care_supreme"
+say = ["My cover is 10 lakh and I already claimed 9,50,000 this year. Surgeon 80,000, medicines 20,000. How much will be paid?"]
+low = "50000"
+high = "50000"
+[[claim]]
+policy = "new_india_mediclaim"
+say = ["My cover is 5 lakh with a 20% co-pay. Surgeon 1,00,000, medicines 50,000. How much will be paid?"]
+low = "150000 * 80/100 * 80/100"
+high = "150000 * 80/100"
+why = "a Zone 2 policy pays 20% less again in Maharashtra and Gujarat"
+[[claim]]
+policy = "optima_secure"
+say = ["room 10k per night for 3 nights + surgeon 1.5 lakh + tests 12,000 + food for my wife 2,000, sum insured 10 lakh, what will I have to pay myself and what do they pay?"]
+low = "10000*3 + 150000 + 12000 + 2000"
+high = "10000*3 + 150000 + 12000 + 2000"
+why = "food for a visitor is not on the list that code knows, so this one shows a limit of ours"

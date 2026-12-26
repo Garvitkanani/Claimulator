@@ -48,6 +48,12 @@ _THIS_BILL = re.compile(
     r"|\b(?:pay|pays|cover|covers|reimburse) (?:for )?(?:this|the|my) (?:hospital )?bill\b",
     re.I,
 )
+# With two or more charges beside it, this is a claim, also when nobody says "bill".
+_WHAT_IS_PAID = re.compile(
+    r"\b(?:how much|what)\b[^.?!]*\b(?:pay|pays|paid|get|receive|reimburse[ds]?|bear|owe|covers?|covered"
+    r"|out of (?:my )?pocket|my share|cost me)\b",
+    re.I,
+)
 # These have limits and conditions of their own, so the rules for a hospital bill do not fit them.
 _APART = re.compile(
     r"\b(?:at home|home (?:care|treatment)|add-?on|optional|rider|spectacles?|glasses|(?:contact )?lens(?:es)?"
@@ -164,7 +170,11 @@ def understand(
         return Meaning("compare", treatment)
     if form:
         return Meaning("write", form=form)
-    if policy and (_CLAIM.search(message) or (bill and _THIS_BILL.search(message))):
+    if policy and (
+        _CLAIM.search(message)
+        or (bill and _THIS_BILL.search(message))
+        or (_WHAT_IS_PAID.search(message) and len(read_charges(message)[0]) > 1)
+    ):
         return Meaning("compute" if _is_apart(message) else "claim", treatment)
     if treatment and _COVER.search(message) and not _DETAIL.search(message):
         return Meaning("cover", treatment)
@@ -385,13 +395,14 @@ _HEAD_WORDS: dict[Head, str] = {
     Head.ICU: r"icu|iccu|intensive",
     Head.ROOM: r"room|ward|bed",
     Head.DOCTOR: r"doctor|surgeon|consult\w*|physician|anaesthe\w*|anesthe\w*",
-    Head.THEATRE: r"theatre|theater|\bot\b|procedure",
+    Head.THEATRE: r"theatre|theater|\bot\b|procedure|surger(?:y|ies)|operations?\b",
+    Head.AMBULANCE: r"ambulance",
     Head.NURSING: r"nurs\w*",
     Head.MEDICINES: r"medicines?|pharmacy|drugs?",
     Head.CONSUMABLES: r"consumables?|disposables?",
     Head.IMPLANTS: r"implants?|stents?|lens",
     Head.DIAGNOSTICS: r"diagnostics?|tests?|labs?|x-?rays?|scans?|mri|ct\b",
-    Head.NON_MEDICAL: r"non-?medical|gloves?|kits?|toiletries",
+    Head.NON_MEDICAL: r"non-?medical|gloves?|masks?|kits?|toiletries",
     Head.OTHER: r"others?|misc\w*|remaining|rest",
 }
 
@@ -403,7 +414,7 @@ _A_DAY = re.compile(r"(?:\b(?:a|per|each|every)\s+|/\s?)(?:day|night)\b|\bdaily\
 
 
 # Also the end of a sentence, but not the dot of "Rs. 500".
-_CHARGE_ENDS = re.compile(r"[;\n]|,(?!\d)|\b(?i:and|plus)\b|\+|(?<=[a-z0-9])[.?!]\s+(?=[A-Z])")
+_CHARGE_ENDS = re.compile(r"[;\n]|:\s|,(?!\d)|\b(?i:and|plus)\b|\+|(?<=[a-z0-9])[.?!]\s+(?=[A-Z])")
 
 
 def read_charges(
@@ -414,14 +425,23 @@ def read_charges(
     charges: dict[Head, int] = {}
     days: dict[Head, int] = {}
     cover = read_sum_insured(message)
+    waiting: Head | None = None  # the "gloves" of "gloves and masks 5,000"
+    named = 0
     for part in _CHARGE_ENDS.split(message):
         head = next(
             (h for h, words in _HEAD_WORDS.items() if re.search(rf"\b(?:{words})", part, re.I)),
             None,
         )
+        if _LIMIT.search(part) or (head is None and _NO_CHARGE.search(part)):
+            continue
+        if head is None:
+            # A charge we have no group for. Leaving it out in silence would make the bill too small.
+            head = waiting or (Head.OTHER if named and AMOUNT.search(part) else None)
+        waiting = head if not AMOUNT.search(part) else None
         if head is None:
             continue
-        daily = bool(_A_DAY.search(part))
+        named += 1
+        daily = bool(_A_DAY.search(part) or _TIMES_DAYS.search(part))
         rest = _A_DAY.sub("", part)
         if stay := _FOR_DAYS.search(rest):
             days[head] = (read_duration(stay[0].replace("night", "day")) or 0) + days.get(head, 0)
@@ -431,6 +451,16 @@ def read_charges(
             times = (days.get(head) or known) if daily else 1
             charges[head] = charges.get(head, 0) + amount * max(1, times)
     return charges, days
+
+
+_TIMES_DAYS = re.compile(r"\d\s*[x×*]\s*\d{1,3}\s*(?:days?|nights?)\b", re.I)  # "5,000 x 4 days"
+_LIMIT = re.compile(r"\blimit|\ballowed\b|\bentitled\b", re.I)  # "my room limit is 4,000"
+# An amount beside these words is no charge of the hospital.
+_NO_CHARGE = re.compile(
+    r"\b(?:total|bill|cover|insured|policy|plan|deductible|co-?pay\w*|used|claimed|left|premium"
+    r"|advance|deposit|discount|refund|salary|income|bonus|how much|what)\b",
+    re.I,
+)
 
 
 def read_total(message: str) -> int | None:
@@ -480,11 +510,24 @@ _COPAY = re.compile(
     rf"|\bi (?:have to |must |always )?(?:pay|bear)\s+{_PERCENT}(?=[^.?]*\b(?:myself|on my own|of (?:every|each|any) claim)\b)",
     re.IGNORECASE,
 )
+_RUPEES = r"(?P<amount>(?:₹|rs\.?|inr)?\s*\d[\d,]*(?:\.\d+)?\s*(?:k|thousand|lakhs?|lacs?|l|crores?|cr)?)\b"
+_USED = re.compile(  # "4 lakh is already used", "we have used up 4 lakh"
+    rf"{_RUPEES}(?: of (?:it|my cover|the cover|this))?(?: (?:is|are|was|were|has|have|been|already|got))*"
+    r" (?:used|claimed|spent|utili[sz]ed|gone)\b"
+    rf"|\b(?:already|have|has|we|i) (?:used|claimed|spent|utili[sz]ed)(?: up)? {_RUPEES.replace('amount', 'after')}",
+    re.IGNORECASE,
+)
+_LEFT = re.compile(  # "only 1 lakh is left"
+    rf"{_RUPEES}(?: of (?:it|my cover|the cover|this))?(?: (?:is|are|cover))* (?:left|remaining)\b",
+    re.IGNORECASE,
+)
+_OTHER_YEAR = re.compile(r"\b(?:last|previous|earlier) (?:policy )?year\b", re.IGNORECASE)
 _DEDUCTIBLE = re.compile(rf"\bdeductible (?:is |of |: ?)?({AMOUNT.pattern})", AMOUNT.flags)
 
 
 def read_figures(message: str) -> dict[str, int]:
-    """What the person says about their own cover: sum insured, co-payment and deductible.
+    """What the person says about their own cover: sum insured, what is used of it, co-payment and
+    deductible.
 
     "Is there a 10% co-pay?" asks for a figure and gives none.
     """
@@ -498,6 +541,10 @@ def read_figures(message: str) -> dict[str, int]:
             found["copay"] = int(next(group for group in share.groups() if group))
         if own := _DEDUCTIBLE.search(sentence):
             found["deductible"] = parse_amount(own[1]) or 0
+        if not _OTHER_YEAR.search(sentence):
+            for fact, pattern in (("cover_used", _USED), ("cover_left", _LEFT)):
+                if gone := pattern.search(sentence):
+                    found[fact] = parse_amount(next(filter(None, gone.groups()))) or 0
     return found
 
 

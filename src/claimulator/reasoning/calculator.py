@@ -30,6 +30,7 @@ class Head(StrEnum):
     CONSUMABLES = "consumables"
     IMPLANTS = "implants"
     DIAGNOSTICS = "diagnostics"
+    AMBULANCE = "ambulance"
     OTHER = "other"
     NON_MEDICAL = "non_medical"
 
@@ -96,6 +97,7 @@ class Case:
     room_rule: RoomRule = field(default_factory=RoomRule)
     ward_cap: int | None = None  # paise per day; None means no limit
     icu_cap: int | None = None
+    ambulance_cap: int | None = None  # paise for the whole stay
     differential_billing: bool = True
     stay_split: Literal["by_days", "whole_stay"] = "by_days"
     non_medical_covered: bool = False
@@ -170,6 +172,10 @@ def settle(case: Case) -> Settlement:
 
     if not case.non_medical_covered:
         step("non_medical", amount - bill[Head.NON_MEDICAL], "Items the policy does not pay for")
+
+    if case.ambulance_cap is not None:
+        above = max(0, bill[Head.AMBULANCE] - case.ambulance_cap)
+        step("ambulance", amount - above, "Ambulance cost above its limit")
 
     ward_ratio = _daily_ratio(bill[Head.ROOM], bill.ward_days, case.ward_cap)
     icu_ratio = _daily_ratio(bill[Head.ICU], bill.icu_days, case.icu_cap)

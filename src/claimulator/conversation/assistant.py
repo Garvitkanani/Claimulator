@@ -311,6 +311,8 @@ class Chat:
         session.learn_bill(charges, days)
         for fact, value in read.read_figures(message).items():
             session.learn(fact, value)
+        if "accident" in (situation := read.read_situation(message)):
+            session.learn("accident", situation["accident"])
 
     def _claim(self, policies: Sequence[Doc], progress: Progress) -> Turn:
         notes = []

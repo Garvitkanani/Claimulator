@@ -35,7 +35,8 @@ class Money:
     ward_days: int | None = None
     icu_days: int | None = None
     sum_insured: int | None = None
-    cover_left: int | None = None  # when some of this year's cover is already used
+    cover_left: int | None = None  # when the person says what is left of this year's cover
+    cover_used: int | None = None  # or how much of it is gone
     room_limit: int | str | None = None  # paise a day, "none" or UNSURE
     icu_limit: int | str | None = None  # the same; asked only for an unchecked policy
     deductible: int | str | None = None
@@ -124,6 +125,20 @@ def _room_cap(rules: PolicyRules, money: Money) -> int | None:
     return limit_for(term, money.sum_insured)
 
 
+def _cover_left(money: Money) -> int:
+    assert money.sum_insured is not None  # noqa: S101 - `estimate` has checked it
+    if money.cover_left is not None:
+        return money.cover_left
+    return max(0, money.sum_insured - (money.cover_used or 0))
+
+
+def _ambulance_cap(rules: PolicyRules, money: Money) -> int | None:
+    value = rules.term("ambulance").value
+    if "kind" in value and money.sum_insured is not None:
+        return limit_for(rules.term("ambulance"), money.sum_insured)
+    return int(value["max"]) * 100 if "max" in value else None
+
+
 def _icu_cap(term: Term, money: Money) -> int | None:
     if isinstance(money.icu_limit, int):
         return money.icu_limit
@@ -133,10 +148,19 @@ def _icu_cap(term: Term, money: Money) -> int | None:
 
 
 def _room_over_limit(rules: PolicyRules, money: Money) -> bool:
-    cap = _room_cap(rules, money)
-    if cap is None or rules.term("room_penalty").value.get("kind") != "proportionate":
+    """Whether the policy cuts other charges here, unless the hospital has one price for all rooms."""
+    penalty = rules.term("room_penalty").value
+    if penalty.get("kind") != "proportionate":
         return False
-    return money.charges.get(Head.ROOM, 0) > cap * (money.ward_days or 0)
+    room, icu = _room_cap(rules, money), None
+    if penalty.get("icu_cuts"):
+        icu = _icu_cap(rules.term("icu_limit"), money)
+    return any(
+        cap is not None and money.charges.get(head, 0) > cap * (days or 0)
+        for head, cap, days in (
+            (Head.ROOM, room, money.ward_days), (Head.ICU, icu, money.icu_days),
+        )
+    )  # fmt: skip
 
 
 def estimate(
@@ -164,10 +188,11 @@ def estimate(
 
     base = Case(
         bill=bill,
-        cover_left=money.cover_left if money.cover_left is not None else money.sum_insured,
+        cover_left=_cover_left(money),
         room_rule=room,
         ward_cap=_room_cap(rules, money),
         icu_cap=_icu_cap(icu, money),
+        ambulance_cap=_ambulance_cap(rules, money),
         differential_billing=True,
         non_medical_covered=money.extras_covered is True,
         deductible=money.deductible if isinstance(money.deductible, int) else 0,
@@ -181,16 +206,24 @@ def estimate(
         unknowns.append(Unknown("same_price", {"no": {}, "yes": {"differential_billing": False}}))
     if money.extras_covered == UNSURE:
         unknowns.append(Unknown("extras_covered", {"no": {}, "yes": {"non_medical_covered": True}}))
+    dearest = (
+        base  # with every deduction that may apply, so that each one has its place in the order
+    )
     if money.zone_copay == UNSURE:
-        extra = {"copay_percent": Fraction(rules.term("copay").value["zone"])}
-        unknowns.append(Unknown("zone_copay", {"no": {}, "yes": extra}))
+        zone = _copay(rules, replace(money, zone_copay=True), treatment, accident)
+        dearest = replace(base, copay_percent=zone)
+        unknowns.append(Unknown("zone_copay", {"no": {}, "yes": {"copay_percent": zone}}))
     figures = (("room_limit", "room limit"), ("deductible", "deductible"), ("copay", "co-payment"))
     if absent := [f"no {name}" for fact, name in figures if getattr(money, fact) == UNSURE]:
         listed = " and ".join(filter(None, [", ".join(absent[:-1]), absent[-1]]))
         notes.append(f"I assumed {listed}. If your schedule shows one, the result is lower.")
     if own_share := _own_share(rules, money):
         notes.append(own_share)
-    if money.cover_left is None:
+    if charges.get(Head.AMBULANCE) and not rules.term("ambulance").known:
+        notes.append(
+            "I counted the ambulance in full. If the policy limits it, the result is lower."
+        )
+    if money.cover_left is None and money.cover_used is None:
         notes.append("I assumed that none of this year's cover is used yet.")
 
     if not penalty.known and base.ward_cap is not None:
@@ -214,7 +247,7 @@ def estimate(
 
     pairs = rules.term("deduction_order").value.get("pairs", ())
     known = [(Deduction(first), Deduction(second)) for first, second in pairs]
-    orders = possible_orders(base, known)
+    orders = possible_orders(dearest, known)
     if len(orders) > 1:
         unknowns.append(Unknown("order", {" → ".join(o): {"order": o} for o in orders}))
     else:
@@ -262,6 +295,7 @@ def _proof(rules: PolicyRules, sublimit: Any) -> dict[str, tuple[Evidence, ...]]
         "non_medical": "non_medical",
         "room_limit": "room_limit",
         "icu_limit": "icu_limit",
+        "ambulance": "ambulance",
         "proportionate": "room_penalty",
         "deductible": "deductible",
         "copay": "copay",
