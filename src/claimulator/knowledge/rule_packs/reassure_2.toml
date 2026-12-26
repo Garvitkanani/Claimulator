@@ -1,0 +1,157 @@
+# Written by AI from the policy wording and checked by code against the file.
+# Not checked by an insurance expert.
+product = "ReAssure 2.0"
+insurer = "Niva Bupa"
+uins = ["NBHHLIP27054V032627"]
+checked = "2026-12-26"
+
+# There is no [terms.min_hours] on purpose. This policy needs only 2 hours, and code that finds the
+# term refuses every stay under 24 hours. Without the term such a stay is "Unclear".
+[terms.covering_clause]
+value = { text = "Hospital treatment" }
+summary = "Hospital treatment for illness or injury is covered up to the sum insured. A stay of 2 hours is enough, or 24 hours for AYUSH treatment."
+quotes = [
+  "We will pay the expenses incurred by you on treatment",
+  "Admitted for 2 hours or more (minimum 24 hours for AYUSH treatment in a AYUSH Hospital)",
+]
+[terms.room_limit]
+value = { kind = "schedule", default = "actuals" }
+summary = "No limit, unless your schedule shows a changed room type (single private or sharing room)."
+quotes = [
+  "We don’t limit your choice. Choose the room you like",
+  "You may choose between a Single Private Room and a Sharing Room based on your needs",
+]
+[terms.icu_limit]
+value = { kind = "actuals" }
+summary = "No daily limit. ICU is paid up to the base sum insured."
+quotes = ["ICU admission will always be paid up to Base Sum Insured"]
+[terms.room_penalty]
+value = { kind = "proportionate", cut = ["doctor", "theatre", "nursing"], icu_cuts = false }
+summary = "If you take a higher room than your schedule allows, room, doctor, theatre and nursing charges are paid only in proportion."
+quotes = [
+  "then We will pay only a pro-rated portion of the total Associated Medical Expenses",
+  "Associated Medical Expenses shall include Room Rent, nursing charges, Medical Practitioners’ fees and operation theatre charges",
+]
+[terms.deductible]
+value = { optional = true, aggregate = true }
+summary = "Only if your schedule shows an annual aggregate deductible. You pay that amount once a year first."
+quotes = ["Once the total expense exceeds this amount, balance we will pay"]
+[terms.copay]
+value = { optional = true }
+summary = "Only if your schedule shows a co-payment."
+quotes = ["It is the percentage of admissible claim amount You would have to bear, Rest we will pay"]
+[terms.non_medical]
+value = { covered = false, cover_name = "Safeguard or Safeguard+" }
+summary = "Items such as gloves, masks and kits are paid only if you have the optional Safeguard or Safeguard+."
+quotes = [
+  "We will cover non-payable items mentioned in ‘List I – Expenses not covered’",
+  "We will cover non-payable items mentioned in ‘List I,II,III,IV of Annexure I’",
+]
+[terms.organ_donor]
+value = { covered = true }
+summary = "Paid: when you receive an organ, the policy pays the donor's hospital costs for removing it. It also pays these costs when you donate one yourself."
+quotes = [
+  "we will pay the hospitalization expenses of the donor for harvesting the organ, ONLY when your Hospitalisation claim is paid",
+  "If you donate any of your organs, we will pay for the expenses for harvesting the organ from you",
+]
+[terms.pre_days]
+value = { days = 60 }
+summary = "Costs in the 60 days before admission."
+quotes = ["diagnostic tests for 60 days before the date of admission and 180 days after date of discharge"]
+[terms.post_days]
+value = { days = 180 }
+summary = "Costs in the 180 days after discharge."
+quotes = ["diagnostic tests for 60 days before the date of admission and 180 days after date of discharge"]
+[terms.ambulance]
+value = { text = "Road up to the sum insured, air up to 2,50,000" }
+summary = "Road ambulance up to the sum insured. Air ambulance in an emergency up to ₹2,50,000 for each hospital stay."
+quotes = [
+  "Road Ambulance: We will pay you up to Sum Insured",
+  "Air Ambulance: Only in case of Emergency. Maximum INR 2,50,000 per hospitalization",
+]
+[terms.bonus]
+value = { text = "Unused cover, up to 3, 5 or 10 times" }
+summary = "Base cover that you do not use is carried forward, up to 3, 5 or 10 times the base sum insured. Your plan decides which."
+quotes = ["Unutilized Base Sum Insured carries forward. Maximum it will accumulate up to 3/5/10 times (based on the plan you have chosen) of the Base Sum Insured"]
+[terms.restore]
+value = { text = "Unlimited after the first paid claim" }
+summary = "Starts with your first paid claim and then refills the cover without a limit in number. For any single claim it adds at most the base sum insured."
+quotes = [
+  "The first paid claim in the life of the policy triggers ReAssure “Forever”",
+  "Maximum amount ReAssure+ pays for any single claim is up to Base Sum Insured",
+]
+[terms.moratorium]
+value = { months = 60 }
+summary = "After 60 months of continuous cover, the insurer can question your disclosures only for proven fraud."
+quotes = ["After completion of sixty continuous months of coverage"]
+[terms.initial_wait]
+value = { days = 30 }
+summary = "Illness in the first 30 days is not covered. Accidents are."
+quotes = ["Expenses related to the treatment of any Illness within 30 days from the first Policy commencement date shall be excluded except claims arising due to an Accident"]
+[terms.pre_existing_wait]
+value = { months = 36, schedule = true, max_months = 48 }
+summary = "Conditions you already had are covered after 36 months. Your schedule can show a shorter or longer time, or a personal waiting period of up to 48 months."
+quotes = [
+  "shall be excluded until the expiry of 36 months of continuous coverage after the date of inception of the first Policy",
+  "You can choose to reduce or increase the Pre-Existing Disease waiting time",
+  "will be subject to a Waiting Period of up to 48 months from the inception of the First Policy with Us",
+]
+[terms.specific_wait]
+value = { months = 24, accident_exempt = true }
+summary = "Listed treatments are covered after 24 months, unless an accident or cancer caused them."
+quotes = [
+  "surgeries/treatments shall be excluded until the expiry of 24 months of continuous coverage after the date of inception of the first Policy",
+  "claims arising due to an Accident (covered from day 1) or Cancer (covered after 30-day waiting period)",
+]
+
+[[waits]]
+months = 24
+quote = "surgeries/treatments shall be excluded until the expiry of 24 months of continuous coverage after the date of inception of the first Policy"
+[waits.listed]
+pancreatitis = "Pancreatitis and stones in biliary and urinary system"
+gallstones = "Pancreatitis and stones in biliary and urinary system"
+kidney_stones = "Pancreatitis and stones in biliary and urinary system"
+cataract = "Cataract, glaucoma and retinal detachment"
+glaucoma = "Cataract, glaucoma and retinal detachment"
+prostate = "Hyperplasia of prostate, hydrocele and spermatocele"
+hydrocele = "Hyperplasia of prostate, hydrocele and spermatocele"
+endometriosis = "Prolapse uterus or cervix, endometriosis, Fibroids, Polycystic ovarian disease (PCOD)"
+fibroids = "Prolapse uterus or cervix, endometriosis, Fibroids, Polycystic ovarian disease (PCOD)"
+ovarian_cyst = "Prolapse uterus or cervix, endometriosis, Fibroids, Polycystic ovarian disease (PCOD)"
+piles = "Hemorrhoids, fissure, fistula or abscess of anal and rectal region"
+hernia = "Hernia of any site or type"
+osteoporosis = "Osteoarthritis, joint replacement, osteoporosis"
+joint_replacement = "Osteoarthritis, joint replacement, osteoporosis"
+arthritis = "inflammatory polyarthropathies, Rheumatoid Arthritis, gout"
+slipped_disc = "intervertebral disc disorders"
+varicose = "Varicose veins of lower extremities"
+benign_tumour = "All internal or external benign neoplasms/ tumours, cyst, sinus, polyps, nodules, mass or lump"
+pilonidal = "All internal or external benign neoplasms/ tumours, cyst, sinus, polyps, nodules, mass or lump"
+ulcer = "Ulcer, erosion or varices of gastro intestinal tract"
+ear_surgery = "Surgical treatment for diseases of middle ear and mastoid"
+tonsils = "Tonsils and adenoids, nasal septum and nasal sinuses"
+septum = "Tonsils and adenoids, nasal septum and nasal sinuses"
+sinusitis = "Tonsils and adenoids, nasal septum and nasal sinuses"
+[waits.maybe]
+ligament = "arthroscopic surgeries for ligament repair"
+jaundice = "Pancreatitis and stones in biliary and urinary system"
+retina = "Cataract, glaucoma and retinal detachment"
+hysterectomy = "hysterectomy (unless necessitated by Malignancy)"
+thyroid = "All internal or external benign neoplasms/ tumours, cyst, sinus, polyps, nodules, mass or lump"
+skin = "All internal or external benign neoplasms/ tumours, cyst, sinus, polyps, nodules, mass or lump"
+acid_reflux = "Ulcer, erosion or varices of gastro intestinal tract"
+cirrhosis = "Ulcer, erosion or varices of gastro intestinal tract"
+
+[sublimits.cataract]
+value = { kind = "unknown" }
+summary = "No limit in rupees. But with a sum insured of up to ₹10 lakh only a mono-focal lens is paid."
+quotes = ["We will pay only for Mono-focal Lens for Sum Insured up to 10 lacs"]
+
+# Treatments of which this policy covers only a part. They never get a plain "Covered".
+[limited.modern_treatment]
+value = {}
+summary = "Only the modern treatments in the policy's list are paid, such as robotic surgery. Stem cells are paid only for a bone marrow transplant in a blood disease. The exact treatment decides it."
+quotes = [
+  "We pay for Modern treatments as specified below",
+  "Stem cell therapy: Hematopoietic stem cells for bone marrow transplant for haematological conditions",
+]

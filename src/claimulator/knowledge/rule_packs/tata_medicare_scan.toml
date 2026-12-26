@@ -1,0 +1,199 @@
+# Written by AI from the policy wording and checked by code against the file.
+# Not checked by an insurance expert.
+product = "MediCare Premier"
+insurer = "Tata AIG General Insurance"
+uins = ["TATHLIP26052V052526"]
+checked = "2026-12-26"
+
+[terms.covering_clause]
+value = { text = "Hospital treatment" }
+summary = "Hospital treatment for illness or injury is covered up to the sum insured."
+quotes = ["We will cover for expenses for hospitalization due to disease/illness/Injury during the policy period that requires an Insured Person’s admission in a hospital as an inpatient"]
+# The wording states neither a limit nor that there is none, so the schedule decides.
+[terms.room_limit]
+value = { kind = "schedule", default = "actuals" }
+summary = "The policy wording sets no daily limit. Check your schedule for one."
+quotes = [
+  "Medical expenses directly related to the hospitalization would be payable",
+  "only with respect to such and so many of the benefits upto the Sum Insured as mentioned in the Policy Schedule",
+]
+[terms.icu_limit]
+value = { kind = "schedule", default = "actuals" }
+summary = "The policy wording sets no daily limit. Check your schedule for one."
+quotes = [
+  "Medical expenses directly related to the hospitalization would be payable",
+  "only with respect to such and so many of the benefits upto the Sum Insured as mentioned in the Policy Schedule",
+]
+[terms.non_medical]
+value = { covered = true, cover_name = "Consumables Benefit" }
+summary = "The Consumables Benefit pays for listed medical items used in hospital, such as gloves. Comfort items, toiletries and devices like a CPAP machine are not paid. The list is on the insurer's website."
+quotes = [
+  "We will pay for expenses incurred, for specified consumables listed in",
+  "Items of personal comfort, toiletries, cosmetics and convenience shall be excluded from scope of this coverage",
+]
+[terms.organ_donor]
+value = { covered = true }
+summary = "Paid: when you receive an organ, the policy pays the donor's costs for removing it."
+quotes = ["We will cover for Medical and surgical Expenses of the organ donor for harvesting the organ where an Insured Person is the recipient"]
+[terms.min_hours]
+value = { hours = 24 }
+summary = "A stay of at least 24 hours is needed, except for day care treatment."
+quotes = ["Hospitalization means admission in a Hospital for a minimum period of 24 consecutive ‘In-patient Care’ hours"]
+[terms.pre_days]
+value = { days = 60 }
+summary = "Costs in the 60 days before admission."
+quotes = ["Pre-Hospitalization consultations, investigations and medicines incurred upto 60 days before the date of admission"]
+[terms.post_days]
+value = { days = 90 }
+summary = "Costs in the 90 days after discharge, or 200 days if your sum insured is ₹75 lakh or more."
+quotes = [
+  "Post-Hospitalization consultations, investigations and medicines incurred after discharge from the hospital, upto number of days as specified in the table below",
+  "Upto Rs. 50 Lacs | 90 days",
+  "Rs.75 Lacs to Rs.3 Crore | 200 days",
+]
+[terms.ambulance]
+value = { kind = "tiers", tiers = [{ up_to = 5000000, kind = "amount", max = 5000 }, { up_to = 7500000, kind = "amount", max = 7500 }, { up_to = 10000000, kind = "amount", max = 10000 }, { up_to = 20000000, kind = "amount", max = 20000 }, { up_to = 30000000, kind = "amount", max = 30000 }] }
+summary = "Up to ₹5,000 for each hospital stay. From a sum insured of ₹75 lakh it is ₹7,500 to ₹30,000."
+quotes = [
+  "Up to Rs. 50 Lacs | Upto Rs. 5000 per hospitalization",
+  "Rs. 75 Lacs | Upto Rs. 7500 per hospitalization",
+  "Rs. 1 Crore | Upto Rs. 10000 per hospitalization",
+  "Rs. 2 Crore | Upto Rs. 20000 per hospitalization",
+  "Rs. 3 Crore | Upto Rs. 30000 per hospitalization",
+]
+[terms.bonus]
+value = { text = "50% a year, up to 100%, if chosen" }
+summary = "Cover grows by 50% for each year without a claim, up to 100%, and shrinks by 50% after a claim. Your schedule may show a premium discount instead."
+quotes = [
+  "50% cumulative bonus will be applied on the Sum Insured of the expiring Policy",
+  "Either of the two options is to be selected",
+]
+[terms.restore]
+value = { text = "Once a year" }
+summary = "If the cover runs out, it is refilled once a year, but not for the first claim. For a related illness you must wait 45 days after discharge."
+quotes = [
+  "This benefit can be availed once during the policy year",
+  "Restore will not trigger for the first claim under each policy year",
+]
+[terms.moratorium]
+value = { months = 60 }
+summary = "After five years of continuous cover, the insurer can contest a claim only for proven fraud or a permanent exclusion."
+quotes = ["After completion of five continuous years under the policy no look back to be applied"]
+
+[terms.initial_wait]
+value = { days = 30 }
+summary = "Illness in the first 30 days is not covered. Accidents are."
+quotes = ["Expenses related to the treatment of any illness within 30 days from the first policy commencement date shall be excluded except claims arising due to an accident"]
+[terms.pre_existing_wait]
+value = { months = 24 }
+summary = "Conditions you already had are covered after 24 months, unless your schedule lists one as a permanent exclusion."
+quotes = [
+  "Expenses related to the treatment of a pre-existing Disease (PED) and its direct complications shall be excluded until the expiry of 24 months of continuous coverage",
+  "Any existing disease specifically mentioned as Permanent exclusion in the Policy Schedule",
+]
+[terms.specific_wait]
+value = { months = 24, accident_exempt = true }
+summary = "Listed treatments are covered after 24 months, unless an accident caused them. Pregnancy costs wait 3 years."
+quotes = [
+  "Expenses related to the treatment of the listed Conditions, surgeries/treatments shall be excluded until the expiry of 24 months of continuous coverage",
+  "a waiting period of 3 years of continuous coverage under this policy",
+]
+
+[[waits]]
+months = 24
+quote = "surgeries/treatments shall be excluded until the expiry of 24 months of continuous coverage"
+[waits.listed]
+benign_tumour = "Tumors, Cysts, polyps including breast lumps (benign)"
+ovarian_cyst = "Polycystic ovarian disease"
+fibroids = "Fibromyoma"
+endometriosis = "Endometriosis"
+arthritis = "Gout and Rheumatism"
+ligament = "Ligament, Tendon or Meniscal tear"
+slipped_disc = "Prolapsed Inter-Vertebral Disc"
+gallstones = "Cholelithiasis"
+pancreatitis = "Pancreatitis"
+piles = "Fissure/fistula in anus, haemorrhoids, pilonidal sinus"
+pilonidal = "Fissure/fistula in anus, haemorrhoids, pilonidal sinus"
+ulcer = "Ulcer & erosion of stomach & duodenum"
+acid_reflux = "Gastro Esophageal Reflux Disorder (GERD)"
+cirrhosis = "Liver Cirrhosis"
+kidney_stones = "Calculus diseases of Urogenital system"
+prostate = "Benign Hyperplasia of prostate"
+cataract = "Cataract"
+glaucoma = "Glaucoma"
+congenital_internal = "Congenital Internal Diseases"
+osteoporosis = "Osteoarthritis and osteoporosis"
+tonsils = "Tonsillectomy"
+ear_surgery = "Tympanoplasty"
+septum = "Surgery for nasal septum deviation"
+hysterectomy = "Hysterectomy"
+joint_replacement = "Joint replacement (for example: Knee replacement, Hip replacement)"
+hernia = "Hernioplasty or Herniorraphy"
+hydrocele = "Surgery for Hydrocele"
+varicose = "Surgery of varicose veins and varicose ulcers"
+obesity = "Obesity / Weight control procedures including Gastric bypass surgeries"
+[waits.maybe]
+retina = "Retinal detachment"
+sinusitis = "Surgery for Turbinate hypertrophy"
+thyroid = "Tumors, Cysts, polyps including breast lumps (benign)"
+skin = "Tumors, Cysts, polyps including breast lumps (benign)"
+
+# Benefit B21. The standard maternity exclusion of this policy is deleted in its favour.
+[[waits]]
+months = 36
+quote = "a waiting period of 3 years of continuous coverage under this policy"
+[waits.listed]
+maternity = "We will cover for Maternity Expenses, upto limits as specified in the table below, per policy subject to a waiting period of 3 years"
+[waits.maybe]
+miscarriage = "no coverage is available for voluntary termination of pregnancy during the policy period under this policy"
+
+# A birth of a girl has a higher limit. The value holds the lower one, so it can never pay too much.
+[sublimits.maternity]
+value = { kind = "tiers", tiers = [{ up_to = 5000000, kind = "amount", max = 50000 }, { up_to = 30000000, kind = "amount", max = 100000 }], claim_note = "If the baby is a girl, this limit is higher: ₹60,000 in place of ₹50,000, and ₹1,20,000 in place of ₹1,00,000." }
+summary = "₹50,000, or ₹60,000 for the birth of a girl. From a sum insured of ₹75 lakh: ₹1,00,000, or ₹1,20,000 for a girl."
+quotes = [
+  "A maximum of upto Rs 50,000/-. In case of birth of a girl child, the maximum limit under this coverage would be upto Rs 60,000/- per policy",
+  "A maximum of upto Rs 1,00,000/-. In case of birth of a girl child, the maximum limit under this coverage would be upto Rs 1,20,000/- per policy",
+]
+
+# Treatments of which this policy covers only a part. They never get a plain "Covered".
+[limited.maternity]
+value = {}
+summary = "Childbirth is paid after 3 years of cover, only up to a fixed limit. Care before and after the birth is not paid, and neither is a voluntary abortion."
+quotes = [
+  "We will cover for Maternity Expenses, upto limits as specified in the table below",
+  "Expenses incurred for pre/post natal care",
+]
+[limited.miscarriage]
+value = {}
+summary = "A voluntary abortion is not paid. The wording does not say clearly whether a miscarriage is. Ask the insurer in writing."
+quotes = [
+  "no coverage is available for voluntary termination of pregnancy during the policy period under this policy",
+  "maternity exclusion code 18 stands deleted",
+]
+[limited.obesity]
+value = {}
+summary = "Weight-loss surgery is paid only on a doctor's advice, from age 18, with a BMI of 40 or more, or of 35 or more with a listed serious illness."
+quotes = [
+  "We will cover for reasonable and customary expenses for Bariatric Surgery if the insured fulfills all of the following conditions",
+  "BMI is greater than or equal to 35 in conjunction with any of the following severe co-morbidities",
+]
+[limited.pancreatitis]
+value = {}
+summary = "Pancreatitis caused by alcohol is never paid. Other pancreatitis is covered after 24 months. The cause decides it."
+quotes = ["Alcoholic pancreatitis"]
+[limited.modern_treatment]
+value = {}
+summary = "The policy lists the modern treatments it covers, such as robotic surgery. Stem cell therapy is paid only for a bone marrow transplant for a blood condition."
+quotes = [
+  "The following Procedures shall be considered for Modern Treatment Methods and Advancement in Technologies",
+  "Stem cell therapy ; however hematopoietic stem cells for bone marrow transplant for haematological conditions will be covered",
+]
+[limited.osteoporosis]
+value = {}
+summary = "Covered after 24 months, but not when you are admitted mainly for an injection into a joint or for a medicine like zoledronic acid."
+quotes = ["Admission primarily for administration of Intra-articular or intra-lesional injections or Intravenous immunoglobulin infusion or supplementary medications like Zolendronic Acid"]
+[limited.arthritis]
+value = {}
+summary = "Covered after 24 months, but not when you are admitted mainly for an injection into a joint."
+quotes = ["Admission primarily for administration of Intra-articular or intra-lesional injections"]

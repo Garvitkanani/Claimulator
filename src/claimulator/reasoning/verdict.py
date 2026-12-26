@@ -8,7 +8,7 @@ from dataclasses import dataclass, replace
 from enum import StrEnum
 
 from claimulator.documents.model import Document
-from claimulator.knowledge.terms import Evidence, PolicyRules, Treatment, locate, treatments
+from claimulator.knowledge.terms import Evidence, PolicyRules, Term, Treatment, locate, treatments
 
 
 class Outcome(StrEnum):
@@ -220,7 +220,8 @@ def _listed_wait(rules: PolicyRules, treatment: Treatment | None, situation: Sit
         if situation.accident is None:
             text = f"This treatment has a wait of {time}, and yours is not over. Only an accident changes that."
             return Check(key, State.UNKNOWN, text, proof, "accident")
-        return Check(key, State.FAIL, f"This treatment is covered only after {time}.", proof)
+        text = f"This treatment is covered only after {time}.{_may_differ(term)}"
+        return Check(key, State.FAIL, text, proof)
     text = "This treatment is not on the policy's waiting list."
     return passed or Check(key, State.PASS, text, term.evidence)
 
@@ -296,13 +297,17 @@ def _existing(rules: PolicyRules, situation: Situation) -> Check:
         text = f"Existing conditions need {months} months of cover first."
         return Check(key, State.UNKNOWN, text, term.evidence, "days_covered")
     if state is State.FAIL:
-        text = f"Existing conditions are covered only after {months} months."
+        text = f"Existing conditions are covered only after {months} months.{_may_differ(term)}"
         return Check(key, State.FAIL, text, term.evidence)
     if state is State.UNKNOWN:
         text = f"You are very close to the {months}-month limit. The exact start date decides it."
         return Check(
             key, state, text, term.evidence, None if situation.exact_time else "start_date"
         )
+    most = term.value.get("max_months")
+    if most and _waited(situation, int(most)) is not State.PASS:
+        text = f"The {months} months are over, but your schedule may show a personal wait of up to {most} months."
+        return Check(key, State.UNKNOWN, text, term.evidence)
     if situation.declared is None:
         text = "An existing condition is covered only if you told the insurer when you applied."
         return Check(key, State.UNKNOWN, text, term.evidence, "declared")
@@ -311,6 +316,10 @@ def _existing(rules: PolicyRules, situation: Situation) -> Check:
         return Check(key, State.UNKNOWN, text, term.evidence)
     text = f"The {months}-month wait is over and the condition was declared."
     return Check(key, State.PASS, text, term.evidence)
+
+
+def _may_differ(term: Term) -> str:
+    return " Your schedule may show a shorter time." if term.value.get("schedule") else ""
 
 
 def _stay(rules: PolicyRules, situation: Situation) -> Check:

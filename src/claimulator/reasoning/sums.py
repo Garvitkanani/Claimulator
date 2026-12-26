@@ -149,12 +149,49 @@ def _possible(
                 yield whole - share, f"{of}, which leaves {format_rupees(whole - share)}"
             elif _GROWS.search(quote):
                 yield whole + share, f"{of}, and together that is {format_rupees(whole + share)}"
-    days = set(_DAYS.findall(question))
-    if len(days) == 1 and _PER_DAY.search(quote):
+    days = paid_days(question, quote)
+    if days and _PER_DAY.search(quote):
         for rate in limits:
             if all(rate <= amount for amount in bills):  # a cheaper room is paid as it is
-                total = rate * int(min(days))
-                yield total, f"{min(days)} × {format_rupees(rate)} is {format_rupees(total)}"
+                yield rate * days, f"{days} × {format_rupees(rate)} is {format_rupees(rate * days)}"
+
+
+_SKIPPED = re.compile(  # "from the 3rd day", "in excess of 24 hours", "a deductible of 2 days"
+    r"\b(?:deductible of|in excess of|excess of|after|beyond|excluding|except) (?:the )?(?:first )?"
+    r"(\d{1,2}|one|two|three) (?:consecutive |continuous |completed )?(days?|hours)\b",
+    re.IGNORECASE,
+)
+_MOST_DAYS = re.compile(
+    r"\b(?:max\w*|up\s?to|not exceeding|limited to)(?: (?:of|period of|a|for|period))* (\d{1,3}) "
+    r"(?:consecutive |continuous )?days\b",
+    re.IGNORECASE,
+)
+
+
+def paid_days(question: str, quote: str) -> int:
+    """The days of the stay that a daily amount is paid for. 0 when the message names no single stay."""
+    stays = set(_DAYS.findall(question))
+    if len(stays) != 1:
+        return 0
+    days = int(min(stays))
+    for number, unit in _SKIPPED.findall(quote)[:1]:
+        skipped = {"one": 1, "two": 2, "three": 3}.get(number.lower()) or int(number)
+        days -= skipped // 24 if unit.lower() == "hours" else skipped
+    if most := _MOST_DAYS.search(quote):
+        days = min(days, int(most[1]))
+    return max(0, days)
+
+
+def days_left(text: str, missing: set[str], question: str, quotes: Sequence[str]) -> set[str]:
+    """The "4 days" that a stay of 14 days runs past a limit of 10."""
+    said = {int(n) for n in _DAYS.findall(question)}
+    ruled = {int(n) for quote in quotes for n in _DAYS.findall(quote)}
+    over = {str(stay - limit) for stay in said for limit in ruled if stay > limit}
+    counts = set(re.findall(r"\b(\d{1,3})(?=(?: \w+){0,2} (?:days|nights)\b)", text))
+    return missing & over & counts
+
+
+_YEAR = re.compile(r"(?:19|20)\d\d")  # "the Transplantation of Human Organs Act 1994"
 
 
 def _amounts(text: str) -> list[int]:
@@ -164,6 +201,7 @@ def _amounts(text: str) -> list[int]:
         for match in AMOUNT.finditer(text)
         if (amount := parse_amount(match[0]))
         and (match["sign"] or match["unit"] or amount >= rupees(1000))
+        and not _YEAR.fullmatch(match[0].strip())
     ]
 
 

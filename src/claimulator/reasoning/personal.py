@@ -11,8 +11,8 @@ from dataclasses import dataclass
 
 from claimulator.dates import read_duration
 from claimulator.knowledge.clauses import Clause, Kind, cells_of, names_columns
-from claimulator.money import format_rupees, parse_amount
-from claimulator.reasoning.sums import shares
+from claimulator.money import AMOUNT, format_rupees, parse_amount
+from claimulator.reasoning.sums import paid_days, shares
 
 LAKH = 10_000_000  # paise
 
@@ -42,9 +42,16 @@ def read_person(question: str, clauses: Iterable[Clause], sum_insured: int | Non
 def remark(clause: Clause, text: str, person: Person) -> str:
     """The remark beside one line, or nothing."""
     said = [*_shares(text, person.sum_insured), *_in_age(text, person.ages)]
+    said += _daily(text, clause.text, person.question)
+    said += _other_plan(text, person)
     if clause.kind is Kind.WAITING or _WAITS.search(text):
         said += _waited(text, person.covered)
     return f" [FOR THIS PERSON: {'; '.join(dict.fromkeys(said))}]" if said else ""
+
+
+def settles_no(clause: Clause, text: str, person: Person) -> bool:
+    """Whether code itself found that a condition of this line is not met."""
+    return " NOT " in remark(clause, text, person)
 
 
 # --- Shares of the sum insured --------------------------------------------------------------------
@@ -78,6 +85,50 @@ def _shares(text: str, sum_insured: int | None) -> Iterator[str]:
         if most is not None and most < share:
             line += f", but the most is {format_rupees(most)}, so {format_rupees(most)} counts"
         yield line
+
+
+_ONLY_PLANS = re.compile(
+    r"\b(?:applicable|available|payable|covered|offered|valid)\s+(?:only\s*)?(?:in|for|under|to|with)\b"
+    r"(?P<names>[^.;()]{0,60}?)\b(?:plans?|variants?)\b(?P<only>\s+only)?",
+    re.IGNORECASE,
+)
+_OWN_PLAN = re.compile(r"\b([A-Z][a-z]+)\s+(?:plan|variant)\b|\b(?:plan|variant)\s+([A-Z][a-z]+)\b")
+
+
+def _other_plan(text: str, person: Person) -> Iterator[str]:
+    """ "Applicable only in Diamond and Platinum Plan", for a person who has the Gold plan."""
+    own = _OWN_PLAN.search(person.plan) or _OWN_PLAN.search(person.question)
+    found = _ONLY_PLANS.search(text)
+    if not own or not found or not (found["only"] or "only" in found[0].lower()):
+        return
+    mine = own[1] or own[2]
+    names = set(re.findall(r"\b[a-z]{4,}\b", found["names"].lower())) - {"only", "sum", "insured"}
+    if (
+        names
+        and mine.lower() not in names
+        and not names & {"this", "that", "their", "your", "same"}
+    ):
+        yield f"this is NOT for their {mine} plan"
+
+
+def _daily(text: str, clause: str, question: str) -> Iterator[str]:
+    """ "₹1,000 a day" for a stay of five days, less the days that the clause leaves out."""
+    if not (_A_DAY.search(text) and _CASH.search(text)) or _CHOICES.search(text):
+        return
+    rates = {
+        amount
+        for match in AMOUNT.finditer(text)
+        if (match["sign"] or match["unit"]) and (amount := parse_amount(match[0]))
+    }
+    days = paid_days(question, clause)
+    if len(rates) == 1 and days:
+        rate = min(rates)
+        yield f"{days} paid days × {format_rupees(rate)} is {format_rupees(days * rate)}"
+
+
+_CASH = re.compile(r"\b(?:cash|allowance)\b", re.IGNORECASE)
+_CHOICES = re.compile(r"%|\d\s*/\s*(?:rs\.?|₹)?\s*\d|\bdeductible\b", re.IGNORECASE)
+_A_DAY = re.compile(r"\b(?:per|a|each|every)\s+(?:\w+\s+)?day\b|\bdaily\b", re.IGNORECASE)
 
 
 # --- Waiting periods ------------------------------------------------------------------------------

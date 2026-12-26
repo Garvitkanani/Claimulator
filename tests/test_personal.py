@@ -68,3 +68,25 @@ def test_amounts_and_bands() -> None:
     assert in_band("3 lakh to 5 lakh", rupees(400_000))
     assert in_band("3 lakh to 5 lakh", rupees(600_000)) is False
     assert in_band("Room rent", rupees(400_000)) is None
+
+
+def test_daily_cash_counts_only_the_paid_days() -> None:
+    line = (
+        "Daily cash of Rs. 1,000 per day, in excess of the first 2 days, up to a maximum of 30 days"
+    )
+    assert "3 paid days × ₹1,000 is ₹3,000" in said(line, "I was in hospital for 5 days")
+    assert "30 paid days" in said(line, "I was in hospital for 40 days")
+    assert not said(line, "How much daily cash is there?")
+
+
+@pytest.mark.parametrize(
+    ("question", "expected"),
+    [
+        ("I have the Gold plan. Is a delivery paid?", "NOT for their Gold plan"),
+        ("I have the Diamond plan. Is a delivery paid?", ""),
+        ("Is a delivery paid?", ""),
+    ],
+)
+def test_a_benefit_of_another_plan(question: str, expected: str) -> None:
+    found = said("Maternity is applicable only in Diamond and Platinum Plan", question)
+    assert expected in found if expected else not found

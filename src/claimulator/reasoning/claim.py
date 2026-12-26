@@ -226,6 +226,10 @@ def estimate(
     if money.cover_left is None and money.cover_used is None:
         notes.append("I assumed that none of this year's cover is used yet.")
 
+    # Rules that a sum cannot hold, such as a co-payment outside one network of hospitals.
+    own_rules = [*rules.terms.values(), *([sublimit] if sublimit else [])]
+    notes += [term.value["claim_note"] for term in own_rules if "claim_note" in term.value]
+
     if not penalty.known and base.ward_cap is not None:
         cut = frozenset({Head.DOCTOR, Head.THEATRE, Head.NURSING, Head.OTHER})
         rule = RoomRule(Penalty.PROPORTIONATE, cut)

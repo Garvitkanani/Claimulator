@@ -16,9 +16,22 @@ from claimulator.knowledge.clauses import Clause, Kind, cells_of, names_columns
 from claimulator.knowledge.terms import Evidence
 from claimulator.progress import Progress
 from claimulator.reasoning import prompts
-from claimulator.reasoning.personal import Person, in_band, named_column, own_column, remark
+from claimulator.reasoning.personal import (
+    Person,
+    in_band,
+    named_column,
+    own_column,
+    remark,
+    settles_no,
+)
 from claimulator.reasoning.runtime import LocalModel
-from claimulator.reasoning.sums import more_than_the_bill, too_high, worked_out, years_as_months
+from claimulator.reasoning.sums import (
+    days_left,
+    more_than_the_bill,
+    too_high,
+    worked_out,
+    years_as_months,
+)
 
 NOT_FOUND = "I could not find an answer to this in your documents."
 WORDS_ONLY = "I could not put this into words of my own safely. This is what the document says:"
@@ -242,7 +255,9 @@ def numbered(
     for clause in clauses:
         of = f"{names[clause.document]} › " if names else ""
         optional = " [OPTIONAL: ONLY IF THE SCHEDULE LISTS IT]" if clause.optional else ""
-        lines.append(f"\n## {of}{_tame(clause.heading)}{marks.get(clause.kind, '')}{optional}")
+        lines.append(
+            f"\n## {of}{_tame(clause.heading)}{marks.get(clause.kind, '')}{optional}{remark(clause, clause.heading, person)}"
+        )
         if clause.lead:
             lines.append(f"(Under: {_tame(clause.lead)})")
         for piece in sentences(clause, person):
@@ -298,6 +313,10 @@ def answer(
         reply = _ask(model, prompt, request, pieces, progress)
         result = _read(reply, question, pieces, known, earlier, sum_insured)
         progress.note("checked", shape=result.shape, refused=result.refused)
+        if _NO.match(result.text) and any(
+            settles_no(p.clause, p.view or p.quote, person) for p in result.proof if not p.fact
+        ):
+            return result  # code found the same "no", and the second look sometimes doubts it
         return review(model, asked, result, progress)
 
     result = once(request)
@@ -466,6 +485,7 @@ def check(
     quotes = [_with_heading(p) for p in proof]
     sums = worked_out(text, missing, question, quotes, sum_insured)
     missing -= sums.keys() | years_as_months(text, missing, quotes)
+    missing -= days_left(text, missing, question, quotes)
     if missing:
         # Taking out one sentence could leave a half that misleads, so the whole text goes.
         why = f"{_NO_PROOF} {', '.join(sorted(missing))}."
@@ -510,6 +530,8 @@ def _false_promise(
     asks_cover = _ASKS_COVER.search(f"{earlier} {question}")
     if not (_PROMISE.search(text) or (_YES.match(text) and asks_cover)):
         return ""
+    if _NO.match(text) and asks_cover and not re.search(r"\bexclu", question, re.IGNORECASE):
+        return ""  # "No. Only the Diamond plan pays for this."
     kinds = {p.clause.kind for p in proof}
     if not (_HAPPENED.search(question) and _meets_exception(text, quotes)):
         limited = kinds & _LIMITS_COVER or any(

@@ -492,7 +492,7 @@ _COVER_AFTER = re.compile(
     re.IGNORECASE,
 )
 _COVER_BEFORE = re.compile(
-    rf"\b{_COVER_WORD}(?:\s+(?:is|was|of|with|has|for|and|my|whole|only|just|an?))*\s*$",
+    rf"\b(?:{_COVER_WORD}|insured (?:for|up to|with)\b)(?:\s+(?:is|was|of|with|has|for|and|my|whole|only|just|an?))*\s*$",
     re.IGNORECASE,
 )
 

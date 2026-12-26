@@ -175,7 +175,7 @@ class Chat:
         share = _MY_SHARE.search(message) and bills
         if meaning.kind == "claim" and not checked and not bills and not read.is_a_stay(message):
             # An unchecked policy may have a limit for this one cost that the calculator cannot know.
-            meaning = replace(meaning, kind="compute")
+            meaning = replace(meaning, kind="ask")
         if (meaning.kind == "claim" or share) and policies:
             self._new_claim(message, meaning.treatment)
             return self._claim(policies, progress)

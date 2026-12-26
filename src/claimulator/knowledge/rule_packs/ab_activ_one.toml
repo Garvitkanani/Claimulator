@@ -1,0 +1,186 @@
+# Written by AI from the policy wording and checked by code against the file.
+# Not checked by an insurance expert.
+#
+# These are the terms of the MAX variant. Other variants may share the UIN, so several quotes below
+# come from the MAX benefit table. A wording of another variant then fails the check.
+product = "Activ One MAX"
+insurer = "Aditya Birla Health Insurance"
+uins = ["ADIHLIP24097V012324"]
+checked = "2026-12-26"
+
+[terms.covering_clause]
+value = { text = "Hospital treatment" }
+summary = "Hospital treatment for illness or injury is covered up to the sum insured."
+quotes = [
+  "The Company shall indemnify the Medical Expenses incurred for Hospitalization of the Insured Person during the Policy Period due to Illness or Injury",
+  "Activ One MAX Appendix A Section C. Benefits Covered Under the Policy",
+]
+[terms.room_limit]
+value = { kind = "schedule", default = "actuals", claim_note = "If your schedule shows a room type, such as shared accommodation, the policy does not say what happens in a dearer room. The sum assumes full payment." }
+summary = "No limit, unless your schedule shows a room type option: a single private room or shared accommodation."
+quotes = [
+  "Room Rent | Actuals up to Sum Insured",
+  "Option 1 - Single Private Room Option 2 - Shared Accommodation",
+]
+[terms.icu_limit]
+value = { kind = "actuals" }
+summary = "No limit."
+quotes = ["ICU Charges | Actuals up to Sum Insured"]
+[terms.deductible]
+value = { optional = true }
+summary = "Only if your schedule shows one. You then pay the first ₹15,000 or ₹25,000 of every claim."
+quotes = [
+  "the Deductible specified in the Policy Schedule shall be applicable for each and every admissible claim made under this Policy",
+  "Option 1 - INR 15,000 Option 2 - INR 25,000",
+]
+[terms.copay]
+value = { optional = true, extra_outside_list = 10, claim_note = "If your schedule shows the Preferred Provider Network discount, you also pay 10% of each claim in a hospital outside that network. The sum does not include this." }
+summary = "None, unless your schedule shows the Preferred Provider Network discount. Then you pay 10% of each claim in a hospital outside that network."
+quotes = ["shall bear a Co-Payment of 10% on each and every claim arising in such regard"]
+[terms.non_medical]
+value = { covered = true, cover_name = "Claim Protect" }
+summary = "Non-medical items, such as gloves, masks and kits, are paid with Claim Protect. It is built into the MAX plan. Your schedule should list it."
+quotes = [
+  "Non-payable items will be covered (all 4 lists of Annexure I)",
+  "The Company shall indemnify the Non-Medical Expenses listed under Annexure I (all 4 lists) to this Policy",
+]
+[terms.organ_donor]
+value = { covered = true }
+summary = "Paid: when you receive an organ, the policy pays the donor's hospital costs for removing it. The donor's costs before and after that are left out."
+quotes = [
+  "the organ donor’s Hospitalization for harvesting of the donated organ where an Insured Person is the recipient",
+  "The organ donors Pre-Hospitalization Expenses and Post-Hospitalization Expenses",
+]
+[terms.min_hours]
+value = { hours = 24 }
+summary = "A stay of at least 24 hours is needed, except for day care treatment."
+quotes = ["Expenses of Hospitalization for a minimum period of 24 consecutive hours only shall be admissible"]
+[terms.pre_days]
+value = { days = 90 }
+summary = "Costs in the 90 days before admission."
+quotes = ["for up to 90 days immediately prior to the date of such Hospitalization"]
+[terms.post_days]
+value = { days = 180 }
+summary = "Costs in the 180 days after discharge."
+quotes = ["for up to 180 days from the date of discharge from the Hospital"]
+[terms.ambulance]
+value = { kind = "actuals" }
+summary = "Road ambulance is paid in full up to the sum insured, for an emergency, a transfer between hospitals or the way home."
+quotes = ["Road Ambulance Cover (per hospitalization) | Actuals up to Sum Insured"]
+[terms.bonus]
+value = { text = "100% a year, up to 500%" }
+summary = "Cover grows by 100% a year, even after a claim, up to 500% and at most ₹3 crore."
+quotes = ["100% of Base Sum Insured per year, up to 500% of Base Sum Insured (up to Max of INR 3 Crores under this benefit)"]
+[terms.restore]
+value = { text = "Unlimited, not for the first claim" }
+summary = "If the cover runs out, the base sum insured is refilled without a limit in the year. This does not help with the first claim in the life of the policy."
+quotes = [
+  "We shall provide for a reload amounting to the Base Sum Insured (“Super Reload”), unlimited times during the Policy Year",
+  "The Super Reload shall not become payable to the first claim in the life of the Policy",
+]
+[terms.moratorium]
+value = { months = 60 }
+summary = "After 60 months of continuous cover, the insurer can question your disclosures only for proven fraud."
+quotes = ["After completion of sixty continuous months of coverage"]
+
+[terms.initial_wait]
+value = { days = 30 }
+summary = "Illness in the first 30 days is not covered. Accidents are."
+quotes = ["Expenses related to the treatment of any illness within 30 days from the first policy commencement date shall be excluded except claims arising due to an accident"]
+[terms.pre_existing_wait]
+value = { months = 36, schedule = true }
+summary = "Conditions you already had are covered after 36 months, unless your schedule shows a shorter wait or Chronic Care."
+quotes = [
+  "Pre-Existing Diseases Waiting Period | 3 years",
+  "Option 1 - 3 Years to 2 Years Option 2 - 3 Years to 1 Year",
+]
+[terms.specific_wait]
+value = { months = 24, accident_exempt = true, schedule = true }
+summary = "Listed treatments are covered after 24 months, unless an accident caused them or your schedule shows a shorter wait."
+quotes = [
+  "shall be excluded until the expiry of 24 months of continuous coverage",
+  "Specific Diseases Waiting Period | 2 years",
+]
+
+[[waits]]
+months = 24
+quote = "shall be excluded until the expiry of 24 months of continuous coverage"
+[waits.listed]
+cataract = "Cataract | Cataract Surgery"
+glaucoma = "Glaucoma | Glaucoma Surgery"
+refractive = "Refractive Error Correction | Correction Surgery"
+sinusitis = "Sinusitis | Medical & Surgical Treatment"
+tonsils = "Tonsillitis & Adenitis"
+ear_surgery = "Tympanitis & Non Traumatic Perforation"
+septum = "Deviated Nasal Septum"
+ovarian_cyst = "Polycystic Ovarian Disease"
+fibroids = "Fibroids (Fibromyoma)"
+endometriosis = "Endometriosis"
+arthritis = "Rheumatism, Rheumatoid Arthritis"
+osteoporosis = "Osteoarthritis"
+slipped_disc = "Prolapse of the intervertebral disc"
+ligament = "Internal Derangement of Knee / Ligament or Tendon or"
+joint_replacement = "Joint Replacement Surgery"
+gallstones = "Stone in Gall Bladder, Bile duct & other parts of Biliary System"
+piles = "Fissure, Fistula in Ano, Hemorrhoids (Piles), Pilonidal Sinus"
+pilonidal = "Fissure, Fistula in Ano, Hemorrhoids (Piles), Pilonidal Sinus"
+ulcer = "Gastric or Duodenal Erosions or Ulcers"
+acid_reflux = "Gastro Esophageal Reflux Disease (GERD)"
+cirrhosis = "Cirrhosis"
+kidney_stones = "Stones in Urinary System (Stone in the Kidney, Ureter, Urinary Bladder)"
+prostate = "Benign Hypertrophy / Enlargement of Prostate"
+hernia = "Hernia, Hydrocele"
+hydrocele = "Hernia, Hydrocele"
+skin = "All Skin Diseases"
+benign_tumour = "Any Swelling, Tumour, Cyst, Nodule, Ulcer, Polyp Mass, Swelling, Lump, Granulomas, Benign Tumour anywhere in the body (Unless Malignant)"
+varicose = "Varicose Veins, Varicose Ulcers"
+[waits.maybe]
+appendicitis = "Chronic Appendicitis | Surgical Treatment"
+pancreatitis = "Pancreatitis | Surgical Treatment"
+food_poisoning = "Gastritis & Duodenitis & Colitis"
+hysterectomy = "Uterine Prolapse"
+thyroid = "Any Swelling, Tumour, Cyst, Nodule, Ulcer, Polyp Mass, Swelling, Lump, Granulomas, Benign Tumour anywhere in the body (Unless Malignant)"
+
+# Treatments of which this policy covers only a part. They never get a plain "Covered".
+[limited.cataract]
+value = {}
+summary = "Cataract surgery is covered after 24 months, but not with a femto laser, and a multifocal lens is not paid. The method decides it."
+quotes = [
+  "KTP Laser Surgeries, Cyber Knife Treatment, Femto Laser Surgeries",
+  "spectacles or contact lenses including optometric therapy, multifocal lens",
+]
+[limited.prostate]
+value = {}
+summary = "Covered after 24 months, but surgery with a KTP laser is excluded, while the policy lists green laser treatment as covered. Ask the insurer in writing before a laser operation."
+quotes = [
+  "KTP Laser Surgeries, Cyber Knife Treatment, Femto Laser Surgeries",
+  "Vaporisation of the Prostrate (Green laser treatment or holmium laser treatment)",
+]
+[limited.varicose]
+value = {}
+summary = "Covered after 24 months, but not with a radio frequency (RF) probe or a KTP laser. The method decides it."
+quotes = [
+  "Use of Radio Frequency (RF) probe for ablation",
+  "KTP Laser Surgeries, Cyber Knife Treatment, Femto Laser Surgeries",
+]
+[limited.modern_treatment]
+value = {}
+summary = "The policy lists the modern treatments it covers, such as robotic surgery. Stem cell therapy is paid only for a bone marrow transplant for a blood condition."
+quotes = [
+  "arising out of any of the below mentioned Indicative list of Modern Procedures / Treatments",
+  "Stem cell therapy except Hematopoietic stem cells for bone marrow transplant for haematological conditions",
+]
+[limited.heart]
+value = {}
+summary = "Heart treatment is covered, but not a bioabsorbable stent or valve, ablation with a radio frequency (RF) probe, or EECP therapy. The method decides it."
+quotes = [
+  "External Counter Pulsation (ECP), Enhanced External Counter Pulsation (EECP)",
+  "Bioabsorbable Stents, Bioabsorbable Valves, Bioabsorbable Implants. Use of Radio Frequency (RF) probe for ablation",
+]
+[limited.cancer]
+value = {}
+summary = "Cancer treatment is covered, but not Cyber Knife treatment or ablation with a radio frequency (RF) probe. The method decides it."
+quotes = [
+  "KTP Laser Surgeries, Cyber Knife Treatment, Femto Laser Surgeries",
+  "Use of Radio Frequency (RF) probe for ablation",
+]

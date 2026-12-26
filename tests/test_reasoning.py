@@ -15,7 +15,7 @@ from claimulator.reasoning.answer import Shape, answer, check, numbered, numbers
 from claimulator.reasoning.calculator import Head
 from claimulator.reasoning.claim import UNSURE, Money, estimate, next_figure
 from claimulator.reasoning.extraction import read_terms
-from claimulator.reasoning.sums import more_than_the_bill
+from claimulator.reasoning.sums import more_than_the_bill, worked_out
 from claimulator.reasoning.verdict import Outcome, Situation, State, decide, waiting_answer
 
 
@@ -902,3 +902,8 @@ def test_slipping_on_the_stairs_is_an_accident():
     ask = "My wife slipped on the stairs and lost her pregnancy. Will the bill be paid?"
     text = "Yes, the bill will be paid because the slip on the stairs counts as an accident."
     assert check([1], text, ask, sentences(rule)).in_words
+
+
+def test_a_year_in_a_law_is_no_limit() -> None:
+    quote = "A lump sum of 10% of Sum Insured is paid as the Organs Act 1994 allows"
+    assert worked_out("You get ₹1,00,000", {"100000"}, "", [quote], R(1_000_000))
