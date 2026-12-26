@@ -1,0 +1,648 @@
+"""Chat turns. Most of them need no language model."""
+
+from datetime import date, timedelta
+
+import pytest
+from tests.helpers import Scripted, doc, pdf, photo, policy, sample
+
+from claimulator import dates
+from claimulator.conversation import understanding as read
+from claimulator.conversation.asks import ASKS, read_reply
+from claimulator.conversation.assistant import Chat
+from claimulator.conversation.bill import _sure, added_up, biggest, label, read_bill
+from claimulator.conversation.library import Shelf, read_schedule
+from claimulator.documents.reader import read_pdf, to_pdf
+from claimulator.knowledge.nature import Nature
+from claimulator.knowledge.terms import checked_facts, treatments
+from claimulator.money import rupees as R
+from claimulator.reasoning.calculator import Head
+from claimulator.storage.vault import VaultError
+
+
+def chat(name="arogya_digit", profile=None, saved=None, others=()):
+    opened = doc(policy(name), "p", **(profile or {}))
+    assert opened.verified
+    keep = (lambda key, values: saved.append(values)) if saved is not None else lambda *_: None
+    return Chat([opened, *others], None, save=keep)
+
+
+def outcomes(turn):
+    return [str(verdict.outcome) for verdict in turn.verdicts]
+
+
+@pytest.mark.parametrize(
+    ("message", "kind", "treatment"),
+    [
+        ("Is cataract covered?", "cover", "cataract"),
+        ("will they pay for my knee replacement", "cover", "joint_replacement"),
+        ("I got dengue ten days after buying the policy. Will they pay?", "cover", "dengue"),
+        ("Hi", "chat", None),
+        ("What is my room rent limit?", "ask", None),
+        ("How much does it pay for cataract?", "ask", "cataract"),
+        ("When is hernia covered?", "ask", "hernia"),
+        ("Calculate a claim", "claim", None),
+        ("How much of this bill will my policy pay?", "claim", None),
+        ("My hospital bill is 2 lakh, how much will I get?", "claim", None),
+        ("How much do they pay for a road ambulance?", "ask", None),
+        ("Is cataract surgery in Dubai covered?", "ask", "cataract"),
+        ("My cover is 5 lakh. How much will they pay for my room per day?", "ask", None),
+        ("If I get dengue again this year, can the refilled amount be paid?", "ask", "dengue"),
+        ("Summarise it", "write", None),
+        ("Compare them side by side", "compare", None),
+        ("Write an email to the insurer about this", "write", None),
+    ],
+)
+def test_messages_are_routed_by_fixed_rules(message, kind, treatment):
+    meaning = read.understand(message, policy=True, several=True)
+    assert (meaning.kind, meaning.treatment) == (kind, treatment)
+
+
+@pytest.mark.parametrize(
+    ("message", "kind", "form"),
+    [
+        ("Summarise both", "write", "summary"),
+        ("Summarise the differences", "compare", ""),
+        ("How much rent do I pay over the whole 11 months?", "compute", ""),
+        ("What is 10% of the deposit?", "compute", ""),
+        ("Until what date can I return it?", "compute", ""),
+        ("How much do I have to pay and until when?", "ask", ""),
+        ("Who is the owner?", "ask", ""),
+        ("Give me the deadlines in a table", "write", "table"),
+    ],
+)
+def test_requests_about_any_document_are_routed_too(message, kind, form):
+    meaning = read.understand(message, policy=False, other=True, several=True)
+    assert (meaning.kind, meaning.form) == (kind, form)
+
+
+def test_a_wish_for_other_words_is_about_the_last_reply():
+    for message in (
+        "Shorter please",
+        "Now in Hindi",
+        "Put that in a table",
+        "Now as bullet points",
+    ):
+        assert read.understand(message, other=True, before="The rent is 5,000.").again, message
+    assert not read.understand("Shorter please", other=True).again  # there is no last reply
+    for message in ("What are the deadlines? Put them in a table", "Give me the dates as a table"):
+        assert not read.understand(message, other=True, before="The rent is 5,000.").again, message
+
+
+@pytest.mark.parametrize(
+    ("text", "days"),
+    [("2 years", 730), ("18 months", 547), ("a year", 365), ("1.5 years", 547), ("10 days", 10),
+     ("half a year", 182), ("ten days", 10), ("long ago", None)],
+)  # fmt: skip
+def test_durations(text, days):
+    assert dates.read_duration(text) == days
+
+
+@pytest.mark.parametrize("text", ["5/4/2023", "05-04-2023", "5 April 2023", "2023-04-05"])
+def test_dates_use_the_indian_order(text):
+    assert dates.read_date(text) == date(2023, 4, 5)
+
+
+def test_impossible_dates_are_refused():
+    assert dates.read_date("31/02/2024") is None
+
+
+def test_charges_are_read_from_words():
+    charges, days = read.read_charges(
+        "room 50,000 for 5 days, surgeon 60k, medicines 25,000 and gloves 5,000"
+    )
+    assert charges == {
+        Head.ROOM: R(50_000), Head.DOCTOR: R(60_000), Head.MEDICINES: R(25_000),
+        Head.NON_MEDICAL: R(5_000),
+    }  # fmt: skip
+    assert days == {Head.ROOM: 5}
+
+
+def test_a_coverage_question_gets_its_conditions_at_once_and_ends_covered():
+    talk = chat()
+    turn = talk.say("Is dengue covered?")
+    assert outcomes(turn) == ["Unclear"]
+    assert sum(part.kind == "bullet" for part in turn.parts) >= 3  # no interview first
+    assert sum(part.kind == "ask" for part in turn.parts) == 1
+    replies = {"days_covered": "5 years", "accident": "no", "pre_existing": "no", "stay": "2 days",
+               "special": "no"}  # fmt: skip
+    asked = []
+    while talk.session.asking:
+        asked.append(talk.session.asking)
+        turn = talk.say(replies[talk.session.asking])
+    assert len(asked) == len(set(asked))
+    assert outcomes(turn) == ["Covered"]
+    assert turn.notes  # never a bare promise
+    assert any(part.sources for part in turn.parts)
+
+
+def test_one_sentence_can_hold_several_facts():
+    talk = chat()
+    talk.say("Is dengue covered?")
+    talk.say(
+        "I have had it for 5 years without a break, no accident, never had it before, 2 nights"
+    )
+    now = talk.session.situation
+    assert (now.pre_existing, now.stay) == (False, "full")
+    assert now.days_covered == 1826
+
+
+def test_an_exclusion_needs_no_questions():
+    turn = chat().say("Is pregnancy covered?")
+    assert outcomes(turn) == ["Not covered"]
+    assert not any(part.kind == "ask" for part in turn.parts)
+    assert any(part.sources for part in turn.parts)
+
+
+def test_not_sure_is_never_covered():
+    for treatment in treatments().values():
+        talk = chat()
+        turn = talk.say(f"Is {treatment.words[0]} covered?")
+        for _ in range(12):
+            if not talk.session.asking:
+                break
+            turn = talk.say("Not sure")
+        assert "Covered" not in outcomes(turn), treatment.name
+
+
+def test_facts_in_the_question_are_used():
+    talk = chat()
+    talk.say("Is hernia surgery covered after 5 years?")
+    assert talk.session.situation.days_covered == 1826
+    talk.say("Is knee replacement covered if I fell in an accident?")
+    assert talk.session.situation.accident is True
+
+
+def test_facts_of_one_case_do_not_leak_into_the_next():
+    talk = chat()
+    talk.say("Is hernia surgery covered after an accident?")
+    talk.say("Is cataract covered?")
+    assert talk.session.situation.accident is None
+
+
+def test_an_unchecked_policy_never_gets_a_verdict():
+    talk = Chat(
+        [doc("SECTION 1 BENEFITS\nWe pay hospital expenses of the Insured Person.\n" * 9)], None
+    )
+    turn = talk.say("Is maternity covered?")
+    assert not turn.verdicts
+
+
+CHARGES = (
+    "room 50,000 for 5 days, surgeon 60,000, theatre 30,000, medicines 25,000, consumables 10,000,"
+    " tests 20,000, gloves 5,000"
+)
+
+
+def test_a_claim_is_a_range_at_once_and_exact_after_one_reply():
+    saved = []
+    talk = chat(saved=saved)
+    turn = talk.say(f"How much of my bill will they pay? {CHARGES}, my cover is 5 lakh")
+    assert saved == [{"sum_insured": R(500_000)}]
+    (result,) = turn.estimates
+    assert result.simulation.low.insurer < result.simulation.high.insurer
+    assert sum("I assumed no " in note for note in turn.notes) <= 1  # one line, not one for each
+    assert talk.session.asking == "same_price"
+    turn = talk.say("No")
+    assert turn.estimates[0].text == "₹1,18,750"
+    assert "₹2,00,000" in turn.text
+    assert any(part.kind == "split" for part in turn.parts)
+    assert any(part.kind == "row" and part.sources for part in turn.parts)
+
+
+def test_what_if_changes_one_fact_and_keeps_the_rest():
+    talk = chat(profile={"sum_insured": R(500_000)})
+    talk.say(f"How much of my bill will they pay? {CHARGES}")
+    turn = talk.say("What if the room was 4,000 a day?")
+    assert talk.session.money.charges[Head.ROOM] == R(20_000)
+    assert talk.session.money.charges[Head.DOCTOR] == R(60_000)
+    assert turn.estimates
+
+
+def test_an_unknown_sum_insured_becomes_an_if():
+    talk = chat()
+    turn = talk.say("Calculate a claim: surgeon 60,000")
+    assert any("assumed a sum insured of ₹5,00,000" in note for note in turn.notes)
+
+
+def test_a_bill_in_the_chat_is_read_for_the_claim_and_its_figures_are_named():
+    bill = doc(read_pdf(pdf(sample("hospital_bill"))), "b")
+    schedule = doc(read_pdf(pdf(sample("policy_schedule"))), "s")
+    assert (bill.nature, schedule.nature) == (Nature.BILL, Nature.SCHEDULE)
+    turn = chat(others=[bill, schedule]).say("How much of this bill will my policy pay?")
+    assert turn.estimates
+    notes = " ".join(turn.notes)
+    assert "₹1,50,350" in notes
+    assert "Sum insured: ₹5,00,000" in notes  # taken from the schedule, so the person can object
+
+
+def test_a_new_question_can_follow_at_any_time():
+    talk = chat()
+    talk.say("Is dengue covered?")
+    assert talk.session.asking
+    turn = talk.say("What is the limit for cataract?")
+    assert turn.parts
+    assert not turn.verdicts
+    assert talk.session.asking is None
+
+
+def test_every_question_can_be_answered_by_typing():
+    samples = {"choice": "yes", "amount": "50,000", "number": "4", "duration": "2 years"}
+    for fact, ask in ASKS.items():
+        reply = "24 hours" if fact == "stay" else samples[ask.input]
+        assert read_reply(fact, reply), fact
+        for option, value in ask.options:
+            assert read_reply(fact, option) == (fact, value)
+
+
+@pytest.mark.parametrize(
+    ("fact", "reply"),
+    [("copay", "500"), ("ward_days", "900"), ("days_covered", "1000 years"), ("stay", "forever"),
+     ("accident", "a red car"), ("sum_insured", "lots")],
+)  # fmt: skip
+def test_impossible_replies_are_not_taken(fact, reply):
+    assert read_reply(fact, reply) is None
+
+
+def test_limits_reach_the_model_already_worked_out():
+    rules = chat("new_india_mediclaim").docs[0].rules
+    assert rules
+    question = "My sum insured is 5 lakh. What room rent is allowed?"
+    facts = " ".join(
+        text for text, _ in checked_facts(rules, question, read.read_sum_insured(question))
+    )
+    assert "up to ₹5,000 a day for a sum insured of ₹5,00,000" in facts
+    assert "₹15,000" not in facts
+
+
+@pytest.mark.parametrize(
+    ("text", "amount"),
+    [
+        ("with 10 lakh cover", R(1_000_000)),
+        ("is a 2,000 test covered in my policy", None),
+        ("hi", None),
+    ],
+)
+def test_the_sum_insured_is_taken_from_a_question(text, amount):
+    assert read.read_sum_insured(text) == amount
+
+
+BILL = [
+    ("CITY HOSPITAL", "", "Bill No 48213"),
+    ("Particulars", "Days", "Amount"),
+    ("Room Rent", "5", "50,000.00"),
+    ("Surgeon Fee", "", "60,000.00"),
+    ("Medicines", "", "25,000.00"),
+    ("Total", "", "1,35,000.00"),
+    ("Advance Paid", "", "50,000.00"),
+]
+
+
+@pytest.mark.parametrize("tilt", [0, 2])
+def test_a_bill_photo_is_read_row_by_row(tilt):
+    bill = read_bill(read_pdf(to_pdf([photo(BILL, tilt)])), None)
+    assert [line.amount for line in bill.lines] == [R(50_000), R(60_000), R(25_000)]
+    assert bill.printed_total == R(135_000)
+    assert [line.head for line in bill.lines] == [Head.ROOM, Head.DOCTOR, Head.MEDICINES]
+
+
+def test_the_model_sorts_only_the_lines_that_are_not_clear():
+    rows = (
+        "Room rent 5 days 50,000\nSurgeon fee 60,000\nDressing 2,000\nPackage 9,000\nTotal 1,21,000"
+    )
+    model = Scripted(
+        {"items": [{"line": 1, "group": "consumables"}, {"line": 2, "group": "other"}]}
+    )
+    heads = [line.head for line in read_bill(read_pdf(pdf(rows)), model).lines]
+    assert heads == [Head.ROOM, Head.DOCTOR, Head.CONSUMABLES, Head.OTHER]
+
+
+def test_the_biggest_charges_are_sorted_by_code():
+    lines = biggest(read_pdf(pdf(sample("hospital_bill"))), "What are the two biggest charges?")
+    assert [(label(line), line.amount) for line in lines] == [
+        ("Surgeon fee", R(45_000)), ("Room rent, single AC room", R(30_000)),
+    ]  # fmt: skip
+
+
+def test_a_schedule_photo_gives_values():
+    table = [
+        ("POLICY SCHEDULE", ""),
+        ("First Inception Date", "01/04/2021"),
+        ("Base Sum Insured (Rs.)", "10,00,000"),
+        ("Aggregate Deductible", "50,000"),
+    ]
+    assert read_schedule(read_pdf(to_pdf([photo(table)]))) == {
+        "start_date": "2021-04-01", "sum_insured": R(1_000_000), "deductible": R(50_000),
+    }  # fmt: skip
+
+
+def test_a_message_without_a_subject_keeps_the_last_one():
+    talk = chat()
+    hernia = "How long must I wait for a hernia operation?"
+    for message in (hernia, "How many months?", "why so long?"):
+        talk._earlier(message)
+    assert talk.session.topic == hernia
+    assert talk._earlier("Do they pay for an ambulance?") == hernia
+    assert talk._earlier("How much?") == "Do they pay for an ambulance?"
+
+
+def test_a_waiting_question_uses_the_earlier_treatment_only_without_a_subject_of_its_own():
+    talk = chat()
+    talk.say("How long must I wait for a hernia operation?")
+    assert "24 months" in talk.say("How long do I have to wait?").text
+    assert "Hernia" not in talk.say("When can I move to another insurer?").parts[0].text
+
+
+def test_forgotten_values_no_longer_count():
+    start = (date.today() - timedelta(days=1500)).isoformat()
+    talk = chat(profile={"start_date": start, "sum_insured": R(500_000)})
+    assert talk.session.situation.exact_time
+    talk.docs[0].profile.clear()
+    talk.forget()
+    assert talk.session.situation.days_covered is None
+    assert talk.session.money.sum_insured is None
+
+
+def test_a_waiting_question_is_answered_by_code_without_the_model():
+    talk = chat()
+    turn = talk.say("How long must I wait for a hernia operation?")
+    assert "24 months" in turn.text
+    assert turn.parts[0].sources
+    assert "36 months" in talk.say("I had sugar before I bought this. When is it covered?").text
+
+
+def test_reading_a_reply_saves_nothing_and_a_date_becomes_the_start_date():
+    assert read_reply("days_covered", "5 April 2023") == ("start_date", "2023-04-05")
+    talk = chat()
+    talk.say("Is cataract covered?")
+    talk.session.asking = "days_covered"
+    talk.say("5 April 2023")
+    assert talk.session.situation.exact_time
+
+
+@pytest.mark.parametrize(
+    ("message", "builds"),
+    [
+        ("Second year?", True),
+        ("what about ICU", True),
+        ("two of them", True),
+        ("How much?", True),
+        ("Is LASIK covered?", False),
+        ("What is the icu limit?", False),
+        ("I got a fever in the first week. Will they pay?", False),
+    ],
+)
+def test_a_message_that_needs_the_one_before_is_recognised(message, builds):
+    assert read.builds_on(message) is builds
+
+
+def test_an_unrelated_earlier_question_stays_out_unless_nothing_is_found():
+    talk = chat()
+    talk.model = Scripted(*['{"evidence": [], "answer": ""}'] * 5)
+
+    def searched(message):
+        turn = talk.say(message)
+        return turn, [s["earlier"] for s in talk.traces[-1]["steps"] if s["step"] == "searched"]
+
+    first = "What is the limit for an ambulance?"
+    assert searched(first)[1] == [""]
+    turn, earlier = searched("What happens to my bonus after a claim?")
+    assert earlier == ["", first]  # on its own first, then together
+    assert not any("together" in note for note in turn.notes)  # which found nothing either
+    turn, earlier = searched("and for my wife?")
+    assert earlier == ["What happens to my bonus after a claim?"]
+    assert any("together" in note for note in turn.notes)
+
+
+@pytest.mark.parametrize(
+    ("message", "earlier", "full"),
+    [
+        ("And cataract?", "Is hernia covered?", "Is cataract covered?"),
+        ("what about a hernia", "Is cataract covered?", "Is a hernia covered?"),
+        ("And cataract after 2 years?", "Is hernia covered?", "Is cataract after 2 years covered?"),
+        ("And cataract surgery abroad?", "Is hernia covered?", "And cataract surgery abroad?"),
+        ("And how long for cataract?", "Is hernia covered?", "And how long for cataract?"),
+        ("And cataract?", "How long is the wait for hernia?", "And cataract?"),
+        ("And cataract?", "", "And cataract?"),
+        ("And for my wife?", "Is hernia covered?", "And for my wife?"),
+    ],
+)
+def test_a_treatment_after_a_coverage_question_is_a_coverage_question(message, earlier, full):
+    assert read.completed(message, earlier) == full
+
+
+@pytest.mark.parametrize(
+    ("message", "rupees"),
+    [
+        ("My cover is 5 lakh. ICU limit?", 500_000),
+        ("I have the Shield plan with 10 lakh", 1_000_000),
+        ("with a 5 lakh family floater policy", 500_000),
+        ("The hospital bill is 8 lakh and my cover is 5 lakh", 500_000),
+        ("Will my policy pay a hospital bill of 1 lakh?", None),
+        ("I have 10 lakh. How much?", None),
+    ],
+)
+def test_the_sum_insured_is_the_figure_named_as_cover(message, rupees):
+    assert read.read_sum_insured(message) == (rupees and R(rupees))
+
+
+def test_common_questions_about_a_checked_policy_need_no_model():
+    talk = chat()
+    share = talk.say("What will I have to pay myself?")
+    assert "5% of every claim" in share.text
+    assert all(part.sources for part in share.parts if part.kind == "bullet")
+    assert "Arogya Sanjeevani" in talk.say("Summarise it").text
+    two = chat(others=[doc(policy("care_supreme"), "c")])
+    table = two.say("Compare them side by side")
+    assert table.parts[0].kind == "columns"
+    assert all(
+        place.document == key
+        for part in table.parts[1:]
+        for key, cell in zip(("p", "c"), part.cells, strict=True)
+        for place in cell
+    )
+
+
+@pytest.mark.parametrize(
+    ("message", "names"),
+    [
+        ("What does Care Supreme say about ICU?", ["Care Supreme"]),
+        ("What is the monthly rent?", ["Rental agreement"]),
+        ("Is my claim covered?", ["Care Supreme", "Rental agreement"]),
+        ("Summarise my policy", ["Care Supreme"]),
+        ("Summarise both", ["Care Supreme", "Rental agreement"]),
+    ],
+)
+def test_a_question_goes_to_the_documents_it_is_about(message, names):
+    shelf = Shelf(
+        [doc(policy("care_supreme"), "c"), doc(sample("rental_agreement"), "r", "Rental agreement")]
+    )
+    assert [d.name for d in shelf.about(message)] == names
+
+
+def test_clauses_of_two_documents_never_share_a_number():
+    shelf = Shelf([doc(sample("job_offer"), "a"), doc(sample("rental_agreement"), "b")])
+    ids = [clause.id for clause in shelf.index.clauses]
+    assert len(ids) == len(set(ids))
+    assert {clause.document for clause in shelf.clauses(shelf.docs[1])} == {"b"}
+
+
+def test_a_chat_without_documents_says_what_to_do():
+    turn = Chat([], None).say("What is my limit?")
+    assert "Drop a document" in turn.text
+
+
+def test_a_value_the_person_states_is_remembered_but_not_a_what_if():
+    saved = []
+    talk = chat(saved=saved)
+    talk.say("If I had a sum insured of 10 lakh, what is the ICU limit?")
+    assert saved == []
+    turn = talk.say("My sum insured is 10 lakh. What is the ICU limit?")
+    assert saved == [{"sum_insured": R(1_000_000)}]
+    assert any("remember" in note for note in turn.notes)
+
+
+def test_a_waiting_period_that_is_not_over_is_said_first():
+    turn = chat().say("I got dengue ten days after buying the policy. Will they pay?")
+    said = [part.text for part in turn.parts]
+    assert said[1].startswith("You are inside the first 30 days.")
+    assert not any("more than 30 days" in text for text in said)
+    assert outcomes(turn) == ["Unclear"]
+
+
+def test_charges_are_added_up_by_code_when_their_names_are_clear():
+    bill = read_pdf(pdf(sample("hospital_bill")))
+    lines = added_up(bill, "Add up the medicines and tests")
+    assert [line.amount for line in lines] == [1_645_000, 725_000]
+    assert added_up(bill, "Add up the medicines and flowers") == []
+    assert added_up(bill, "Add up everything") == []
+
+
+def test_a_figure_that_was_just_told_is_not_repeated_as_remembered():
+    turn = chat().say("What will I pay for a bill of 1 lakh? My cover is 5 lakh.")
+    assert turn.estimates
+    assert not any("Tell me if one is wrong" in note for note in turn.notes)
+
+
+@pytest.mark.parametrize(
+    "message",
+    ["Will this bill be paid?", "Does my policy cover this bill?", "Is my hospital bill covered?"],
+)
+def test_a_question_about_the_bill_in_the_chat_is_a_claim(message):
+    assert read.understand(message, bill=True).kind == "claim"
+
+
+@pytest.mark.parametrize(
+    "message",
+    [
+        "Will gloves and masks in my hospital bill be paid?",
+        "If I suddenly fall sick on a trip to Singapore, will they pay the hospital bill?",
+    ],
+)
+def test_without_a_bill_the_same_words_ask_about_the_policy(message):
+    assert read.understand(message).kind == "ask"
+
+
+@pytest.mark.parametrize(
+    ("message", "figures"),
+    [
+        ("My cover is 5 lakh and I pay 10% myself.", {"sum_insured": R(500_000), "copay": 10}),
+        ("I have a 20% co-pay and a deductible of 50,000.", {"copay": 20, "deductible": R(50_000)}),
+        ("What if my co-payment is 15 percent?", {"copay": 15}),
+        ("Is there a 10% co-pay?", {}),
+        ("Do I pay 10% myself?", {}),
+        ("I pay 32,000 rent and got 10% off.", {}),
+    ],
+)
+def test_own_figures_are_read_from_normal_sentences(message, figures):
+    assert read.read_figures(message) == figures
+
+
+def test_a_share_that_the_person_names_is_used_and_said():
+    turn = chat().say(
+        "What will I get for a bill of 1 lakh? My cover is 5 lakh and I pay 10% myself."
+    )
+    assert "pays ₹90,000" in turn.parts[0].text
+    assert "I used your 10% share. The policy itself says 5%." in turn.notes
+
+
+def test_a_claim_in_short_is_its_two_amounts():
+    talk = chat(others=[doc(read_pdf(pdf(sample("hospital_bill"))), "b")])
+    long = talk.say("What will I have to pay myself?")
+    assert long.estimates
+    talk.model = Scripted()  # it must not be needed
+    short = talk.say("Shorter, please")
+    assert len(short.parts) == 1
+    assert "You pay" in short.parts[0].text
+
+
+@pytest.mark.parametrize(
+    "message",
+    [
+        "A hospital in London charged me 4 lakh. How much will I get?",
+        "I was treated at home for 5 days at 4,000 a day. What will I get?",
+        "My spectacles cost 14,000. How much will I get back?",
+    ],
+)
+def test_a_benefit_with_its_own_limit_is_no_hospital_bill(message):
+    assert read.understand(message).kind == "compute"
+
+
+@pytest.mark.parametrize(
+    "message",
+    [
+        "Room 6,000 a day for 2 days, surgeon 60,000, consultation 3,000, lens 25,000. What will I get?",
+        "Cataract: surgeon 30,000, lens 25,000, medicines 5,000. How much will I get?",
+        "My bill is 1 lakh and I had a consultation too. How much will they pay of the bill?",
+    ],
+)
+def test_a_lens_in_a_hospital_bill_stays_in_the_claim(message):
+    assert read.understand(message).kind == "claim"
+
+
+def test_an_answer_survives_when_a_figure_cannot_be_saved():
+    def full(document: str, values: object) -> None:
+        raise VaultError("The disk is full.")
+
+    turn = Chat([doc(policy("arogya_digit"), "p")], None, save=full).say("My cover is 10 lakh")
+    assert "could not save" in f"{turn.text} {turn.notes}"
+
+
+@pytest.mark.parametrize("line", ["Operation room charges", "Labour room", "Ward boy"])
+def test_not_every_room_is_the_room_rent(line):
+    assert _sure(line) is None
+    assert _sure("Operation theatre charges") is Head.THEATRE
+
+
+@pytest.mark.parametrize(
+    "message",
+    [
+        "I was admitted for dengue, bill was 1,20,000 including consultation. How much will they pay of it?",
+        "My father had cataract surgery with a lens, bill was 80,000. How much will I get?",
+    ],
+)
+def test_the_bill_of_a_stay_is_a_claim(message):
+    assert read.understand(message).kind == "claim"
+
+
+def test_the_cover_is_never_a_charge():
+    message = "My cover is 10 lakh. After a stroke the doctor prescribed a wheelchair for 40,000."
+    assert read.read_charges(message)[0] == {Head.DOCTOR: R(40_000)}
+    assert read.read_charges("surgeon Rs. 60,000 and medicines Rs. 5,000")[0] == {
+        Head.DOCTOR: R(60_000),
+        Head.MEDICINES: R(5_000),
+    }
+
+
+@pytest.mark.parametrize(
+    ("message", "stay"),
+    [
+        ("The ambulance to the hospital cost me 2,500. How much will I get back?", False),
+        ("The wheelchair costs 40,000. What will I get?", False),
+        ("A diabetes claim of 80,000 is otherwise in order. How much do I get?", False),
+        ("I was admitted for dengue, it cost 1,20,000. How much will I get?", True),
+        ("Room 6,000 a day for 4 days, medicines 20,000. How much will I get?", True),
+        ("My bill was 2 lakh. What will I get?", True),
+    ],
+)
+def test_one_cost_is_no_hospital_bill(message, stay):
+    assert read.is_a_stay(message) is stay

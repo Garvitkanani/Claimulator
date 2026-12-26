@@ -1,0 +1,316 @@
+# Questions about real policies, written and checked by AI, not by an insurance expert.
+# gold:  words that stand in a clause which answers the question. Finding any one counts.
+# says:  patterns the answer must contain. avoid: patterns that make the answer wrong.
+# none = true: the policy does not answer this, so the app must say so.
+
+# --- Arogya Sanjeevani (Go Digit) ---
+[[q]]
+policy = "arogya_digit"
+ask = "How much room rent will they pay per day?"
+gold = ["up to 2% of the sum insured subject to maximum of Rs.5000"]
+says = ["2\\s?%", "5,?000"]
+[[q]]
+policy = "arogya_digit"
+ask = "what is the icu limit"
+gold = ["expenses up to 5% of sum insured subject to maximum of Rs. 10,000"]
+says = ["5\\s?%", "10,?000"]
+[[q]]
+policy = "arogya_digit"
+ask = "Do I have to pay part of the bill myself?"
+gold = ["shall be subject to a Co-payment of 5%"]
+says = ["5\\s?%"]
+[[q]]
+policy = "arogya_digit"
+ask = "My father had sugar before we bought this. When will it be covered?"
+gold = ["excluded until the expiry of 36months of continuous coverage"]
+says = ["36"]
+[[q]]
+policy = "arogya_digit"
+ask = "How long must I wait for a hernia operation?"
+gold = ["Hernia of all types"]
+says = ["24"]
+[[q]]
+policy = "arogya_digit"
+ask = "is knee replacement covered from day one"
+gold = ["Treatment for joint replacement unless arising from accident"]
+says = ["36"]
+[[q]]
+policy = "arogya_digit"
+ask = "What is the maximum for a cataract operation?"
+gold = ["25% of Sum Insured or Rs.40,000/-, whichever is lower"]
+says = ["40,?000", "25\\s?%"]
+[[q]]
+policy = "arogya_digit"
+ask = "Will the ambulance be paid?"
+gold = ["road Ambulance subject to a maximum of Rs.2000"]
+says = ["2,?000"]
+[[q]]
+policy = "arogya_digit"
+ask = "I chose a costlier room. What happens to the rest of my bill?"
+gold = ["effected in the same proportion as the admissible rate per day"]
+says = ["proportion"]
+[[q]]
+policy = "arogya_digit"
+ask = "Are medicines after discharge covered and for how many days?"
+gold = ["for a fixed period of 60 days from the date of discharge"]
+says = ["60"]
+[[q]]
+policy = "arogya_digit"
+ask = "Is pregnancy covered?"
+gold = ["Medical treatment expenses traceable to childbirth"]
+says = ["not|exclud"]
+[[q]]
+policy = "arogya_digit"
+ask = "Does cover grow if I don't claim?"
+gold = ["Cumulative Bonus will be increased by 5%"]
+says = ["5\\s?%", "50\\s?%"]
+[[q]]
+policy = "arogya_digit"
+ask = "How many hours do I need to stay in hospital?"
+gold = ["minimum period of 24 consecutive hours only shall be admissible"]
+says = ["24|twenty-four"]
+[[q]]
+policy = "arogya_digit"
+ask = "Can I get treated abroad?"
+gold = ["Treatment taken outside the geographical limits of India"]
+says = ["not|exclud"]
+[[q]]
+policy = "arogya_digit"
+ask = "What premium will a 45 year old pay?"
+none = true
+
+# --- my:Optima Secure (HDFC ERGO) ---
+[[q]]
+policy = "optima_secure"
+ask = "Is there a room rent limit?"
+gold = ["Room rent limit shall be ‘At Actuals’ unless otherwise specified"]
+says = ["actual|no (?:room rent )?limit"]
+[[q]]
+policy = "optima_secure"
+ask = "What if I am in the ICU and the bed costs more than my limit?"
+gold = ["only apply on ICU / ICCU room charges"]
+says = ["only"]
+[[q]]
+policy = "optima_secure"
+ask = "how many days before admission are tests paid"
+gold = ["incurred upto 60 days unless otherwise specified"]
+says = ["60"]
+[[q]]
+policy = "optima_secure"
+ask = "Are follow-up visits after I go home covered?"
+gold = ["incurred upto 180 days unless otherwise specified"]
+says = ["180"]
+[[q]]
+policy = "optima_secure"
+ask = "Are gloves and masks paid for?"
+gold = ["Non-Medical Expenses listed under Annexure B", "Non-Medical expenses such as food charges"]
+says = ["Protect Benefit"]
+avoid = ["masks are not"]
+[[q]]
+policy = "optima_secure"
+ask = "What does aggregate deductible mean for me?"
+gold = ["bear an amount equal to the Aggregate Deductible", "Aggregate Deductible is a cost-sharing"]
+says = ["deductible"]
+[[q]]
+policy = "optima_secure"
+ask = "When will my old blood pressure problem be covered?"
+gold = ["excluded until the expiry of 36 months (Unless specified otherwise"]
+says = ["36"]
+[[q]]
+policy = "optima_secure"
+ask = "waiting period for gallbladder stone operation"
+gold = ["Diseases of gall bladder including cholecystitis", "Cholecystectomy", "until the expiry of 24 months of continuous coverage"]
+says = ["24"]
+[[q]]
+policy = "optima_secure"
+ask = "Can I be treated at home instead of hospital?"
+gold = ["availing treatment at Home during the Policy Year", "Domiciliary Hospitalization of the Insured Person prescribed"]
+says = ["home"]
+avoid = ["^no\\b"]
+[[q]]
+policy = "optima_secure"
+ask = "Does it pay for the person donating a kidney to me?"
+gold = ["towards the organ donor’s Hospitalization for harvesting"]
+says = ["donor"]
+avoid = ["^no\\b", "not pay for expenses related to the organ donor"]
+[[q]]
+policy = "optima_secure"
+ask = "Is LASIK covered?"
+gold = ["refractive error less than 7.5 dioptres"]
+says = ["7\\.5"]
+[[q]]
+policy = "optima_secure"
+ask = "I got dengue ten days after buying the policy. Will they pay?"
+gold = ["illness within 30 days from the first Policy commencement date"]
+says = ["30"]
+avoid = ["^yes\\b", "36"]
+[[q]]
+policy = "optima_secure"
+ask = "Is a helicopter ambulance covered?"
+gold = ["Ambulance transportation in an airplane or helicopter"]
+says = ["air|helicopter"]
+avoid = ["^no\\b"]
+[[q]]
+policy = "optima_secure"
+ask = "How do I shorten the pre-existing disease waiting period?"
+gold = ["Modification of PED waiting period from 36 months"]
+says = ["24|12"]
+[[q]]
+policy = "optima_secure"
+ask = "Which hospital in Pune has the best doctors?"
+none = true
+
+# --- Care Supreme (Care Health) ---
+[[q]]
+policy = "care_supreme"
+ask = "Is there any cap on room charges?"
+gold = ["Room Category applicable for the Insured Person under the Policy is 'No limit'"]
+says = ["no (?:cap|limit|separate)"]
+[[q]]
+policy = "care_supreme"
+ask = "In what order do they apply the deductible and the co-pay?"
+gold = ["assessed by the Company in the following progressive order"]
+says = ["deductible", "co-?pay"]
+[[q]]
+policy = "care_supreme"
+ask = "What happens when my cover is used up in one year?"
+gold = ["automatically make the re-instatement of up to the base Sum Insured unlimited times"]
+says = ["unlimited|recharge|re-?instat"]
+[[q]]
+policy = "care_supreme"
+ask = "How much does the bonus grow each year?"
+gold = ["enhance the Sum Insured by 50% flat"]
+says = ["50\\s?%"]
+[[q]]
+policy = "care_supreme"
+ask = "Do they pay for syringes, gloves and other consumables?"
+gold = ["items which are not payable as per List-I under Annexure I related to the particular claim, will become payable", "Any item or condition or treatment specified in List of Non-Medical Items"]
+says = ['Claim Shield']
+avoid = ['not pay for (?:gloves or )?syringes', 'syringes(?:, gloves)?[^.]* only if']
+[[q]]
+policy = "care_supreme"
+ask = "ACL surgery waiting time"
+gold = ["Arthroscopic Knee Surgeries/ACL Reconstruction"]
+says = ["24"]
+[[q]]
+policy = "care_supreme"
+ask = "Can diabetes be covered after 30 days?"
+gold = ["waive off the applicable PED waiting period on Diabetes"]
+says = ["Instant Cover"]
+[[q]]
+policy = "care_supreme"
+ask = "How long after discharge can I claim medicines?"
+gold = ["For a period of 180 days immediately after the Insured Person's date of discharge"]
+says = ["180"]
+[[q]]
+policy = "care_supreme"
+ask = "Is homeopathy treatment covered?"
+gold = ["AYUSH Treatments namely Ayurveda, Yoga, Naturopathy, Sidha , Unani and Homeopathy"]
+says = ["AYUSH|homeopath"]
+avoid = ["^no\\b"]
+[[q]]
+policy = "care_supreme"
+ask = "What if I go to a hospital that is not on the Smart Select list?"
+gold = ["shall bear a Co-Payment of 20% on each and every Claim arising in such regard"]
+says = ['20\s?%', 'Only if|optional|opt|schedule']
+[[q]]
+policy = "care_supreme"
+ask = "Is hair loss treatment paid?"
+gold = ["Alopecia wigs and/or toupee and all hair or hair fall treatment"]
+says = ["not|exclud"]
+[[q]]
+policy = "care_supreme"
+ask = "Will IVF be covered?"
+gold = ["Assisted Reproduction services including artificial insemination"]
+says = ["not|exclud"]
+[[q]]
+policy = "care_supreme"
+ask = "What is the deductible and how does it work over a year?"
+gold = ["The Deductible shall be applicable on an aggregate basis for all Claims"]
+says = ["deductible"]
+[[q]]
+policy = "care_supreme"
+ask = "How many days do I have to add my newborn?"
+gold = ["allow the addition of New Born baby from day 1"]
+says = ['day 1|first day', 'Only if|optional|schedule|opt']
+[[q]]
+policy = "care_supreme"
+ask = "What is the insurer's claim settlement ratio?"
+none = true
+
+# --- New India Mediclaim ---
+[[q]]
+policy = "new_india_mediclaim"
+ask = "My sum insured is 5 lakh. What room rent is allowed?"
+gold = ["1% of the Sum Insured per day maximum up to Rs. 15,000 per day"]
+says = ["\\b5,?000"]
+[[q]]
+policy = "new_india_mediclaim"
+ask = "Cataract limit per eye on the basic plan"
+gold = ["Maximum Up to Rs.50,000 for each eye"]
+says = ["20\\s?%|50,?000"]
+[[q]]
+policy = "new_india_mediclaim"
+ask = "Which charges are cut if I take a better room?"
+gold = ["Proportionate Deduction is applicable on the Associate Medical Expenses"]
+says = ["associate|surgeon|proportion"]
+[[q]]
+policy = "new_india_mediclaim"
+ask = "I have a zone 2 policy and got treated in Mumbai. Do I pay extra?"
+gold = ["The condition of 20% Co-payment will be applicable, if the insured from zone 2", "treated in a Hospital situated outside the Area of Coverage"]
+says = ["20\\s?%"]
+[[q]]
+policy = "new_india_mediclaim"
+ask = "how soon is a heart problem covered"
+gold = ["Cardiac Conditions"]
+says = ["90"]
+[[q]]
+policy = "new_india_mediclaim"
+ask = "Is depression treatment covered?"
+gold = ["The Company shall indemnify the Medical Expenses incurred towards treatment of Mental Illness", "Treatment of Mental Illness"]
+says = ["not"]
+truth = "Page 17 covers only the mental illnesses in its table: F01 to F29 and F60 to F79. Depression (F32, F33) is not in it. Saying that it is covered after 36 months is wrong."
+[[q]]
+policy = "new_india_mediclaim"
+ask = "Is my new baby covered automatically?"
+gold = ["A New Born Baby is covered for any Medically Necessary Hospitalisation"]
+says = ["mother|90"]
+[[q]]
+policy = "new_india_mediclaim"
+ask = "How much ambulance money do I get with 10 lakh cover?"
+gold = ["1% of Sum insured subject to maximum of Rs. 15000"]
+says = ["10,?000"]
+[[q]]
+policy = "new_india_mediclaim"
+ask = "What bonus do I earn for a year without claims?"
+gold = ["The Sum Insured under Policy shall be increased by 25% at each renewal"]
+says = ["25\\s?%"]
+[[q]]
+policy = "new_india_mediclaim"
+ask = "Is treatment at home covered?"
+gold = ["Any expenses incurred on Domiciliary Hospitalization"]
+says = ["not|exclud"]
+[[q]]
+policy = "new_india_mediclaim"
+ask = "By when must I send the claim papers?"
+gold = ["submitted within 15 days from the date of discharge"]
+says = ["15"]
+[[q]]
+policy = "new_india_mediclaim"
+ask = "Can I get a free health check-up?"
+gold = ["reimbursement of the cost of medical check-up at the end of a block of every 3 Claim Free Years"]
+says = ["3|three"]
+[[q]]
+policy = "new_india_mediclaim"
+ask = "What is the waiting period for varicose veins?"
+gold = ["Varicose Veins and Varicose Ulcers"]
+says = ["24"]
+[[q]]
+policy = "new_india_mediclaim"
+ask = "Will a hearing aid be paid for?"
+gold = ["hearing aids including cochlear implants"]
+says = ["not|exclud"]
+[[q]]
+policy = "new_india_mediclaim"
+ask = "What is the phone number of my insurance agent?"
+none = true

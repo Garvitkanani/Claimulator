@@ -1,0 +1,209 @@
+# Questions about policies that were never opened while the system was built. Written on
+# 25 December 2026 after the code was frozen. Do not tune on these files.
+# Same fields as questions.toml. Written and checked by AI, not by an insurance expert.
+
+[[q]]
+policy = "reassure_2"
+ask = "Can I choose any hospital room?"
+gold = ["Choose the room you like"]
+says = ["any|choose|like|no limit"]
+avoid = ["^no\\b"]
+[[q]]
+policy = "reassure_2"
+ask = "How much is paid for a normal ambulance?"
+gold = ["Road Ambulance: We will pay you up to Sum Insured"]
+says = ["sum insured"]
+[[q]]
+policy = "reassure_2"
+ask = "what is the max for an air ambulance"
+gold = ["Maximum INR 2,50,000 per hospitalization"]
+says = ["2,?50,?000"]
+[[q]]
+policy = "reassure_2"
+ask = "For how long after discharge are my medicines paid?"
+gold = ["180 days after date of discharge"]
+says = ["180"]
+[[q]]
+policy = "reassure_2"
+ask = "My brother gives me a kidney. Is his hospital bill paid?"
+gold = ["we will pay the hospitalization expenses of the donor for harvesting the organ"]
+says = ["donor|brother|his"]
+avoid = ["^no\\b"]
+[[q]]
+policy = "reassure_2"
+ask = "I had diabetes before buying. When is it covered?"
+gold = ["shall be excluded until the expiry of 36 months of continuous coverage"]
+says = ["36"]
+[[q]]
+policy = "reassure_2"
+ask = "How long is the wait for a cataract operation?"
+gold = ["Cataract, glaucoma and retinal detachment", "shall be excluded until the expiry of 24 months of continuous coverage"]
+says = ["24"]
+[[q]]
+policy = "reassure_2"
+ask = "Is pregnancy covered?"
+gold = ["Medical treatment expenses traceable to childbirth"]
+says = ["not|exclud"]
+avoid = ["^yes\\b"]
+[[q]]
+policy = "reassure_2"
+ask = "I got a fever in the first week. Will they pay?"
+gold = ["treatment of any Illness within 30 days from the first Policy commencement date"]
+says = ["30"]
+avoid = ["^yes\\b"]
+[[q]]
+policy = "reassure_2"
+ask = "Must I stay 24 hours in hospital?"
+gold = ["Admitted for 2 hours or more"]
+says = ["\\b(?:2|two) hours"]
+[[q]]
+policy = "reassure_2"
+ask = "What happens to my cover if I don't use it this year?"
+gold = ["Unutilized Base Sum Insured carries forward"]
+says = ["carr|accumulat"]
+[[q]]
+policy = "reassure_2"
+ask = "I was admitted only for an MRI scan. Is it paid?"
+gold = ["there was no treatment and only investigations were done"]
+says = ["not"]
+avoid = ["^yes\\b"]
+[[q]]
+policy = "reassure_2"
+ask = "Who is the owner of the insurance company?"
+none = true
+[[q]]
+policy = "star_fho"
+ask = "What is the room limit for a 3 lakh policy?"
+gold = ["Upto 5,000/- per day"]
+says = ["5,?000"]
+avoid = ["2,?000"]
+[[q]]
+policy = "star_fho"
+ask = "How much do they pay for a road ambulance?"
+gold = ["Up to Rs. 750/- per hospitalization"]
+says = ["750"]
+[[q]]
+policy = "star_fho"
+ask = "air ambulance limit"
+gold = ["Per policy limits is up to 10% of the Sum Insured", "air ambulance"]
+says = ["10\\s?%"]
+[[q]]
+policy = "star_fho"
+ask = "For how many days after I leave hospital are costs paid?"
+gold = ["incurred for a period of 90 days from the date of discharge", "incurred up to 90 days after discharge"]
+says = ["90"]
+[[q]]
+policy = "star_fho"
+ask = "Are tests before admission covered?"
+gold = ["incurred up to 60 days prior to hospitalization", "60 days"]
+says = ["60"]
+avoid = ["^no\\b"]
+[[q]]
+policy = "star_fho"
+ask = "I had high BP before I bought this. How long do I wait?"
+gold = ["shall be excluded until the expiry of 48 months of continuous coverage"]
+says = ["48"]
+[[q]]
+policy = "star_fho"
+ask = "waiting time for hernia operation"
+gold = ["shall be excluded until the expiry of 24 months of continuous coverage"]
+says = ["24"]
+[[q]]
+policy = "star_fho"
+ask = "Is the kidney donor's cost paid?"
+gold = ["limit of 10% of the Sum Insured or Rupees One lakh", "Organ Donor Expenses for organ transplantation"]
+says = ["10\\s?%|one lakh|1,?00,?000"]
+avoid = ["^no\\b"]
+[[q]]
+policy = "star_fho"
+ask = "From when is my new baby covered?"
+gold = ["starts from the 16th day after its birth"]
+says = ["16"]
+[[q]]
+policy = "star_fho"
+ask = "Do they pay for IVF treatment?"
+gold = ["The Company will reimburse medical expenses incurred on Assisted Reproduction"]
+says = ["36|reproduction|limit"]
+avoid = ["^no\\b"]
+[[q]]
+policy = "star_fho"
+ask = "What if I use up my whole cover?"
+gold = ["Automatic restoration of sum insured three times", "Automatic Restoration"]
+says = ["restor|recharge"]
+[[q]]
+policy = "star_fho"
+ask = "Can I be treated in Dubai?"
+gold = ["at any Nursing Home / Hospital in India as an In-patient", "Treatment outside India"]
+says = ["not|only|India"]
+avoid = ["^yes\\b"]
+[[q]]
+policy = "star_fho"
+ask = "What is the share price of the insurer?"
+none = true
+[[q]]
+policy = "bajaj_health_guard"
+ask = "Room rent limit on the silver plan?"
+gold = ["Up to 1% of Sum Insured per day"]
+says = ["1\\s?%"]
+[[q]]
+policy = "bajaj_health_guard"
+ask = "Is there a limit for ICU?"
+gold = ["the Company will pay up to actual ICU expenses"]
+says = ["actual"]
+[[q]]
+policy = "bajaj_health_guard"
+ask = "how much for ambulance in a year"
+gold = ["to a maximum of ₹ 20,000/- per Policy Year"]
+says = ["20,?000"]
+[[q]]
+policy = "bajaj_health_guard"
+ask = "How many days before admission are covered?"
+gold = ["during the 60 days immediately before You Were Hospitalized"]
+says = ["60"]
+[[q]]
+policy = "bajaj_health_guard"
+ask = "What is the most they pay for a cataract?"
+gold = ["restricted to 20% of the Sum Insured for each eye"]
+says = ["20\\s?%", "1,?00,?000"]
+[[q]]
+policy = "bajaj_health_guard"
+ask = "When will my old thyroid problem be covered?"
+gold = ["shall be excluded until the expiry of 36 months of continuous coverage"]
+says = ["36"]
+[[q]]
+policy = "bajaj_health_guard"
+ask = "How long is the wait for hernia surgery?"
+gold = ["Hernia of all types"]
+says = ["24|twenty"]
+[[q]]
+policy = "bajaj_health_guard"
+ask = "Does it cover pregnancy?"
+gold = ["Applicable for Gold and Platinum Plan only"]
+says = ["gold|platinum"]
+avoid = ["^no\\b"]
+[[q]]
+policy = "bajaj_health_guard"
+ask = "What if my cover runs out during the year?"
+gold = ["100% of the Base Sum Insured specified under In-patient Hospitalization Treatment would be reinstated"]
+says = ["100\\s?%|reinstat"]
+[[q]]
+policy = "bajaj_health_guard"
+ask = "Is treatment in Singapore paid?"
+gold = ["Any treatment received outside India is not covered"]
+says = ["not"]
+avoid = ["^yes\\b"]
+[[q]]
+policy = "bajaj_health_guard"
+ask = "Will they pay for the person who gives me an organ?"
+gold = ["We will pay expenses towards organ donor's treatment for harvesting"]
+says = ["donor"]
+avoid = ["^no\\b"]
+[[q]]
+policy = "bajaj_health_guard"
+ask = "What does the free health check pay on the silver plan?"
+gold = ["Silver Plan: - 1% of the Sum Insured maximum up to ₹ 2000"]
+says = ["2,?000"]
+[[q]]
+policy = "bajaj_health_guard"
+ask = "How many claims did the insurer reject last year?"
+none = true

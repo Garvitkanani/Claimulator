@@ -1,0 +1,224 @@
+# Treatments the app recognises by itself. `words` are what people write.
+# `exclusion` names an IRDAI standard exclusion. "always" excludes the treatment. "depends" means
+# the exclusion has conditions that a person must check.
+
+[appendicitis]
+name = "Appendix surgery"
+words = ["appendix", "appendicitis", "appendectomy", "appendicectomy"]
+[dengue]
+name = "Dengue"
+words = ["dengue"]
+[malaria]
+name = "Malaria"
+words = ["malaria"]
+[typhoid]
+name = "Typhoid"
+words = ["typhoid", "enteric fever"]
+[pneumonia]
+name = "Pneumonia or lung infection"
+words = ["pneumonia", "lung infection", "bronchitis"]
+[covid]
+name = "COVID-19"
+words = ["covid", "corona virus", "coronavirus"]
+[tuberculosis]
+name = "Tuberculosis"
+words = ["tuberculosis"]
+[jaundice]
+name = "Jaundice or hepatitis"
+words = ["jaundice", "hepatitis"]
+[food_poisoning]
+name = "Stomach infection"
+words = ["food poisoning", "gastroenteritis", "stomach infection", "diarrhoea", "diarrhea"]
+[heart]
+name = "Heart attack, angioplasty or bypass"
+words = ["heart attack", "angioplasty", "stent", "bypass surgery", "cabg", "cardiac", "heart surgery", "heart failure", "angiography", "pacemaker", "heart"]
+[stroke]
+name = "Stroke"
+words = ["brain stroke", "stroke", "paralysis"]
+[cancer]
+name = "Cancer"
+words = ["cancer", "chemotherapy", "radiotherapy", "malignant tumour", "malignant tumor", "leukaemia", "leukemia", "lymphoma"]
+[kidney_failure]
+name = "Kidney failure or dialysis"
+words = ["dialysis", "kidney failure", "renal failure", "kidney disease"]
+[fracture]
+name = "Fracture"
+words = ["fracture", "broken bone", "broken leg", "broken arm", "broken hand"]
+[burns]
+name = "Burns"
+words = ["burn injury", "burns"]
+[diabetes]
+name = "Diabetes"
+words = ["diabetes", "diabetic", "sugar"]
+[hypertension]
+name = "High blood pressure"
+words = ["hypertension", "high blood pressure", "high bp", "blood pressure problem"]
+[asthma]
+name = "Asthma"
+words = ["asthma"]
+[cataract]
+name = "Cataract surgery"
+words = ["cataract", "motiyabind"]
+[glaucoma]
+name = "Glaucoma"
+words = ["glaucoma"]
+[retina]
+name = "Retina treatment"
+words = ["retina", "retinal detachment"]
+[hernia]
+name = "Hernia surgery"
+words = ["hernia"]
+[hydrocele]
+name = "Hydrocele"
+words = ["hydrocele"]
+[piles]
+name = "Piles, fissure or fistula"
+words = ["piles", "haemorrhoid", "hemorrhoid", "fissure", "fistula"]
+[pilonidal]
+name = "Pilonidal sinus"
+words = ["pilonidal"]
+[gallstones]
+name = "Gallstones or gall bladder surgery"
+words = ["gallstone", "gall stone", "gall bladder stone", "gallbladder stone", "gall bladder", "gallbladder", "cholecystectomy", "cholecystitis"]
+[kidney_stones]
+name = "Kidney or urinary stones"
+words = ["kidney stone", "ureteric stone", "urinary stone", "lithotripsy", "bladder stone"]
+[ulcer]
+name = "Stomach ulcer"
+words = ["stomach ulcer", "gastric ulcer", "duodenal ulcer", "peptic ulcer"]
+[prostate]
+name = "Enlarged prostate"
+words = ["prostate", "bph"]
+[hysterectomy]
+name = "Uterus removal (hysterectomy)"
+words = ["hysterectomy", "uterus removal", "prolapsed uterus", "uterine prolapse"]
+[fibroids]
+name = "Fibroids"
+words = ["fibroid", "myomectomy", "myoma"]
+[ovarian_cyst]
+name = "Ovarian cyst"
+words = ["ovarian cyst", "pcod", "pcos"]
+[endometriosis]
+name = "Endometriosis"
+words = ["endometriosis"]
+[benign_tumour]
+name = "Non-cancerous lump, cyst or tumour"
+words = ["benign tumour", "benign tumor", "lipoma", "breast lump", "polyp"]
+[thyroid]
+name = "Thyroid surgery"
+words = ["thyroid"]
+[tonsils]
+name = "Tonsil or adenoid surgery"
+words = ["tonsil", "adenoid"]
+[sinusitis]
+name = "Sinus surgery"
+words = ["sinusitis", "sinus surgery"]
+[septum]
+name = "Bent nose bone (septum) surgery"
+words = ["septum", "septoplasty", "dns surgery"]
+[ear_surgery]
+name = "Ear surgery"
+words = ["tympanoplasty", "mastoidectomy", "ear drum surgery", "eardrum"]
+[varicose]
+name = "Varicose veins"
+words = ["varicose"]
+[slipped_disc]
+name = "Slipped disc or spine disease"
+words = ["slipped disc", "slip disc", "disc prolapse", "prolapsed disc", "spondylosis", "sciatica", "spine surgery", "spinal surgery"]
+[joint_replacement]
+name = "Knee or hip replacement"
+words = ["knee replacement", "hip replacement", "joint replacement", "tkr"]
+[ligament]
+name = "Ligament or meniscus repair"
+words = ["ligament", "acl", "meniscus", "arthroscopy"]
+[arthritis]
+name = "Arthritis"
+words = ["arthritis", "rheumatism", "gout"]
+[osteoporosis]
+name = "Osteoarthritis or osteoporosis"
+words = ["osteoarthritis", "osteoporosis"]
+[dementia]
+name = "Dementia, Alzheimer's or Parkinson's"
+words = ["dementia", "alzheimer", "parkinson"]
+[mental_illness]
+name = "Mental illness"
+words = ["mental illness", "psychiatric", "mental health", "mental disorder"]
+[schizophrenia]
+name = "Schizophrenia"
+words = ["schizophrenia"]
+[mood_disorder]
+name = "Depression, anxiety or another mood disorder"
+words = ["depression", "bipolar", "anxiety", "mood disorder"]
+[congenital_internal]
+name = "Birth defect inside the body"
+words = ["internal congenital", "hole in the heart"]
+[skin]
+name = "Skin disease"
+words = ["skin disease", "psoriasis", "eczema", "skin disorder"]
+[pancreatitis]
+name = "Pancreatitis"
+words = ["pancreatitis"]
+[cirrhosis]
+name = "Liver cirrhosis"
+words = ["cirrhosis"]
+[acid_reflux]
+name = "Acid reflux"
+words = ["gerd", "acid reflux"]
+[modern_treatment]
+name = "Robotic surgery or another modern treatment"
+words = ["robotic surgery", "robotic", "stem cell", "immunotherapy", "oral chemotherapy", "deep brain stimulation", "balloon sinuplasty"]
+
+[maternity]
+name = "Pregnancy and childbirth"
+words = ["maternity", "pregnancy", "pregnant", "childbirth", "delivery", "c-section", "caesarean", "cesarean", "normal delivery"]
+exclusion = "always"
+quotes = ["Medical treatment expenses traceable to childbirth"]
+[miscarriage]
+name = "Miscarriage or abortion"
+words = ["miscarriage", "abortion", "termination of pregnancy"]
+exclusion = "depends"
+quotes = ["miscarriage (unless due to an accident)"]
+condition = "Miscarriage is paid only when an accident caused it."
+[infertility]
+name = "Fertility treatment"
+words = ["ivf", "infertility", "fertility treatment", "surrogacy", "sterilisation", "sterilization", "vasectomy", "tubectomy"]
+exclusion = "always"
+quotes = ["Expenses related to sterility and infertility", "Expenses related to Sterility and infertility"]
+[gender_change]
+name = "Gender change treatment"
+words = ["gender change", "sex change", "gender reassignment", "gender affirming"]
+exclusion = "always"
+quotes = ["to change characteristics of the body to those of the opposite sex"]
+[cosmetic]
+name = "Cosmetic or plastic surgery"
+words = ["cosmetic", "plastic surgery", "hair transplant", "liposuction", "nose job", "rhinoplasty", "botox"]
+exclusion = "depends"
+quotes = ["any treatment to change appearance unless for reconstruction"]
+condition = "It is paid only for reconstruction after an accident, burns or cancer, or when a doctor certifies that it removes a direct health risk."
+[obesity]
+name = "Weight-loss surgery"
+words = ["bariatric", "weight loss surgery", "weight-loss surgery", "obesity"]
+exclusion = "depends"
+quotes = ["treatment of obesity that does not fulfil all the below conditions"]
+condition = "It is paid only if every listed condition is met, including the body mass index limits."
+[refractive]
+name = "Spectacle removal (LASIK)"
+words = ["lasik", "refractive error", "spectacle removal", "specs removal", "smile eye surgery"]
+exclusion = "depends"
+quotes = ["correction of eye sight due to refractive error less than 7.5 dioptres"]
+condition = "It is excluded when the eye power is below 7.5 dioptres."
+[addiction]
+name = "Treatment for alcohol or drug use"
+words = ["alcoholism", "de-addiction", "deaddiction", "rehab", "drug abuse", "alcohol addiction"]
+exclusion = "always"
+quotes = ["drug or substance abuse or any addictive condition and consequences thereof"]
+[unproven]
+name = "Experimental treatment"
+words = ["experimental treatment", "unproven treatment"]
+exclusion = "always"
+quotes = ["Expenses related to any unproven treatment, services and supplies"]
+[checkup]
+name = "Tests or check-up without treatment"
+words = ["only tests", "admitted for tests", "diagnostic admission", "observation only", "investigation only"]
+exclusion = "always"
+quotes = ["any admission primarily for diagnostics and evaluation purposes"]

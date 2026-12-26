@@ -1,0 +1,117 @@
+# Written by AI from the policy wording and checked by code against the file.
+# Not checked by an insurance expert.
+product = "Care Supreme"
+insurer = "Care Health Insurance"
+uins = ["CHIHLIP27061V032627"]
+checked = "2026-12-25"
+
+[terms.covering_clause]
+value = { text = "Hospital treatment" }
+summary = "Hospital treatment for illness or injury is covered up to the sum insured."
+quotes = ["The Company will indemnify the Insured Person for Medical Expenses incurred towards Hospitalization through Cashless or Reimbursement Facility, maximum up to the Sum Insured"]
+[terms.room_limit]
+value = { kind = "schedule", default = "actuals" }
+summary = "No limit, unless your schedule shows Room Rent Modification."
+quotes = ["The eligible Room Rent or Room Category applicable for the Insured Person under the Policy is 'No limit'"]
+[terms.icu_limit]
+value = { kind = "actuals" }
+summary = "No limit."
+quotes = ["The eligible ICU Charges applicable for the Insured Person under the Policy is 'No limit'"]
+[terms.room_penalty]
+value = { kind = "proportionate", cut = ["doctor", "theatre", "nursing"], icu_cuts = false }
+summary = "With Room Rent Modification, a costlier room cuts doctor, theatre and nursing charges in proportion."
+quotes = ["the Policyholder/Insured Person shall bear the ratable proportion of the total Associate Medical Expenses"]
+[terms.differential_billing]
+value = { needed = true }
+summary = "The cut does not apply in hospitals that charge everyone the same whatever the room."
+quotes = ["differential billing"]
+[terms.deductible]
+value = { optional = true, aggregate = true }
+summary = "Only if your schedule shows a deductible. You pay that amount once a year first."
+quotes = ["The Deductible shall be applicable on an aggregate basis for all Claims made by the Insured Person in a Policy Year"]
+[terms.copay]
+value = { optional = true, extra_outside_list = 20 }
+summary = "Only if your schedule shows a co-payment. Smart Select adds 20% outside its listed hospitals."
+quotes = ["the Insured Person will have an option to bear a Co-payment, as specified in the Policy Schedule"]
+[terms.deduction_order]
+value = { pairs = [["deductible", "copay"], ["copay", "sublimit"], ["copay", "cover"]] }
+summary = "Room cut first, then deductible, then co-payment, then treatment limits."
+quotes = [
+  "The Deductible (if applicable) shall be applied to the aggregate of all Claims that are either paid or payable",
+  "Co-payment (if applicable) shall be applicable on the admissible claim amount payable by the Company",
+  "The balance amount, if any, subject to the applicability of sub- limits",
+]
+[terms.non_medical]
+value = { covered = false, cover_name = "Claim Shield" }
+summary = "Non-medical items, such as gloves, masks and kits, are paid only if you have Claim Shield. Syringes are not on the policy's list of such items."
+quotes = ["the items which are not payable as per List-I under Annexure I related to the particular claim, will become payable"]
+[terms.organ_donor]
+value = { covered = true }
+summary = "Paid: when you receive an organ, the policy pays the donor's costs for the transplant operation. Only the donor's costs before and after that are left out."
+quotes = ["for the Medical Expenses incurred in respect of the donor, for any organ transplant surgery during the Policy Year"]
+[terms.min_hours]
+value = { hours = 24 }
+summary = "A stay of at least 24 hours is needed, except for day care treatment."
+quotes = ["provided that the Hospitalization is for a minimum period of 24 consecutive hours"]
+[terms.pre_days]
+value = { days = 60 }
+summary = "Costs in the 60 days before admission."
+quotes = ["For a period of 60 days immediately prior to the Insured Person's date of admission"]
+[terms.post_days]
+value = { days = 180 }
+summary = "Costs in the 180 days after discharge."
+quotes = ["For a period of 180 days immediately after the Insured Person's date of discharge"]
+[terms.bonus]
+value = { text = "50% a year, up to 100%" }
+summary = "Cover grows by 50% a year, up to 100%."
+quotes = ["the Company will enhance the Sum Insured by 50% flat, on a cumulative basis"]
+[terms.restore]
+value = { text = "Unlimited" }
+summary = "If the cover runs out, the base sum insured is refilled without a limit in the year."
+quotes = ["the Company agrees to automatically make the re-instatement of up to the base Sum Insured unlimited times in a policy year"]
+[terms.initial_wait]
+value = { days = 30 }
+summary = "Illness in the first 30 days is not covered. Accidents are."
+quotes = ["Expenses related to the treatment of any illness within 30 days from the first policy commencement date shall be excluded except claims arising due to an accident"]
+[terms.pre_existing_wait]
+value = { months = 36, schedule = true }
+summary = "Conditions you already had are covered after 36 months, unless your schedule shows a shorter time."
+quotes = ["excluded until the expiry of 36 months of continuous coverage after the date of inception of the first policy with insurer"]
+[terms.specific_wait]
+value = { months = 24, accident_exempt = true, schedule = true }
+summary = "Listed treatments are covered after 24 months, unless an accident caused them."
+quotes = ["shall be excluded until the expiry of 24 months of continuous coverage, as may be the case"]
+
+[[waits]]
+months = 24
+quote = "shall be excluded until the expiry of 24 months of continuous coverage, as may be the case"
+[waits.listed]
+arthritis = "Any treatment related to Arthritis (if non-infective), Osteoarthritis and Osteoporosis, Gout, Rheumatism"
+osteoporosis = "Any treatment related to Arthritis (if non-infective), Osteoarthritis and Osteoporosis"
+slipped_disc = "Spinal Disorders"
+joint_replacement = "Joint Replacement Surgery"
+ligament = "Arthroscopic Knee Surgeries/ACL Reconstruction/Meniscal and Ligament Repair"
+tonsils = "Tonsillectomy"
+ear_surgery = "Tympanoplasty"
+septum = "Nasal Septum Deviation"
+sinusitis = "Sinusitis and related disorders"
+prostate = "Benign Prostatic Hypertrophy"
+cataract = "Cataract"
+piles = "Fissure / Fistula in anus, Hemorrhoids / Piles"
+pilonidal = "Pilonidal Sinus"
+ulcer = "Gastric and Duodenal Ulcers"
+hernia = "All types of Hernia & Hydrocele"
+hydrocele = "All types of Hernia & Hydrocele"
+hysterectomy = "Hysterectomy for menorrhagia or Fibromyoma or prolapse of uterus"
+benign_tumour = "Internal tumours , skin tumours, cysts, nodules, polyps including breast lumps"
+ovarian_cyst = "Internal tumours , skin tumours, cysts, nodules, polyps including breast lumps"
+thyroid = "Internal tumours , skin tumours, cysts, nodules, polyps including breast lumps"
+kidney_stones = "Kidney Stone / Ureteric Stone / Lithotripsy / Gall Bladder Stone"
+gallstones = "Kidney Stone / Ureteric Stone / Lithotripsy / Gall Bladder Stone"
+fibroids = "Myomectomy for fibroids"
+varicose = "Varicose veins and varicose ulcers"
+dementia = "Parkinson's or Alzheimer's disease or Dementia"
+[waits.maybe]
+endometriosis = "Surgery of Genito-urinary system unless necessitated by malignancy"
+kidney_failure = "Surgery of Genito-urinary system unless necessitated by malignancy"
+skin = "Internal tumours , skin tumours, cysts, nodules, polyps including breast lumps"

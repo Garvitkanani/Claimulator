@@ -1,0 +1,286 @@
+"""Turn policy terms and the person's figures into calculator cases.
+
+A figure that is missing is asked for. A rule that the policy leaves open becomes an `Unknown`,
+and the calculator then reports a range.
+"""
+
+from collections.abc import Mapping
+from dataclasses import dataclass, field, replace
+from fractions import Fraction
+from typing import Any
+
+from claimulator.knowledge.terms import Evidence, PolicyRules, Term, limit_for
+from claimulator.money import format_rupees
+from claimulator.reasoning.calculator import (
+    Bill,
+    Case,
+    Deduction,
+    Head,
+    Penalty,
+    RoomRule,
+    Simulation,
+    Unknown,
+    possible_orders,
+    simulate,
+)
+
+UNSURE = "unsure"  # the person does not know; show the effect as a range or a warning
+
+
+@dataclass(frozen=True, slots=True)
+class Money:
+    """Figures for a claim, in paise. Missing means not asked yet."""
+
+    charges: Mapping[Head, int] = field(default_factory=dict)
+    ward_days: int | None = None
+    icu_days: int | None = None
+    sum_insured: int | None = None
+    cover_left: int | None = None  # when some of this year's cover is already used
+    room_limit: int | str | None = None  # paise a day, "none" or UNSURE
+    icu_limit: int | str | None = None  # the same; asked only for an unchecked policy
+    deductible: int | str | None = None
+    copay: int | str | None = None  # percent
+    extras_covered: bool | str | None = None
+    same_price: bool | str | None = None  # the hospital charges the same whatever the room
+    zone_copay: bool | str | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class Estimate:
+    simulation: Simulation
+    base: Case
+    proof: dict[str, tuple[Evidence, ...]]  # step key to policy words
+    notes: tuple[str, ...]
+
+    @property
+    def text(self) -> str:
+        low, high = self.simulation.low.insurer, self.simulation.high.insurer
+        if low == high:
+            return format_rupees(low)
+        return f"{format_rupees(low)} to {format_rupees(high)}"
+
+
+def next_figure(
+    rules: PolicyRules, money: Money, treatment: str | None = None, accident: bool | None = None
+) -> str | None:
+    """The next figure to ask for, or None when the claim can be calculated."""
+    rules = _computable(rules)
+    if not any(money.charges.values()):
+        return "charges"
+    if money.sum_insured is None:
+        return "sum_insured"
+    if money.charges.get(Head.ROOM) and not money.ward_days:
+        return "ward_days"
+    if money.charges.get(Head.ICU) and not money.icu_days:
+        return "icu_days"
+    room = rules.term("room_limit")
+    on_schedule = not room.known or room.value.get("kind") == "schedule"
+    if money.charges.get(Head.ROOM) and money.room_limit is None and on_schedule:
+        return "room_limit"
+    icu_unknown = not rules.verified and not rules.term("icu_limit").known
+    if money.charges.get(Head.ICU) and money.icu_limit is None and icu_unknown:
+        return "icu_limit"
+    if money.deductible is None and _on_schedule(rules, "deductible"):
+        return "deductible"
+    if money.copay is None and _on_schedule(rules, "copay"):
+        return "copay"
+    if (
+        rules.term("copay").value.get("zone")
+        and money.zone_copay is None
+        and not accident
+        and treatment not in rules.sublimits
+    ):
+        return "zone_copay"
+    if (
+        money.charges.get(Head.NON_MEDICAL)
+        and money.extras_covered is None
+        and rules.term("non_medical").value.get("cover_name")
+    ):
+        return "extras_covered"
+    if money.same_price is None and _room_over_limit(rules, money):
+        return "same_price"
+    return None
+
+
+def _computable(rules: PolicyRules) -> PolicyRules:
+    """Only terms that code can calculate with. A sentence that the model wrote is not a rule."""
+    if rules.verified:
+        return rules
+    usable = {k: t for k, t in rules.terms.items() if set(t.value) != {"text"}}
+    return replace(rules, terms=usable)
+
+
+def _on_schedule(rules: PolicyRules, key: str) -> bool:
+    term = rules.term(key)
+    return bool(term.value.get("optional")) or (not rules.verified and not term.known)
+
+
+def _room_cap(rules: PolicyRules, money: Money) -> int | None:
+    if isinstance(money.room_limit, int):
+        return money.room_limit
+    term = rules.term("room_limit")
+    if money.room_limit == "none" or not term.known or money.sum_insured is None:
+        return None
+    return limit_for(term, money.sum_insured)
+
+
+def _icu_cap(term: Term, money: Money) -> int | None:
+    if isinstance(money.icu_limit, int):
+        return money.icu_limit
+    if money.icu_limit == "none" or not term.known or money.sum_insured is None:
+        return None
+    return limit_for(term, money.sum_insured)
+
+
+def _room_over_limit(rules: PolicyRules, money: Money) -> bool:
+    cap = _room_cap(rules, money)
+    if cap is None or rules.term("room_penalty").value.get("kind") != "proportionate":
+        return False
+    return money.charges.get(Head.ROOM, 0) > cap * (money.ward_days or 0)
+
+
+def estimate(
+    rules: PolicyRules, money: Money, treatment: str | None = None, accident: bool | None = None
+) -> Estimate:
+    if money.sum_insured is None:
+        raise ValueError("The sum insured is needed first.")
+    rules = _computable(rules)
+    notes: list[str] = []
+    unknowns: list[Unknown] = []
+    charges = dict(money.charges)
+    bill = Bill(charges, money.ward_days or 0, money.icu_days or 0)
+    penalty = rules.term("room_penalty")
+    room = _room_rule(penalty)
+    icu = rules.term("icu_limit")
+    sublimit = rules.sublimits.get(treatment or "")
+    treatment_cap = None
+    if sublimit and sublimit.known:
+        if sublimit.value["kind"] == "unknown":
+            notes.append(
+                f"This treatment has its own limit that I have not used. {sublimit.summary}"
+            )
+        else:
+            treatment_cap = limit_for(sublimit, money.sum_insured)
+
+    base = Case(
+        bill=bill,
+        cover_left=money.cover_left if money.cover_left is not None else money.sum_insured,
+        room_rule=room,
+        ward_cap=_room_cap(rules, money),
+        icu_cap=_icu_cap(icu, money),
+        differential_billing=True,
+        non_medical_covered=money.extras_covered is True,
+        deductible=money.deductible if isinstance(money.deductible, int) else 0,
+        copay_percent=_copay(rules, money, treatment, accident),
+        sublimit=treatment_cap,
+    )
+
+    if money.same_price is True:
+        base = replace(base, differential_billing=False)
+    elif money.same_price == UNSURE:
+        unknowns.append(Unknown("same_price", {"no": {}, "yes": {"differential_billing": False}}))
+    if money.extras_covered == UNSURE:
+        unknowns.append(Unknown("extras_covered", {"no": {}, "yes": {"non_medical_covered": True}}))
+    if money.zone_copay == UNSURE:
+        extra = {"copay_percent": Fraction(rules.term("copay").value["zone"])}
+        unknowns.append(Unknown("zone_copay", {"no": {}, "yes": extra}))
+    figures = (("room_limit", "room limit"), ("deductible", "deductible"), ("copay", "co-payment"))
+    if absent := [f"no {name}" for fact, name in figures if getattr(money, fact) == UNSURE]:
+        listed = " and ".join(filter(None, [", ".join(absent[:-1]), absent[-1]]))
+        notes.append(f"I assumed {listed}. If your schedule shows one, the result is lower.")
+    if own_share := _own_share(rules, money):
+        notes.append(own_share)
+    if money.cover_left is None:
+        notes.append("I assumed that none of this year's cover is used yet.")
+
+    if not penalty.known and base.ward_cap is not None:
+        cut = frozenset({Head.DOCTOR, Head.THEATRE, Head.NURSING, Head.OTHER})
+        rule = RoomRule(Penalty.PROPORTIONATE, cut)
+        unknowns.append(Unknown("penalty", {"no cut": {}, "cut": {"room_rule": rule}}))
+    if bill.icu_days and not icu.known and money.icu_limit in (None, UNSURE):
+        notes.append("I assumed no ICU limit. If the policy has one, the result is lower.")
+
+    nursing = charges.get(Head.NURSING, 0)
+    if nursing and base.ward_cap is not None and penalty.value.get("nursing_shares_limit"):
+        together = {**charges, Head.ROOM: charges.get(Head.ROOM, 0) + nursing, Head.NURSING: 0}
+        joined = Bill(together, max(1, bill.ward_days), bill.icu_days)
+        unknowns.append(Unknown("nursing", {"separate": {}, "with the room": {"bill": joined}}))
+    if room.icu_cuts_other_charges and bill.icu_days and bill.ward_days:
+        options: dict[str, dict[str, Any]] = {
+            "by days": {"stay_split": "by_days"},
+            "whole stay": {"stay_split": "whole_stay"},
+        }
+        unknowns.append(Unknown("icu_share", options))
+
+    pairs = rules.term("deduction_order").value.get("pairs", ())
+    known = [(Deduction(first), Deduction(second)) for first, second in pairs]
+    orders = possible_orders(base, known)
+    if len(orders) > 1:
+        unknowns.append(Unknown("order", {" → ".join(o): {"order": o} for o in orders}))
+    else:
+        base = replace(base, order=orders[0])
+
+    proof = _proof(rules, sublimit)
+    if own_share:
+        proof["copay"] = ()  # the policy's sentence names another figure
+    return Estimate(simulate(base, unknowns), base, proof, tuple(notes))
+
+
+def _room_rule(penalty: Term) -> RoomRule:
+    if not penalty.known:
+        return RoomRule()
+    return RoomRule(
+        Penalty(penalty.value["kind"]),
+        frozenset(Head(head) for head in penalty.value.get("cut", ())),
+        icu_cuts_other_charges=bool(penalty.value.get("icu_cuts")),
+    )
+
+
+def _own_share(rules: PolicyRules, money: Money) -> str:
+    """What to say when the person names another co-payment than the policy prints."""
+    printed = rules.term("copay").value.get("percent")
+    if not isinstance(money.copay, int) or printed in (None, money.copay):
+        return ""
+    return f"I used your {money.copay}% share. The policy itself says {printed}%."
+
+
+def _copay(
+    rules: PolicyRules, money: Money, treatment: str | None, accident: bool | None
+) -> Fraction:
+    term = rules.term("copay")
+    percent = money.copay if isinstance(money.copay, int) else int(term.value.get("percent", 0))
+    kept = 1 - Fraction(percent, 100)
+    zone = term.value.get("zone")
+    # New India: the zone co-payment does not apply to accidents or to treatments with a sub-limit.
+    if zone and money.zone_copay is True and not accident and treatment not in rules.sublimits:
+        kept *= 1 - Fraction(zone, 100)
+    return (1 - kept) * 100
+
+
+def _proof(rules: PolicyRules, sublimit: Any) -> dict[str, tuple[Evidence, ...]]:
+    sources = {
+        "non_medical": "non_medical",
+        "room_limit": "room_limit",
+        "icu_limit": "icu_limit",
+        "proportionate": "room_penalty",
+        "deductible": "deductible",
+        "copay": "copay",
+        "order": "deduction_order",
+        "same_price": "differential_billing",
+        "cover": "covering_clause",
+    }
+    proof = {step: rules.term(key).evidence for step, key in sources.items()}
+    if sublimit:
+        proof["sublimit"] = sublimit.evidence
+    return proof
+
+
+CAUSES = {
+    "penalty": "whether this policy cuts other charges when the room costs more than the limit",
+    "same_price": "whether the hospital charges the same price in every room",
+    "extras_covered": "whether your plan pays for non-medical items",
+    "zone_copay": "whether the zone co-payment applies",
+    "nursing": "whether nursing charges count inside the room limit",
+    "icu_share": "which charges belong to the ICU days",
+    "order": "the order of deductions, which the policy does not state",
+}

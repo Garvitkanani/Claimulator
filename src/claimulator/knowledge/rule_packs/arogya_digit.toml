@@ -1,0 +1,121 @@
+# Written by AI from the policy wording and checked by code against the file.
+# Not checked by an insurance expert.
+product = "Arogya Sanjeevani Policy"
+insurer = "Go Digit General Insurance"
+uins = ["GODHLIP24179V022324"]
+checked = "2026-12-25"
+
+[terms.covering_clause]
+value = { text = "Hospital treatment" }
+summary = "Hospital treatment for illness or injury is covered up to the sum insured."
+quotes = ["The Company shall indemnify medical expenses incurred for Hospitalization of the Insured Person during the Policy year"]
+[terms.room_limit]
+value = { kind = "percent", percent = 2, max = 5000 }
+summary = "2% of the sum insured a day, never more than ₹5,000."
+quotes = ["up to 2% of the sum insured subject to maximum of Rs.5000 /-, per day"]
+[terms.icu_limit]
+value = { kind = "percent", percent = 5, max = 10000 }
+summary = "5% of the sum insured a day, never more than ₹10,000."
+quotes = ["expenses up to 5% of sum insured subject to maximum of Rs. 10,000/- per day"]
+[terms.room_penalty]
+value = { kind = "proportionate", cut = ["doctor", "theatre", "nursing", "other"], icu_cuts = true, nursing_shares_limit = true }
+summary = "If the room costs more than the limit, most other hospital charges are cut in the same proportion. Medicines, implants and tests are not cut."
+quotes = ["payment of all other expenses incurred at the Hospital, with the exception of (a) cost of pharmacy and consumables, (b) cost of implants and medical devices, (c) cost of diagnostics, shall be effected in the same proportion as the admissible rate per day bears to the actual rate per day"]
+[terms.differential_billing]
+value = { needed = true }
+summary = "The cut does not apply in hospitals that charge everyone the same whatever the room."
+quotes = ["Proportionate deductions will not apply in respect of the hospitals which do not follow differential billing"]
+[terms.copay]
+value = { percent = 5 }
+summary = "You pay 5% of every claim."
+quotes = ["shall be subject to a Co-payment of 5% applicable to claim amount admissible and payable"]
+[terms.non_medical]
+value = { covered = false }
+summary = "Items on the non-payable list, such as non-sterile gloves, masks and admission kits, are not paid."
+quotes = ["The expenses that are not covered in this policy are placed under List"]
+[terms.min_hours]
+value = { hours = 24 }
+summary = "A stay of at least 24 hours is needed, except for day care treatment."
+quotes = ["Expenses of Hospitalization for a minimum period of 24 consecutive hours only shall be admissible"]
+[terms.pre_days]
+value = { days = 30 }
+summary = "Costs in the 30 days before admission."
+quotes = ["for a fixed period of 30 days prior to the date of admissible hospitalization"]
+[terms.post_days]
+value = { days = 60 }
+summary = "Costs in the 60 days after discharge."
+quotes = ["for a fixed period of 60 days from the date of discharge"]
+[terms.ambulance]
+value = { max = 2000 }
+summary = "Road ambulance up to ₹2,000 for each hospital stay."
+quotes = ["road Ambulance subject to a maximum of Rs.2000/- per hospitalisation"]
+[terms.bonus]
+value = { text = "5% a year, up to 50%" }
+summary = "Cover grows by 5% for each year without a claim, up to 50%."
+quotes = ["Cumulative Bonus will be increased by 5% in respect of each claim free policy year"]
+[terms.moratorium]
+value = { months = 60 }
+summary = "After 60 months of continuous cover, the insurer can question your disclosures only for proven fraud."
+quotes = ["After completion of sixty continuous months of coverage"]
+
+[terms.initial_wait]
+value = { days = 30 }
+summary = "Illness in the first 30 days is not covered. Accidents are."
+quotes = ["Expenses related to the treatment of any illness within 30 days from the first policy commencement date shall be excluded except claims arising due to an accident"]
+[terms.pre_existing_wait]
+value = { months = 36 }
+summary = "Conditions you already had are covered after 36 months."
+quotes = ["excluded until the expiry of 36months of continuous coverage after the date of inception"]
+[terms.specific_wait]
+value = { months = 36, accident_exempt = true }
+summary = "Listed treatments are covered after 24 or 36 months, unless an accident caused them."
+quotes = ["shall be excluded until the expiry of 24/36 months of continuous coverage"]
+
+[[waits]]
+months = 24
+quote = "24 Months waiting period"
+[waits.listed]
+tonsils = "Tonsillectomy"
+ear_surgery = "Tympanoplasty"
+septum = "Benign ENT disorders"
+sinusitis = "Pilonidal sinus, Sinusitis and related disorders"
+pilonidal = "Pilonidal sinus, Sinusitis and related disorders"
+hysterectomy = "Hysterectomy"
+benign_tumour = "All internal and external benign tumours, cysts, polyps of any kind"
+fibroids = "All internal and external benign tumours, cysts, polyps of any kind"
+ovarian_cyst = "All internal and external benign tumours, cysts, polyps of any kind"
+prostate = "Benign prostate hypertrophy"
+cataract = "Cataract and age-related eye ailments"
+ulcer = "Gastric/ Duodenal Ulcer"
+arthritis = "Non-Infective Arthritis"
+hernia = "Hernia of all types"
+hydrocele = "Hydrocele"
+piles = "Piles, Fissures and Fistula in anus"
+slipped_disc = "Prolapse inter Vertebral Disc and Spinal Diseases"
+gallstones = "Calculi in urinary system, Gall Bladder and Bile duct"
+kidney_stones = "Calculi in urinary system, Gall Bladder and Bile duct"
+varicose = "Varicose Veins and Varicose Ulcers"
+[waits.maybe]
+glaucoma = "Cataract and age-related eye ailments"
+retina = "Cataract and age-related eye ailments"
+endometriosis = "All internal and external benign tumours, cysts, polyps of any kind"
+thyroid = "All internal and external benign tumours, cysts, polyps of any kind"
+skin = "All internal and external benign tumours, cysts, polyps of any kind"
+
+[[waits]]
+months = 36
+quote = "36Months waiting period"
+[waits.listed]
+joint_replacement = "Treatment for joint replacement unless arising from accident"
+osteoporosis = "Age-related Osteoarthritis & Osteoporosis"
+[waits.maybe]
+arthritis = "Age-related Osteoarthritis & Osteoporosis"
+
+[sublimits.cataract]
+value = { kind = "percent", percent = 25, max = 40000 }
+summary = "25% of the sum insured or ₹40,000 for each eye, whichever is lower."
+quotes = ["25% of Sum Insured or Rs.40,000/-, whichever is lower, per each eye in one policy year"]
+[sublimits.modern_treatment]
+value = { kind = "percent", percent = 50 }
+summary = "Up to 50% of the sum insured."
+quotes = ["day care treatment in a hospital up to 50% of Sum Insured, specified in the policy schedule, during the policy period"]

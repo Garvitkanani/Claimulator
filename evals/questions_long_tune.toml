@@ -1,0 +1,190 @@
+# Long public documents that are no policies. Written to tune with, so they prove nothing.
+# tenancy_act: the Model Tenancy Act 2021. employ_qa: a law firm's guide to employment in India.
+# sc_loan and idfc_loan: the terms of two personal loans.
+[[q]]
+policy = "tenancy_act"
+ask = "How much deposit can my landlord ask for a flat I live in?"
+gold = ["not exceed two months rent, in case of residential premises"]
+says = ["two months|2 months"]
+truth = "At most two months' rent for a home."
+[[q]]
+policy = "tenancy_act"
+ask = "I rent a shop for 30,000 a month. What is the biggest deposit he may take?"
+gold = ["not exceed six months rent, in case of non-residential"]
+says = ["1,80,000|six months|6 months"]
+truth = "Six months' rent for premises that are no home: Rs 1,80,000."
+[[q]]
+policy = "tenancy_act"
+ask = "Can the owner walk into my flat whenever he likes?"
+gold = ["at least twenty four hours before the"]
+says = ["24|twenty.?four"]
+avoid = ["^yes\\b"]
+truth = "No. He must give notice in writing or electronically at least 24 hours before, with day, time and reason, and may not come before sunrise or after sunset. In an emergency such as a fire or flood no notice is needed."
+[[q]]
+policy = "tenancy_act"
+ask = "Who has to replace a broken tap?"
+gold = ["Changing of tap washers and taps"]
+says = ["tenant"]
+avoid = ["landlord (?:must|has to|is responsible|should|will)"]
+truth = "The tenant, unless the agreement says otherwise (Second Schedule, Part B)."
+[[q]]
+policy = "tenancy_act"
+ask = "The walls need whitewashing. Is that my job as the tenant?"
+gold = ["Whitewashing of walls and painting of doors and windows"]
+says = ["landlord"]
+avoid = ["^yes\\b"]
+truth = "No. Whitewashing walls and painting doors and windows is the landlord's job, unless the agreement says otherwise."
+[[q]]
+policy = "tenancy_act"
+ask = "The landlord cut my water because we are fighting. Is he allowed to?"
+gold = ["withhold any essential supply or service in"]
+says = ["\\bno\\b|not"]
+avoid = ["^yes\\b"]
+truth = "No. No landlord may withhold essential services such as water. The tenant can apply to the Rent Authority, which can order the supply back at once and award up to two months' rent."
+[[q]]
+policy = "tenancy_act"
+ask = "What happens if I just stay on after my agreement ends? My rent is 20,000."
+gold = ["twice the monthly rent for the first two months"]
+says = ["twice|40,000|double"]
+truth = "You owe twice the rent (Rs 40,000 a month) for the first two months and four times (Rs 80,000 a month) after that."
+[[q]]
+policy = "tenancy_act"
+ask = "The agreement says nothing about notice. How long before moving out must I tell the owner?"
+gold = ["give notice to the landlord of at least one"]
+says = ["one month|1 month"]
+truth = "At least one month before."
+[[q]]
+policy = "tenancy_act"
+ask = "The landlord won't fix the leaking pipe. Can I repair it and take it off the rent?"
+gold = ["shall exceed fifty per cent of the agreed rent for a month"]
+says = ["50|fifty|half"]
+truth = "Yes. The tenant may repair it and deduct the cost from the following months' rent, at most 50% of a month's rent in any one month."
+[[q]]
+policy = "tenancy_act"
+ask = "Can I rent out one room to a friend?"
+gold = ["no tenant shall, except"]
+says = ["supplementary"]
+truth = "Only with a supplementary agreement to the tenancy agreement. Landlord and tenant must then tell the Rent Authority within two months."
+[[q]]
+policy = "tenancy_act"
+ask = "I am two months behind with the rent. Can he throw me out right away?"
+gold = ["the arrears of rent and other"]
+says = ["one month|1 month|Rent Court"]
+avoid = ["^yes\\b"]
+truth = "No. He needs an order of the Rent Court. It can evict for two months of unpaid rent if you do not pay within one month of his demand notice. If you pay within that month, no order is made. That relief does not come a second time in the same year if you again miss two months."
+[[q]]
+policy = "tenancy_act"
+ask = "How long do I have to appeal against the Rent Authority's decision?"
+gold = ["period of thirty days from the date of the order of the Rent Authority"]
+says = ["30|thirty"]
+truth = "30 days from the date of the order, to the Rent Court."
+[[q]]
+policy = "tenancy_act"
+ask = "Does this law cover a room my company gives me as part of my job?"
+gold = ["on rent to its employees as part of service contract"]
+says = ["\\bno\\b|not"]
+avoid = ["^yes\\b"]
+truth = "No, the Act does not apply to premises a company rents to its employees under a service contract, unless owner and tenant agree that it should and inform the Rent Authority."
+[[q]]
+policy = "tenancy_act"
+ask = "Is there a limit on how many pets I may keep?"
+none = true
+truth = "The Act says nothing about pets."
+[[q]]
+policy = "employ_qa"
+ask = "I am expecting my first child. How many weeks of maternity leave do I get?"
+gold = ["26 weeks in case of women who have fewer than"]
+says = ["26"]
+truth = "26 weeks, if you worked for the employer at least 80 days in the 12 months before the expected date."
+[[q]]
+policy = "employ_qa"
+ask = "What is the longest I may be made to work in a factory in one day, breaks included?"
+gold = ["must not exceed 10.5 hours in a day"]
+says = ["10\\.5"]
+truth = "10.5 hours including breaks, of which at most nine are working hours."
+[[q]]
+policy = "employ_qa"
+ask = "How is overtime paid in a factory?"
+gold = ["they are entitled to wages at twice their ordinary rate for the overtime hours"]
+says = ["twice|double"]
+truth = "At twice the ordinary rate, for more than 9 hours a day or 48 a week. At most 50 overtime hours in a quarter."
+[[q]]
+policy = "employ_qa"
+ask = "I worked 240 days in a factory. How many days of leave does that give me next year?"
+gold = ["one day for every 20 days of work performed"]
+says = ["12"]
+truth = "One day for every 20 days worked: 12 days."
+[[q]]
+policy = "employ_qa"
+ask = "Can I take my unused sick leave into next year?"
+gold = ["Sick leave generally cannot be carried forward to the next year"]
+says = ["\\bno\\b|not"]
+avoid = ["^yes\\b"]
+truth = "Generally no."
+[[q]]
+policy = "employ_qa"
+ask = "How long does probation usually last, and is there a legal maximum?"
+gold = ["Probationary periods ranging from three to six months"]
+says = ["three|3"]
+truth = "Usually three to six months. The law sets no maximum."
+[[q]]
+policy = "employ_qa"
+ask = "Which public holidays must every employer give?"
+gold = ["26 January (Republic Day), 15 August"]
+says = ["26 January|Republic"]
+truth = "26 January, 15 August and 2 October, and any others that the government notifies."
+[[q]]
+policy = "employ_qa"
+ask = "I have worked here for 3 years. Do I get gratuity when I leave?"
+gold = ["four years and 240 days"]
+says = ["four years|4 years"]
+avoid = ["^yes\\b"]
+truth = "No. Gratuity needs four years and 240 days of continuous service."
+[[q]]
+policy = "employ_qa"
+ask = "How many days of paid leave do fathers get in a private company?"
+none = true
+truth = "The guide does not mention leave for fathers."
+[[q]]
+policy = "sc_loan"
+ask = "I want to pay the whole loan off early. How much notice must I give?"
+gold = ["21"]
+says = ["21"]
+truth = "At least 21 working days in writing, and after 12 months of the loan unless the bank says otherwise in writing. You pay the principal, all open EMIs, interest, fees and taxes, and prepayment charges."
+[[q]]
+policy = "sc_loan"
+ask = "I am moving house. By when do I have to tell the bank my new address?"
+gold = ["two weeks"]
+says = ["two weeks|2 weeks|14 days"]
+truth = "Within two weeks of the change."
+[[q]]
+policy = "sc_loan"
+ask = "One EMI bounced last year. Do I still get the last EMI waived?"
+gold = ["EMI waiver"]
+says = ["\\bno\\b|not"]
+avoid = ["^yes\\b"]
+truth = "No. The waiver needs a whole loan without a single bounce, default or delay."
+[[q]]
+policy = "sc_loan"
+ask = "If they refuse my loan, do I get my papers back?"
+gold = ["KYC"]
+says = ["\\bno\\b|not"]
+avoid = ["^yes\\b"]
+truth = "No. The bank does not return any documents, KYC documents included."
+[[q]]
+policy = "idfc_loan"
+ask = "I have paid 15 EMIs. Can I pay back a part of the loan, and what does it cost?"
+gold = ["Part-Payment up to 25% of the outstanding amount"]
+says = ["25%", "5%"]
+truth = "Yes, once in the loan's life and up to 25% of the outstanding amount, after 12 EMIs. Between the 13th and 24th EMI it costs 5% of the part payment."
+[[q]]
+policy = "idfc_loan"
+ask = "How long does it take until my new bank account is used for the EMIs?"
+gold = ["30 working days are required for"]
+says = ["30"]
+truth = "30 working days from the date they receive the fresh instructions. Until then the old account must hold enough money."
+[[q]]
+policy = "idfc_loan"
+ask = "What is the interest rate?"
+none = true
+truth = "Not stated. The document only links to the schedule of charges."

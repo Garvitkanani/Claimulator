@@ -1,0 +1,381 @@
+# Public policy wordings used for development and testing.
+#
+# The PDFs belong to the insurers and are never committed. `evals/fetch_corpus.py`
+# downloads them into var/corpus and checks each hash.
+#
+# split = "tune": may be read while designing prompts and rules.
+# split = "blind": never opened before the code is frozen. Used once, for the final measurement.
+# split = "opened": was blind, has been measured and read, and now counts as tuning data.
+# official = false: the copy came from a broker or other third party.
+
+[[policy]]
+id = "arogya_digit"
+product = "Arogya Sanjeevani Policy, Go Digit"
+uin = "GODHLIP24179V022324"
+url = "https://www.godigit.com/content/dam/godigit/directportal/en/downloads/health/policy-wordings-arogya-sanjeevani-policy-go-digit.pdf"
+sha256 = "70ec4e51cf03a49c06cd7b06fd2dae16ac4ab3a204591fb1e8568a50858ea75b"
+official = true
+split = "tune"
+
+[[policy]]
+id = "optima_secure"
+product = "Optima Secure, HDFC ERGO"
+uin = "HDFHLIP25041V062425"
+url = "https://healthstatic.policybazaar.com/health-insurance/Insurer_Document/HDFC/optima-secure-revision-pw%20(1).pdf"
+sha256 = "fcbec2b87a2507cdff2f238d29dfc8b2783c8b1f7d4074ab8b16d3aaa09b58a6"
+official = false
+split = "tune"
+
+[[policy]]
+id = "care_supreme"
+product = "Care Supreme, Care Health"
+uin = "CHIHLIP27061V032627"
+url = "https://juhdcjswjkxmgqqbhdal.supabase.co/storage/v1/object/public/product-documents/care-health/care-supreme/policy.pdf"
+sha256 = "1b1eea97989a76090767482093e663af04f8cadbd122b5f845b0b7144c6083d2"
+official = false
+split = "tune"
+
+[[policy]]
+id = "new_india_mediclaim"
+product = "New India Mediclaim Policy"
+uin = "NIAHLIP25040V102425"
+url = "https://www.newindia.co.in/assets/docs/know-more/health/new-india-mediclaim-policy/Policy%20Clause_%20New%20India%20Mediclaim%20Policy_.pdf"
+sha256 = "d59645e7dbeb30dcbdcfc78081b375d822b8eaba3b305caa38abc75c1ba716c6"
+official = true
+split = "tune"
+
+[[policy]]
+id = "arogya_sbi_2020"
+product = "Arogya Sanjeevani Policy, SBI General (2020 filing)"
+uin = "SBIHLIP20180V011920"
+url = "https://content.sbigeneral.in/uploads/17e307c5769542a8b05d3f969bcbd9a6.pdf"
+sha256 = "2317ab75065bd0eb5fe50e5af06ea5ed971aeea576373219c8a61e63b47e3ade"
+official = true
+split = "tune"
+
+[[policy]]
+id = "reassure_2"
+product = "ReAssure 2.0, Niva Bupa"
+uin = "NBHHLIP27054V032627"
+url = "https://transactions.nivabupa.com/pages/doc/policy_wording/ReAssure-2.0-Policy-Wording.pdf"
+sha256 = "bd00c98a432db2c343736278f2c9c787608a036f6ff4eff406ca920286999e0f"
+official = true
+split = "opened"
+
+[[policy]]
+id = "star_fho"
+product = "Family Health Optima, Star Health"
+uin = "SHAHLIP23164V072223"
+url = "https://www.idfcfirstbank.com/content/dam/idfcfirstbank/pdf/insurance/01-FHO-Insurance-policy-wordings.pdf"
+sha256 = "7b24b7a9a425f15a5fef4a9708292259d135f2df8fba939df2ec95921dca1ec4"
+official = false
+split = "opened"
+
+[[policy]]
+id = "bajaj_health_guard"
+product = "Health Guard, Bajaj General"
+uin = "BAJHLIP26073V082526"
+url = "https://bajajallianz.com/download-documents/health-insurance/Health-PW/Health-Guard_PW.pdf"
+sha256 = "3e293b8fd3b6ef8d2bd9e8f0727a7e2a42979bffbe552f66928d58dc2791a415"
+official = true
+split = "opened"
+
+[[policy]]
+id = "tata_medicare_scan"
+# Expected to be a scan, but it holds real text. It has not been measured yet.
+product = "MediCare Premier, Tata AIG"
+uin = "TATHLIP26052V052526"
+url = "https://www.tataaig.com/s3/tata_aig_medicare_policy_wordings_a9aaf64d8b.pdf"
+sha256 = "3b21885ecdd707e8ae391313ea9812c0eb1688accb775ff09bb785cc49e25b33"
+official = true
+split = "opened"
+
+# Second blind test: six official wordings from insurers that were not used before. Measured once on
+# 25 December 2026, see docs/evaluation.md. They have been read since then.
+
+[[policy]]
+id = "national_mediclaim"
+product = "National Mediclaim Policy"
+insurer = "National Insurance Company"
+uin = "NICHLIP27058V092627"
+url = "https://nationalinsurance.nic.co.in/sites/default/files/2026-12/National%20Mediclaim%20Policy%20Wordings%20%28NMP%29.pdf"
+sha256 = "d09a33e5c23fd46603f93de0c72f9235f280973b5c56a513917e2dbf5d564f2a"
+pages = 19
+official = true
+split = "opened"
+
+[[policy]]
+id = "united_fmp"
+product = "Family Medicare Policy"
+insurer = "United India Insurance Company"
+uin = "UIIHLIP25037V062425"
+url = "https://uiic.co.in/web/sites/default/files/Policy-Document/20241001%20-%20Policy%20Wordings%20-%20FMP_0.pdf"
+sha256 = "46215ba835f5038a1d0d09f0d431fc5945083b7d710102b9baf7c193c0ef5124"
+pages = 34
+official = true
+split = "opened"
+
+[[policy]]
+id = "liberty_health_connect"
+product = "Liberty Health Connect"
+insurer = "Liberty General Insurance"
+uin = "LIBHLIP26039V062526"
+url = "https://www.libertyinsurance.in/Docx/Liberty%20Health%20Connect%20Revision%20-%20Policy%20Wordings%20(UIN%20-%20LIBHLIP26039V062526)%20(Effective%20from%2001.07.2025)_06_04_26.pdf"
+sha256 = "02f6c6d267d1f3648b0194b33d58885af5e5d87cbe20642c75f16610596be5af"
+pages = 53
+official = true
+split = "opened"
+
+[[policy]]
+id = "usompo_chi"
+product = "Complete Healthcare Insurance"
+insurer = "Universal Sompo General Insurance"
+uin = "UNIHLIP25036V042425"
+url = "https://www.universalsompo.com/assets/file/complete-healthcare-insurance/chi-policy-wordings.pdf"
+sha256 = "d37bcd14b5202cb9fda3bafbe7fd9bb891e21235c0079b2734243040365ada77"
+pages = 59
+official = true
+split = "opened"
+
+[[policy]]
+id = "iffco_ihp"
+product = "Health Protector"
+insurer = "IFFCO Tokio General Insurance"
+uin = "IFFHLIP27046V072627"
+url = "https://www.iffcotokio.co.in/content/dam/iffcotokio/pdfs/individual-health-protector-policy-wordings.pdf"
+sha256 = "900e1d87c42fb35c4f61d737da63d7ae8261bb34b4a10c52158837d38640339f"
+pages = 66
+official = true
+split = "opened"
+
+[[policy]]
+id = "acko_health_2"
+product = "Acko Health II"
+insurer = "Acko General Insurance"
+uin = "ACKHLIP27042V032627"
+url = "https://acko-cms.ackoassets.com/5_Policy_Wordings_Acko_Health_II_cefb8f07cd.pdf"
+sha256 = "135f7cb1f37ccc1c835f06820940e67c80161bc98510591064afdc97171119f8"
+pages = 45
+official = true
+split = "opened"
+
+
+[[policy]]
+id = "shriram_suraksha"
+product = "Shri Health Suraksha Insurance"
+insurer = "Shriram General Insurance"
+uin = "SGLHLIP25035V012425"
+url = "https://cdn.shriramgi.com/webassets/blogs/Policy_Wording_-Shri_Health_Suraksha_Insurance_Policy_1741086360.pdf"
+sha256 = "a6a51a9d1aa7309e15f4fab5fdc0c47d4ff05ba822c51a8c6a41ee82ad0ed4b8"
+pages = 27
+official = true
+split = "opened"
+
+[[policy]]
+id = "kotak_health360"
+product = "Health 360"
+insurer = "Zurich Kotak General Insurance"
+uin = "ZUKHLIP25038V012425"
+url = "https://cms.zurichkotak.com/uploads/Health_360_Policy_Wordings_FY_24_25_v1_06022025_6e8f3d3b36.pdf"
+sha256 = "1172424ed811eca3eadbf44cb6f18f30e6c5109380058d63111340bb5a5a08af"
+pages = 30
+official = true
+split = "opened"
+
+[[policy]]
+id = "magma_onehealth"
+product = "OneHealth"
+insurer = "Magma General Insurance"
+uin = "MAGHLIP25038V062425"
+url = "https://www.magmainsurance.com/documents/5553002/5571063/Policy+Wordings+%E2%80%93+OneHealth+(w.e.f.+19th+Mar,+2025).pdf/f9999f28-560f-859d-0ce7-bc59af9a5f5f?t=1765020843407"
+sha256 = "8f869e42525c207de66db6b5bfb3470c97b640291c168891d3384f866174e93d"
+pages = 63
+official = true
+split = "opened"
+
+[[policy]]
+id = "ab_activ_one"
+product = "Activ One (MAX)"
+insurer = "Aditya Birla Health Insurance"
+uin = "ADIHLIP24097V012324"
+url = "https://www.adityabirlahealthinsurance.com/assets/pdf/active-one/MAX/product-information/policy-document.pdf"
+sha256 = "e94f3734458ececa858a7dd51a78e832a6db333a851fdbd3d5f330ac6b1b60dd"
+pages = 56
+official = true
+split = "opened"
+
+[[policy]]
+id = "chola_healthline"
+product = "Chola Healthline"
+insurer = "Cholamandalam MS General Insurance"
+uin = "CHOHLIP24153V062526"
+url = "https://www.cholainsurance.com/documents/20121/o/Chola%20Healthline%20CHOHLIP24153V062526-Policywording.pdf/0fa35051-1857-48d2-66b1-6d5f7158b1af"
+sha256 = "68e146aa4f19e48e38cfcae619a20b00733f8119f6be0e48fd69dde80d14baab"
+pages = 73
+official = true
+split = "opened"
+
+# Long documents that are no policies.
+
+[[policy]]
+id = "tenancy_act"
+product = "Model Tenancy Act, 2021"
+insurer = "Government of India"
+uin = ""
+url = "https://livelaw.in/pdf_upload/model-tenancy-act-394449.pdf"
+sha256 = "d408b32be6e0167abb259330cbc3cb55addda48e953a69188398a0eb5fda98a9"
+pages = 28
+official = false
+split = "tune"
+
+[[policy]]
+id = "sc_loan"
+product = "Personal loan, most important terms"
+insurer = "Standard Chartered India"
+uin = ""
+url = "https://www.sc.com/global/av/in-personal-loan-most-imp-tnc.pdf"
+sha256 = "56f936c31bc433d6defeec25a70d1f0491ff10fb3f3921044d9c1a0b3148ab0e"
+pages = 2
+official = true
+split = "tune"
+
+[[policy]]
+id = "idfc_loan"
+product = "Pre-qualified personal loan, terms and conditions"
+insurer = "IDFC FIRST Bank"
+uin = ""
+url = "https://www.idfcfirst.bank.in/content/dam/idfcfirstbank/pdf/loans/pre-qualified-personal-loan-t-and-c.pdf"
+sha256 = "6e57bcc091a4bfe482c143664dd708d950f16239270c391bbdd7f464482aeada"
+pages = 2
+official = true
+split = "tune"
+
+[[policy]]
+id = "employ_qa"
+product = "Terms of employment in India, questions and answers"
+insurer = "Khaitan & Co"
+uin = ""
+url = "https://www.khaitanco.com/sites/default/files/2021-07/Terms%20of%20Employment%20QAndA%20India.pdf"
+sha256 = "402423cbaf908d88f193e3693b5f29d77fae72e539a4ab9f265a3be153932ff9"
+pages = 31
+official = true
+split = "tune"
+
+# Third blind test, 26 December 2026. The insurer of narayana_aditi signs its links for a limited time, so
+# download that file from its website by hand if the address below refuses.
+
+[[policy]]
+id = "oriental_hff"
+product = "Happy Family Floater Policy 2026"
+insurer = "The Oriental Insurance Company"
+uin = "OICHLIP27038V072627"
+url = "https://oicl-cms-media.s3.ap-south-1.amazonaws.com/HAPPY_FAMILY_FLOATER_2026_1fa1206395.pdf"
+sha256 = "9c2b1f456cedf41fcf581dc9f0901f569977dad41afaa330b21ff8e5a11776ed"
+pages = 54
+official = true
+split = "opened"
+
+[[policy]]
+id = "manipal_select"
+product = "ProHealth Select"
+insurer = "ManipalCigna Health Insurance"
+uin = "MCIHLIP27046V062627"
+url = "https://www.manipalcigna.com/documents/10140644/0/Prohealth%20Select%20-%20Policy%20Wordings/90631095-1127-600b-c1e3-0afc293bf3de?t=30"
+sha256 = "d894fca2187285bbfc39bd61c1c9190f4168a174be3543a1bd1ade5981f3a1ac"
+pages = 63
+official = true
+split = "opened"
+
+[[policy]]
+id = "narayana_aditi"
+product = "Narayana Aditi"
+insurer = "Narayana Health Insurance"
+uin = "NHIHLIP27049V072627"
+url = "https://stgaccinwbsprdlrs01.blob.core.windows.net/nhilprd/Aditi_v7_policy_wording_Rev0_0358eb20a6.pdf"
+sha256 = "03d3992285a5ce6591d982128d7b46847f3a9a54eef6fb6253f96ab1e3a804d8"
+pages = 84
+official = true
+split = "opened"
+
+[[policy]]
+id = "zuno_health"
+product = "Zuno Health Insurance"
+insurer = "Zuno General Insurance"
+uin = "ZUNHLIP26040V052526"
+url = "https://cms.hizuno.com/uploads/Zuno_Health_Insurance_policy_wording_V_1_5_9bbbe898b2.pdf"
+sha256 = "de402e39eac7d786ddfc360dee70c0c370ef263f5dbb11e9f368aa69fbd7f70f"
+pages = 26
+official = true
+split = "opened"
+
+[[policy]]
+id = "generali_total"
+product = "Health Total"
+insurer = "Generali Central Insurance"
+uin = "GCIHLIP27048V072627"
+url = "https://assets.generalicentralinsurance.com/strapi/health_total_policy_wordings_052ddcf6d4.pdf"
+sha256 = "79e489f20cc71bfa26d6c64f338f602e25ccb9ac7e83d4958bb192ed6184e52b"
+pages = 42
+official = true
+split = "opened"
+
+[[policy]]
+id = "indusind_infinity"
+product = "IndusInd Health Infinity Insurance"
+insurer = "IndusInd General Insurance"
+uin = "RELHLIP23120V042223"
+url = "https://www.indusindinsurance.com/downloads/indusind-health-infinity-pw"
+sha256 = "f4c35555a74652f58fd38cbca8ff2e064e73aad3f6f36fe87b5aab2075ea8b6b"
+pages = 48
+official = true
+split = "opened"
+
+[[policy]]
+id = "hdfc_mitc"
+product = "Credit cards: key facts and most important terms, version 2.3"
+insurer = "HDFC Bank"
+url = "https://www.hdfc.bank.in/content/dam/hdfcbankpws/in/en/personal-banking/discover-products/cards/mitc-1-64.pdf"
+sha256 = "5b13b050be1a9ec761d1f605dba8c0b3c388851fac17a75287148bff30e197dc"
+pages = 26
+official = true
+split = "opened"
+
+[[policy]]
+id = "du_kothari"
+product = "D.S. Kothari Hostel handbook 2025-26"
+insurer = "University of Delhi"
+url = "https://www.kotharihostel.du.ac.in/admission/dskh202526.pdf"
+sha256 = "b4f4875153ef0add5ec7ce5ef39fde863644a3a66f52abcf5e8eb0e4a0961364"
+pages = 35
+official = true
+split = "opened"
+
+[[policy]]
+id = "society_2026"
+product = "Model bye-laws of a co-operative housing society"
+insurer = "Registrar of Co-operative Societies, Dadra and Nagar Haveli and Daman and Diu"
+url = "https://cdnbbsr.s3waas.gov.in/s371e09b16e21f7b6919bbfc43f6a5b2f0/uploads/2026/05/202605252090046968.pdf"
+sha256 = "b2b8b0740b47a35834bd3da4a6d6c0d1036bebe28292d84aa717139ccf6c52b3"
+pages = 20
+official = true
+split = "opened"
+
+[[policy]]
+id = "jeep_compass"
+product = "Jeep Compass and Meridian warranty booklet 2026"
+insurer = "Stellantis India"
+url = "https://www.jeep-india.com/content/dam/cross-regional/apac/jeep/en_in/pdf/Jeep-Compass-WI-jan26.pdf"
+sha256 = "150d52855802850b22e397ec19739f6efe8b83e398d4f588ba0cc0acee16bb7d"
+pages = 31
+official = true
+split = "opened"
+
+[[policy]]
+id = "airtel"
+product = "Telecom Consumers Charter"
+insurer = "Bharti Airtel"
+url = "https://assets.airtel.in/teams/simplycms/ADTECH/docs/telecom_charter_1st_Aug_23.pdf"
+sha256 = "80619a283576f2e10067413fc0cd19b2889fc8e2c0f865c5c88c61a4eadbf098"
+pages = 43
+official = true
+split = "opened"

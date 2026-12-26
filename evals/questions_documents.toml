@@ -1,0 +1,87 @@
+# Chats about documents that are no policies. The documents are invented. The questions and answers
+# were written and checked by AI. Each turn: what is asked, what the reply must hold, and what
+# makes it wrong. "fresh" documents were not used while the app was built.
+
+[[chat]]
+documents = ["rental_agreement"]
+turns = [
+  { ask = "Who has to fix a broken lift?", says = ["Owner"], avoid = ["Tenant (?:pays|has to|must)"] },
+  { ask = "Can I keep a cat?", says = ["one small pet|small pet|written permission"] },
+  { ask = "How much rent do I pay over the whole 11 months?", says = ["3,52,000"] },
+  { ask = "I pay on the 14th. What does that cost me extra?", says = ["200"] },
+  { ask = "What happens to my deposit if I leave after 8 months?", says = ["12,000"] },
+  { ask = "Is there a gym?", none = true },
+  { ask = "Can I use it as my office?", says = ["living only|[Nn]o business|not"] },
+]
+[[chat]]
+documents = ["job_offer"]
+turns = [
+  { ask = "Summarise it", says = ["18,00,000", "1 July 2025|probation"] },
+  { ask = "Shorter please" },
+  { ask = "What do I get in the first month?", says = ["1,50,000"] },
+  { ask = "What is the highest bonus I can earn in rupees?", says = ["2,16,000"] },
+  { ask = "Are my parents insured?", says = ["not included|not|own cost"] },
+  { ask = "Do they pay for my move to Bengaluru?", none = true },
+  { ask = "How long is my notice after probation?", says = ["90 days"] },
+  { ask = "Write a short reply that accepts the offer", says = ["Senior Data Analyst|offer|position"] },
+]
+[[chat]]
+documents = ["phone_invoice"]
+turns = [
+  { ask = "How much do I have to pay and until when?", says = ["1,644\\.92", "20"] },
+  { ask = "How much of that is tax?", says = ["250\\.92"] },
+  { ask = "What did the international calls cost?", says = ["96"] },
+  { ask = "How do I get rid of SportsNow?", says = ["STOP", "1909"] },
+  { ask = "What would I pay without the extras?", says = ["1,178.82"] },
+]
+[[chat]]
+documents = ["hospital_bill"]
+turns = [
+  { ask = "What are the three biggest charges?", says = ["45,000", "30,000", "18,000"] },
+  { ask = "Add up the medicines and tests", says = ["23,700|29,200"] },
+  { ask = "What did I get off?", says = ["2,350"] },
+  { ask = "How many days was she in hospital?", says = ["5"] },
+  { ask = "Who was the surgeon?", none = true },
+]
+[[chat]]
+documents = ["rental_agreement", "job_offer"]
+turns = [
+  { ask = "Compare the notice periods", says = ["2 months", "90 days|30 days"] },
+  { ask = "What is my monthly pay after rent?", says = ["1,18,000"], avoid = ["35,500"] },
+  { ask = "What are the deadlines? Put them in a table", says = ["13 June 2025|5th"] },
+]
+[[chat]]
+fresh = true
+documents = ["loan_letter"]
+turns = [
+  { ask = "Summarise it", says = ["90,000", "4,216"] },
+  { ask = "How much do I pay back in total?", says = ["1,01,184"] },
+  { ask = "How much interest is that?", says = ["11,184"] },
+  { ask = "How much is the processing fee?", says = ["1,350|1\\.5"] },
+  { ask = "Can I pay it off after 3 months?", says = ["not|first 6 months|No"] },
+  { ask = "And after a year?", says = ["3\\s?%"] },
+  { ask = "What do I have to pay the dealer?", says = ["22,000|difference"] },
+  { ask = "When can they take the scooter?", says = ["[Tt]hree|3", "21"] },
+  { ask = "Does the rate change?", says = ["fixed|not"] },
+  { ask = "Is there a discount for women?", none = true },
+  { ask = "Until when can I accept this?", says = ["30 days|4 March"] },
+]
+[[chat]]
+fresh = true
+documents = ["warranty"]
+turns = [
+  { ask = "A rat chewed the hose. Do they pay?", says = ["not|No"], avoid = ["^Yes"] },
+  { ask = "The motor broke after 4 years. What does it cost me?", says = ["650"] },
+  { ask = "How fast do they come if I live in a village?", says = ["7 working days|7"] },
+  { ask = "Until what date can I buy the extended plan?", says = ["90 days|11 April 2026|11/04/2026"] },
+  { ask = "Can my cousin repair it himself?", says = ["not|technician"] },
+  { ask = "Do they pay for my clothes if it ruins them?", none = true },
+  { ask = "Write an email asking for a repair, the drum is stuck", says = ["KL7-552018|WM-7"] },
+]
+[[chat]]
+fresh = true
+documents = ["loan_letter", "warranty"]
+turns = [
+  { ask = "Which papers do I have to keep?", says = ["bill|card"] },
+  { ask = "What costs can still come up? Give me a list", says = ["450|2\\s?%|650|2,499"] },
+]

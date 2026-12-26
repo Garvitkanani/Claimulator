@@ -1,0 +1,286 @@
+# Blind questions, third set: five long documents that are no health policy.
+# policy: id in evals/corpus.toml. ask: the question as a person would type it. gold: passages of the PDF that
+# decide the answer. says: patterns that must all appear in a right answer. avoid: patterns that mark a wrong one.
+# none = true: the document does not answer it. truth: the complete correct answer, for strict reading.
+# Written and checked by AI, not by an insurance expert. Used once on 26 December 2026, and known since then.
+
+# --- HDFC Bank credit cards: key facts and most important terms ---
+[[q]] # cash withdrawal, minimum fee, sum
+policy = "hdfc_mitc"
+ask = "I took out 12,000 in cash from an ATM with my Millennia credit card. What fee will they charge?"
+gold = ["or ₹500 whichever is higher would be levied on the amount withdrawn"]
+says = ['\b500\b']
+avoid = ['^(?:₹\s?|rs\.?\s?)?300']
+truth = "₹500. The fee is 2.5% of the amount or ₹500, whichever is higher, and 2.5% of 12,000 is only ₹300. GST is added. Interest is charged as well, from the day of the withdrawal until everything is paid back: there is no interest-free period for cash. Infinia cards do not pay this fee."
+[[q]] # late payment fee by slab
+policy = "hdfc_mitc"
+ask = "My MoneyBack+ card bill was 30,000 and I paid nothing until two weeks after the due date. How much is the late fee?"
+gold = ["₹25,001 to ₹50,000 ₹1100/-"]
+says = ['1,?100']
+avoid = ['^(?:₹\s?|rs\.?\s?)?(?:900|1,?300)']
+truth = "₹1,100 plus GST, because the outstanding bill is between ₹25,001 and ₹50,000. Interest on the unpaid amount comes on top. A payment within 3 days after the due date would have avoided the late fee."
+[[q]] # fee on the whole fuel amount, sum
+policy = "hdfc_mitc"
+ask = "I filled fuel for 18,000 in one go on my Regalia Gold card. Is there an extra bank fee and how much?"
+gold = ["1% fee will be levied on Fuel transaction exceeding - Rs 15,000 for consumer cards", "Fee will be applied on the total transacted amount"]
+says = ['\b180\b']
+avoid = ['^no\b', '^(?:₹\s?|rs\.?\s?)?30\b']
+truth = "Yes, ₹180 plus GST. For consumer cards a fee of 1% applies when a single fuel transaction is above ₹15,000, and it is charged on the whole amount, not only on the part above 15,000. The fee is capped at ₹3,000 per transaction. The usual fuel surcharge of the petrol pump's bank is separate."
+[[q]] # exception from the education fee
+policy = "hdfc_mitc"
+ask = "I will pay my daughter's college fees with the card directly on the college website. Do they add the 1% education charge?"
+gold = ["Education transactions done directly through college / school websites or through POS machines at their premises will not be charged"]
+says = ['\b(?:no|not|\w+n\Wt|isn.t|won.t|without)\b']
+avoid = ['^yes\b']
+truth = "No. The 1% charge applies only to education payments through third-party apps such as CRED or PhonePe (at most ₹3,000 per transaction). Payments directly on the college website or on the card machine at the college are not charged, and neither are international education payments."
+[[q]] # stolen card, use before the report
+policy = "hdfc_mitc"
+ask = "My card was stolen and somebody shopped with it before I could call the bank. Who has to pay for that?"
+gold = ["Cardmember is wholly liable for all transactions prior to reporting of loss of the"]
+says = ['\byou\b|cardmember|card ?holder|customer', 'before|prior|until']
+avoid = ['^the bank (?:will|must|has to|pays|bears)']
+truth = "The card holder. For all transactions before the loss was reported the card holder is fully liable. After the bank has received the report, the liability is zero. The theft must also be reported to the police, with a copy of the complaint to the bank. The document adds that the bank follows its Customer Protection Policy, based on the RBI rules for unauthorised transactions, so it is worth asking the bank about that."
+[[q]] # reward points after closing
+policy = "hdfc_mitc"
+ask = "I am closing my card but still have reward points. How long can I use them, and can I take them as cashback?"
+gold = ["Reward points will be available for redemption only for 30 days from the date of card closure", "Cashback redemptions are not allowed on closed cards"]
+says = ['30 days|thirty days|one month', '\b(?:no|not|\w+n\Wt|cannot|can.t|only)\b']
+avoid = ['^yes, (?:as cashback|you can take)']
+truth = "For 30 days from the date of closure; after that the points lapse. Not as cashback: on a closed card they can be exchanged only for products or vouchers."
+[[q]] # compensation for slow closing
+policy = "hdfc_mitc"
+ask = "I asked them to close my credit card a month ago and I owe nothing on it. It is still open. Do they owe me something for the delay?"
+gold = ["within seven working days shall result in a penalty of ₹500 per day of delay payable to the customer"]
+says = ['\b500\b', '(?:7|seven) working']
+avoid = ['^no\b']
+truth = "Yes. If the bank does not close the card within seven working days, it must pay ₹500 for each day of delay until the card is closed, provided nothing is outstanding on the card account."
+[[q]] # not in the document
+policy = "hdfc_mitc"
+ask = "What CIBIL score do I need to get this card?"
+none = true
+truth = "The document gives no minimum credit score. It mentions credit bureaus only in connection with reporting unpaid dues."
+
+# --- D.S. Kothari Hostel, University of Delhi, handbook 2025-26 ---
+[[q]] # guest charges for ten days, sum
+policy = "du_kothari"
+ask = "My cousin will stay with me in my hostel room for 10 days and the office has allowed it. What will the guest charges come to?"
+gold = ["Rs. 100/- per day for the first week and thereafter Rs. 150/- per day for another one week"]
+says = ['1,?150']
+avoid = ['^(?:₹\s?|rs\.?\s?)?(?:1,?000|1,?500)']
+truth = "₹1,150: seven days at ₹100 and three days at ₹150. A guest may normally stay up to 7 days; a longer stay needs a written request and special permission, and more than 14 days in a month are not allowed. Food is paid separately with mess coupons."
+[[q]] # refund when the seat is not taken
+policy = "du_kothari"
+ask = "I paid the hostel fee two days ago but I have now got a PG and won't join. Do I get my money back?"
+gold = ["informs the hostel office in writing within 7 days after payment of fee about his withdrawal, the entire fee will be refunded after deduction of Rs.100/-"]
+says = ['(?:7|seven) days|(?:a|one) week', '\b100\b']
+avoid = ['^no\b']
+truth = "Yes, the whole fee minus the ₹100 admission fee, if you do not join and tell the hostel office in writing within 7 days after paying. The hostel administration has the final say."
+[[q]] # forbidden appliance
+policy = "du_kothari"
+ask = "Can I keep an electric iron in my room? What happens if they find it?"
+gold = ["a fine of Rs.300/-per item will be charged"]
+says = ['\b300\b', '\b(?:no|not|\w+n\Wt|forbidden|prohibited|banned|cannot|can.t)\b']
+avoid = ['^yes\b']
+truth = "No. Electric irons, heaters, blowers and immersion rods are strictly forbidden in the rooms. If one is found, the fine is ₹300 per item, and the resident answers for any damage it causes and can face disciplinary action. Only a room cooler (₹100 a month) and a refrigerator (₹200 a month) are possible, with prior written approval."
+[[q]] # distance rule
+policy = "du_kothari"
+ask = "I am doing my MA at Delhi University. My parents live in Sonipat, about 40 km from the campus. Can I get a room here?"
+gold = ["within a radius of 70 kilometers from the hostel/ Delhi University (North Campus) are not eligible for hostel admissions"]
+says = ['\b70\b', '\b(?:no|not|\w+n\Wt|cannot|can.t|ineligible)\b']
+avoid = ['^yes\b']
+truth = "No. Students whose parents or family live in Delhi or within 70 km of the hostel or North Campus are not eligible, and 40 km is inside that distance."
+[[q]] # minimum absence for a mess rebate
+policy = "du_kothari"
+ask = "I am going home for 5 days. Will they reduce my mess bill for those days?"
+gold = ["The minimum duration for mess rebate is 7 consecutive days"]
+says = ['(?:7|seven)', '\b(?:no|not|\w+n\Wt|won.t)\b']
+avoid = ['^yes\b']
+truth = "No. A mess rebate needs an absence of at least 7 days in a row, and at most 60 days count in an academic year. When it applies, it is 60% of the mess charges (the food part), and the form must be handed in before leaving."
+[[q]] # refundable deposit
+policy = "du_kothari"
+ask = "When I finally leave the hostel, how much of what I paid do I get back, and by when must I ask for it?"
+gold = ["No fee is refundable except the Caution Money", "not later than one year of the date of leaving the hostel"]
+says = ['10,?000|2,?000[^.]*8,?000|8,?000[^.]*2,?000|caution', '(?:one|1|a) year|12 months|twelve months']
+avoid = ['^(?:everything|all|nothing)']
+truth = "Only the caution money: ₹2,000 for the hostel and ₹8,000 for the mess, together ₹10,000. It is paid by NEFT after all dues are cleared and the room is vacated. The form must be handed in within one year of leaving. No other fee is refunded."
+[[q]] # exception to the rule about women visitors
+policy = "du_kothari"
+ask = "Is my mother allowed to come up and see my room?"
+gold = ["mother and immediate women blood relatives may visit the rooms occasionally"]
+says = ['\byes\b|\bmay\b|\ballowed\b|\bcan\b', 'mother']
+avoid = ['^no[.,]']
+truth = "Yes, occasionally. Women guests are not allowed in the rooms, but the mother and close women blood relatives may visit the room now and then if it does not disturb the other residents. Visiting hours for women are 8:00 a.m. to 7:30 p.m."
+[[q]] # not in the document
+policy = "du_kothari"
+ask = "Till what time at night can I come back before they lock the hostel gate?"
+none = true
+truth = "The handbook gives visiting hours for guests, but no time by which residents must be back at night."
+
+# --- Model bye-laws of a co-operative housing society (Dadra and Nagar Haveli and Daman and Diu) ---
+[[q]] # one year before a transfer
+policy = "society_2026"
+ask = "I became a member with my flat 8 months ago. Can I already transfer it to a buyer?"
+gold = ["He has held such share or interest for not less than one year"]
+says = ['(?:one|1|a) year|12 months|twelve months', '\b(?:no|not|\w+n\Wt|cannot|can.t|until|only after)\b']
+avoid = ['^yes\b']
+truth = "No, not yet. The share and the interest in the property must have been held for at least one year. In addition the buyer must be the society, a member, or a person whose membership application the society has accepted, and the committee must approve the transfer."
+[[q]] # quorum, sum
+policy = "society_2026"
+ask = "Our society has 120 members. How many have to be present so that a general meeting can take decisions?"
+gold = ["The quorum for the General Body Meeting shall be one-fourth of the total number of members or 50 members, whichever is less"]
+says = ['\b30\b|\bthirty\b']
+avoid = ['^(?:50|fifty|60|sixty|120)\b']
+truth = "30 members, which is one-fourth of 120. The rule is one-fourth of the members or 50, whichever is less, unless the Act and Rules say otherwise. If there is no quorum within half an hour, the members present form the quorum, except in a meeting that members themselves demanded, which is then adjourned."
+[[q]] # no proxies
+policy = "society_2026"
+ask = "I am travelling on the day of the general meeting. Can my son vote for me with a letter from me?"
+gold = ["Voting by proxies shall not be allowed at the General Body"]
+says = ['\b(?:no|not|\w+n\Wt|cannot|can.t)\b']
+avoid = ['^yes\b']
+truth = "No. Every member has one vote and voting through another person (proxy) is not allowed at the general meeting."
+[[q]] # nomination, first free and later ones paid
+policy = "society_2026"
+ask = "I had named my wife as nominee and now want to change it to my daughter. Does it cost anything?"
+gold = ["Every fresh nomination shall be charged a fee of Rs. 50/-"]
+says = ['\b50\b|fifty']
+avoid = ['^no\b']
+truth = "Yes, ₹50. Only the first nomination is recorded without a fee; every new one costs ₹50. The change can be made at any time with a written application to the secretary."
+[[q]] # joining cost
+policy = "society_2026"
+ask = "What is the least I have to pay to become a full member, and which part of it will I never get back?"
+gold = ["at least one share of Rs. 500/- (Rupees five hundred) and non-refundable Admission fees of Rs. 100/-"]
+says = ['\b[56]00\b', '\b100\b', 'non-?refund|not (?:be )?refund|never|not (?:be )?return|admission']
+avoid = ['500[^.]{0,25}(?:is|are) (?:non-?refundable|not refundable)']
+truth = "₹600: at least one share of ₹500 and an admission fee of ₹100. The admission fee is not refundable. An application form may cost a separate prescribed fee."
+[[q]] # notice for a special meeting
+policy = "society_2026"
+ask = "They sent the notice for a special general meeting only 10 days before. Is that too short?"
+gold = ["for a Special General Body meeting or A Requisitioned General Body Meeting, at least 7 clear days’ notice shall be given to all members"]
+says = ['\b(?:7|seven)\b']
+avoid = ['^yes\b']
+truth = "No, it is enough. A special general meeting needs at least 7 clear days' notice. Only the annual general meeting needs 15 clear days."
+[[q]] # alterations need permission
+policy = "society_2026"
+ask = "I want to break the wall between kitchen and hall in my own flat. Whom do I have to ask, or can I just do it?"
+gold = ["No member shall, without the previous permission of the Committee in writing, make any additions to or alterations"]
+says = ['committee|society', 'permission|approval|consent', 'writ']
+avoid = ['^(?:no one|nobody|you can just)']
+truth = "You need the committee's written permission before you start. You apply to the secretary of the society with all details, and the secretary and the committee then deal with the application."
+[[q]] # not in the document
+policy = "society_2026"
+ask = "How much interest do they charge if I pay my maintenance late?"
+none = true
+truth = "The bye-laws name no interest rate for late maintenance. They only say that a defaulter cannot vote until the dues are paid, and that the general body fixes the maintenance charges and conditions."
+
+# --- Jeep Compass and Meridian warranty booklet 2026 ---
+[[q]] # part with a shorter warranty
+policy = "jeep_compass"
+ask = "My Compass is two and a half years old and has run 30,000 km. A shock absorber has failed. Is it free under warranty?"
+gold = ["Parts covered for two years or 40,000 kilometers, whichever occurs first"]
+says = ['(?:2|two)[- ]years?|24 months', '\b(?:no|not|\w+n\Wt|isn.t|expired|over)\b']
+avoid = ['^yes\b']
+truth = "No. The main warranty runs 3 years or 100,000 km, but shock absorbers are on the list of parts covered only for 2 years or 40,000 km, whichever comes first. The two years are over, although the kilometres are not."
+[[q]] # commercial use
+policy = "jeep_compass"
+ask = "I run the car as a taxi with yellow number plates. It is 2 years old with 70,000 km on it. Does the warranty still apply?"
+gold = ["shall be limited to three years or for 60,000 kilometers, whichever occurs first"]
+says = ['60,?000', '\b(?:no|not|\w+n\Wt|expired|ended|over)\b']
+avoid = ['^yes\b']
+truth = "No. For cars used commercially (for hire or with yellow plates) the basic warranty ends after 3 years or 60,000 km, whichever comes first, and 70,000 km is above that. The limit of 100,000 km is for private use."
+[[q]] # second owner
+policy = "jeep_compass"
+ask = "I am buying a one year old Compass from a friend. Does the company warranty continue for me?"
+gold = ["Basic Limited Warranty however is transferable to a second owner"]
+says = ['\byes\b|transfer|continue|pass', 'second|transfer|new owner|you']
+avoid = ['^no\b', 'not transferable']
+truth = "Yes. The basic warranty can be transferred to a second owner. It runs for the rest of the original period: 3 years or 100,000 km from the first delivery or use, whichever comes first. The car must have been maintained at authorised workshops."
+[[q]] # flood damage
+policy = "jeep_compass"
+ask = "The engine is damaged because the street was flooded in the monsoon. Will the warranty pay for the repair?"
+gold = ["hailstorms, windstorms, tornadoes, sandstorms, lightning, floods, and earthquakes"]
+says = ['\b(?:no|not|\w+n\Wt|won.t|excluded)\b', 'flood']
+avoid = ['^yes\b']
+truth = "No. Damage by floods is excluded, and so is damage from driving on waterlogged roads."
+[[q]] # follow-on costs
+policy = "jeep_compass"
+ask = "The car broke down because of a defect that the warranty covers. Will they also pay the towing and the taxi I needed meanwhile?"
+gold = ["Transportation and/or towing cost", "The cost of rental vehicles, gasoline, telephone, travel, or lodging"]
+says = ['\b(?:no|not|\w+n\Wt|won.t|excluded)\b', 'tow']
+avoid = ['^yes\b']
+truth = "No. The warranty pays the repair (parts and labour), but not costs that follow from the breakdown: towing, rental car, travel, lodging, lost time or lost income are excluded. The booklet lists a roadside assistance number but does not say what it costs."
+[[q]] # warranty on a paid repair, sum
+policy = "jeep_compass"
+ask = "I paid for a new part at the authorised workshop when the car showed 62,000 km. Up to which reading is that repair under warranty?"
+gold = ["will be covered for one year or for 10,000 kilometers, whichever occurs first, from the date of repair"]
+says = ['72,?000', '(?:one|1|a) year|12 months']
+avoid = ['^(?:up to )?(?:82,?000|1,?00,?000)']
+truth = "Up to 72,000 km, but for no longer than one year from the date of the repair, whichever comes first. Spare parts and repairs paid for at an authorised workshop are covered for 1 year or 10,000 km."
+[[q]] # what is free in the first inspection
+policy = "jeep_compass"
+ask = "Is the first service at 6 months completely free, including oil and filters?"
+gold = ["shall be performed by an Authorized Workshop without labor charges", "will be replaced on a chargeable basis"]
+says = ['lab(?:o|ou)r', '\b(?:no|not|\w+n\Wt|only|charge)']
+avoid = ['^yes\b']
+truth = "No. The first inspection at 6 months or 5,000 km, whichever comes first, is free only for the labour. Filters, fluids, consumables, wheel alignment and balancing are charged. All later services are charged in full, even during the warranty."
+[[q]] # not in the document
+policy = "jeep_compass"
+ask = "How many days may the workshop take at most for a warranty repair?"
+none = true
+truth = "The booklet names no maximum repair time. It says only that exchange parts may be used to shorten the time."
+
+# --- Airtel Telecom Consumers Charter (mobile and fixed line) ---
+[[q]] # late fee, sum
+policy = "airtel"
+ask = "My postpaid bill of 8,000 was paid after the due date. What late charge can they add?"
+gold = ["Rs.100 or 2% of invoice value whichever is higher subject to maximum dues of Rs 300"]
+says = ['\b160\b']
+avoid = ['^(?:₹\s?|rs\.?\s?)?(?:100|300)\b']
+truth = "₹160, which is 2% of ₹8,000. The rule is ₹100 or 2% of the bill, whichever is higher, with a maximum of ₹300. Taxes on the late fee can come on top."
+[[q]] # unused prepaid number
+policy = "airtel"
+ask = "I didn't use my prepaid SIM for more than 90 days, there was only 5 rupees in it, and yesterday it was switched off. Can I still save my number?"
+gold = ["a grace period of 15 days will be provided within which the subscriber can retain the deactivated number by paying a"]
+says = ['\b15\b|fifteen', '\b20\b|twenty']
+avoid = ['^no\b']
+truth = "Yes. Within a grace period of 15 days after the deactivation you can keep the number by paying ₹20. The balance that was on the SIM is lost. With a balance of ₹20 or more, ₹20 would have been deducted automatically and the number kept for another 30 days."
+[[q]] # accidental subscription
+policy = "airtel"
+ask = "This morning I switched on a paid caller tune by mistake. Can I get the money back?"
+gold = ["unsubscribe the value added service within 24 hours from the time of its activation"]
+says = ['24\s?(?:hours|hrs)|(?:one|1) day']
+avoid = ['^no\b']
+truth = "Yes, if you ask to unsubscribe within 24 hours of the activation because it was unintentional. The company must then stop the service and refund or credit the charge. You can stop it by sending STOP to 155223 or calling that number, both free."
+[[q]] # waiting time between two changes of operator
+policy = "airtel"
+ask = "I moved my number to Airtel 2 months ago and am not happy. Can I move it to another company right away?"
+gold = ["The Customer is allowed to move to another mobile Service Provider only after 90 days"]
+says = ['\b90\b|ninety|three months|3 months', '\b(?:no|not|\w+n\Wt|only after|until|wait)\b']
+avoid = ['^yes\b']
+truth = "Not yet. A number can be moved only 90 days after the last move (or after the activation of a new connection), so about one more month is needed. After that you send PORT and your number to 1900 to get the porting code."
+[[q]] # late refund of the deposit
+policy = "airtel"
+ask = "I closed my connection four months ago and they still have my security deposit. Do they owe me extra for the delay?"
+gold = ["security deposit will be refunded to the Customer within 60 days of disconnection, failing which Customer shall be paid an interest at the rate of 10 percent per annum"]
+says = ['10\s?(?:%|per ?cent)', '\b60\b|sixty']
+avoid = ['^no\b']
+truth = "Yes. The deposit must be refunded within 60 days after the closure. For the delay after that they must pay interest of 10% a year."
+[[q]] # landline fault, rebate longer than the fault
+policy = "airtel"
+ask = "My landline was dead for 10 days before they repaired it. How many days of rent should they take off?"
+gold = ["Rent rebate for 15 days"]
+says = ['\b15\b|fifteen']
+avoid = ['^(?:7|seven|10|ten|30|thirty)\b(?!.*(?:15|fifteen))']
+truth = "15 days. For a fault that lasts more than 7 and up to 15 days, the rent rebate is 15 days. A fault of more than 3 and up to 7 days gives 7 days, and more than 15 days gives one month."
+[[q]] # long text message
+policy = "airtel"
+ask = "I sent one text message with 200 characters. Will I be charged for one message or more?"
+gold = ["Any SMS containing more than 160 characters"]
+says = ['\b160\b', 'two|\b2\b|more than one|separate']
+avoid = ['^(?:for |only |just )*(?:one|1|a single)\b(?! message holds)']
+truth = "For two messages. One SMS holds at most 160 characters including spaces. A longer text is delivered and charged as separate messages."
+[[q]] # not in the document
+policy = "airtel"
+ask = "What does the cheapest plan with unlimited calls cost per month?"
+none = true
+truth = "The charter names no plan prices. It refers to the tariff that the company publishes and to its website."
+

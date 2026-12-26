@@ -1,0 +1,23 @@
+SUNRISE MULTISPECIALITY HOSPITAL
+Final Hospital Bill
+Bill No: SMH/25/08841   Bill Date: 19/08/2025
+Patient: Mrs. Asha Menon   Age: 52   UHID: 5520917
+Admitted: 14/08/2025   Discharged: 19/08/2025
+Diagnosis: Acute appendicitis   Procedure: Laparoscopic appendicectomy
+Particulars   Days or Qty   Rate (Rs.)   Amount (Rs.)
+Room rent, single AC room   5   6,000   30,000
+Nursing charges   5   800   4,000
+Surgeon fee   1   45,000   45,000
+Anaesthetist fee   1   12,000   12,000
+Operation theatre charges   1   18,000   18,000
+Medicines   -   -   16,450
+Surgical consumables   -   -   9,800
+Laboratory tests   -   -   7,250
+CT scan abdomen   1   5,500   5,500
+Admission kit and gloves   -   -   1,850
+Registration fee   1   500   500
+Total   1,50,350
+Discount   2,350
+Net payable   1,48,000
+Advance paid on 14/08/2025   40,000
+Balance paid on 19/08/2025   1,08,000

@@ -1,0 +1,85 @@
+# Coverage scenarios with the expected result. Written from the policy text by AI, and checked
+# by AI, not by an insurance expert.
+#
+# Each case: treatment, days covered, accident, had it before, stay, expected result.
+# Results: C = Covered, N = Not covered, U = Unclear.
+
+[arogya_digit]
+cases = [
+  ["dengue", 10, false, false, "full", "N"],         # Excl03, first 30 days
+  ["dengue", 60, false, false, "full", "C"],
+  ["fracture", 5, true, false, "full", "C"],         # accidents are exempt
+  ["cataract", 400, false, false, "day_care", "N"],  # 24-month list
+  ["cataract", 800, false, false, "day_care", "C"],
+  ["hernia", 725, false, false, "full", "N"],
+  ["hernia", 1500, false, true, "full", "C"],        # past 36 months, declared
+  ["hernia", 800, false, true, "full", "N"],         # the longer wait counts
+  ["joint_replacement", 900, false, false, "full", "N"],
+  ["joint_replacement", 900, true, false, "full", "C"],
+  ["joint_replacement", 1200, false, false, "full", "C"],
+  ["arthritis", 900, false, false, "full", "U"],     # osteoarthritis waits 36 months
+  ["glaucoma", 300, false, false, "day_care", "U"],  # "age-related eye ailments"
+  ["maternity", 2000, false, false, "full", "N"],
+  ["infertility", 2000, false, false, "full", "N"],
+  ["cosmetic", 2000, false, false, "full", "U"],
+  ["obesity", 2000, false, false, "full", "U"],
+  ["pneumonia", 500, false, false, "short", "N"],    # 24 hours needed
+  ["diabetes", 500, false, true, "full", "N"],
+  ["heart", 500, false, false, "full", "C"],
+]
+
+[optima_secure]
+cases = [
+  ["malaria", 20, false, false, "full", "N"],
+  ["malaria", 40, false, false, "full", "C"],
+  ["ligament", 300, false, false, "full", "N"],
+  ["ligament", 300, true, false, "full", "C"],
+  ["glaucoma", 300, false, false, "day_care", "N"],  # named in the table
+  ["glaucoma", 800, false, false, "day_care", "C"],
+  ["pancreatitis", 300, false, false, "full", "N"],
+  ["cirrhosis", 300, false, false, "full", "N"],
+  ["kidney_failure", 300, false, false, "full", "U"],
+  ["hysterectomy", 700, false, false, "full", "N"],
+  ["infertility", 1500, false, false, "full", "N"],
+  ["heart", 300, false, false, "full", "C"],
+  ["heart", 300, false, true, "full", "N"],
+]
+
+[care_supreme]
+cases = [
+  ["typhoid", 15, false, false, "full", "N"],
+  ["typhoid", 45, false, false, "full", "C"],
+  ["ligament", 500, false, false, "full", "N"],
+  ["ligament", 500, true, false, "full", "C"],
+  ["dementia", 500, false, false, "full", "N"],      # item 14 of the list
+  ["dementia", 900, false, false, "full", "C"],
+  ["thyroid", 500, false, false, "full", "N"],       # nodules
+  ["kidney_stones", 500, false, false, "day_care", "N"],
+  ["slipped_disc", 500, false, false, "full", "N"],  # spinal disorders
+  ["glaucoma", 500, false, false, "day_care", "C"],  # only cataract is listed
+  ["infertility", 1500, false, false, "full", "N"],
+  ["hypertension", 500, false, true, "full", "N"],
+  ["stroke", 500, false, false, "full", "C"],
+]
+
+[new_india_mediclaim]
+cases = [
+  ["covid", 25, false, false, "full", "N"],
+  ["covid", 60, false, false, "full", "C"],
+  ["heart", 60, false, false, "full", "N"],          # 90 days
+  ["heart", 120, false, false, "full", "C"],
+  ["diabetes", 60, false, false, "full", "N"],
+  ["kidney_failure", 500, false, false, "full", "N"],
+  ["skin", 500, false, false, "full", "N"],
+  ["mental_illness", 900, false, false, "full", "N"],
+  ["mental_illness", 1200, false, false, "full", "U"],  # only the diagnoses in the table on page 17
+  ["schizophrenia", 1200, false, false, "full", "C"],   # F20 to F29
+  ["mood_disorder", 1200, false, false, "full", "U"],   # F30 to F48 are not in the table
+  ["addiction", 1200, false, false, "full", "U"],       # excluded in 4.4.9, but F10 to F19 are covered
+  ["retina", 1200, false, false, "day_care", "U"],      # macular degeneration: injections only
+  ["joint_replacement", 900, false, false, "full", "N"],
+  ["retina", 900, false, false, "day_care", "U"],    # macular degeneration waits 36 months
+  ["congenital_internal", 500, false, false, "full", "N"],
+  ["maternity", 2000, false, false, "full", "N"],
+  ["appendicitis", 100, false, false, "full", "C"],
+]

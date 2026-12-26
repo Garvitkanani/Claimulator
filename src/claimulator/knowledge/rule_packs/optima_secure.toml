@@ -1,0 +1,107 @@
+# Written by AI from the policy wording and checked by code against the file.
+# Not checked by an insurance expert.
+product = "my:Optima Secure"
+insurer = "HDFC ERGO General Insurance"
+uins = ["HDFHLIP25041V062425"]
+checked = "2026-12-25"
+
+[terms.covering_clause]
+value = { text = "Hospital treatment" }
+summary = "Hospital treatment for illness or injury is covered up to the sum insured."
+quotes = ["The Company shall indemnify Medical Expenses necessarily incurred by the Insured Person for Hospitalization of the Insured Person during the Policy Year due to Illness or Injury"]
+[terms.room_limit]
+value = { kind = "schedule", default = "actuals" }
+summary = "No limit, unless your policy schedule shows one."
+quotes = ["Room rent limit shall be ‘At Actuals’ unless otherwise specified in the Policy Schedule"]
+[terms.icu_limit]
+value = { kind = "schedule", default = "actuals" }
+summary = "No limit, unless your policy schedule shows one."
+quotes = ["for bed charges shall be ‘At Actuals’ unless otherwise specified in the Policy Schedule"]
+[terms.room_penalty]
+value = { kind = "proportionate", cut = ["doctor", "theatre", "nursing"], icu_cuts = false }
+summary = "If the room is above your limit, doctor, theatre and nursing charges are cut in the same proportion."
+quotes = ["payment of Room Rent charges including all Associated Medical Expenses incurred at Hospital shall be effected in the same proportion as the admissible rate per day bears to the actual rate per day of Room Rent charges"]
+[terms.differential_billing]
+value = { needed = true }
+summary = "The cut does not apply in hospitals that charge everyone the same whatever the room."
+quotes = ["not applicable in respect of Hospitals where differential billing for Associated Medical Expenses is not followed based on Room Rent"]
+[terms.deductible]
+value = { optional = true, aggregate = true }
+summary = "Only if your schedule shows an aggregate deductible. You pay that amount once a year first."
+quotes = ["The Insured Person shall bear an amount equal to the Aggregate Deductible specified on Policy Schedule once in a Policy Year"]
+[terms.non_medical]
+value = { covered = false, cover_name = "Protect Benefit" }
+summary = "Non-medical items, such as gloves, masks and kits, are paid only if your plan includes the Protect Benefit."
+quotes = ["The Company shall indemnify the Insured Person for the Non-Medical Expenses listed under Annexure B to this Policy"]
+[terms.organ_donor]
+value = { covered = true }
+summary = "Paid: when you receive an organ, the policy pays the donor's hospital costs for removing it. Only the donor's costs before and after that are left out."
+quotes = ["towards the organ donor’s Hospitalization for harvesting of the donated organ where an Insured Person is the recipient"]
+[terms.min_hours]
+value = { hours = 24 }
+summary = "A stay of at least 24 hours is needed, except for day care treatment."
+quotes = ["Expenses of Hospitalization for a minimum period of 24 consecutive hours only shall be admissible"]
+[terms.pre_days]
+value = { days = 60 }
+summary = "Costs in the 60 days before admission, unless your schedule says otherwise."
+quotes = ["incurred upto 60 days unless otherwise specified in the Policy Schedule, immediately prior to the date of admission"]
+[terms.post_days]
+value = { days = 180 }
+summary = "Costs in the 180 days after discharge, unless your schedule says otherwise."
+quotes = ["incurred upto 180 days unless otherwise specified in the Policy Schedule, immediately post the date of discharge"]
+[terms.bonus]
+value = { text = "Depends on the plan" }
+summary = "Depends on your plan. Check the schedule."
+quotes = ["CB percentage and maximum accrual limit applicable shall be as specified in the Policy Schedule"]
+[terms.initial_wait]
+value = { days = 30 }
+summary = "Illness in the first 30 days is not covered. Accidents are."
+quotes = ["Expenses related to the treatment of any illness within 30 days from the first Policy commencement date shall be excluded except claims arising due to an accident"]
+[terms.pre_existing_wait]
+value = { months = 36, schedule = true }
+summary = "Conditions you already had are covered after 36 months, unless your schedule says otherwise."
+quotes = ["excluded until the expiry of 36 months (Unless specified otherwise in the Policy Schedule) of continuous coverage"]
+[terms.specific_wait]
+value = { months = 24, accident_exempt = true }
+summary = "Listed treatments are covered after 24 months, unless an accident caused them."
+quotes = ["shall be excluded until the expiry of 24 months of continuous coverage after the date of inception of the first Policy with us"]
+
+[[waits]]
+months = 24
+quote = "shall be excluded until the expiry of 24 months of continuous coverage after the date of inception of the first Policy with us"
+[waits.listed]
+arthritis = "Non infective Arthritis"
+pilonidal = "Pilonidal sinus"
+gallstones = "Diseases of gall bladder including cholecystitis"
+kidney_stones = "calculus diseases of Urogenital system"
+benign_tumour = "Benign tumors, cysts, nodules, polyps including breast lumps"
+thyroid = "Benign tumors, cysts, nodules, polyps including breast lumps"
+pancreatitis = "Pancreatitis"
+ulcer = "Ulcer and erosion of stomach and duodenum"
+ovarian_cyst = "Polycystic ovarian diseases"
+cirrhosis = "All forms of Cirrhosis"
+acid_reflux = "Gastro Esophageal Reflux Disorder (GERD)"
+sinusitis = "Sinusitis, Rhinitis"
+cataract = "Cataract and other disorders of lens and Retina"
+retina = "Cataract and other disorders of lens and Retina"
+glaucoma = "Glaucoma"
+piles = "Fissure/fistula in anus, Haemorrhoids"
+osteoporosis = "Osteoarthritis and osteoporosis"
+tonsils = "Tonsillitis"
+fibroids = "Fibroids ( fibromyoma)"
+prostate = "Benign Hyperplasia of Prostate"
+ear_surgery = "Tympanoplasty, Mastoidectomy"
+hernia = "Hernia"
+slipped_disc = "Surgery for prolapsed inter vertebral disc"
+varicose = "Surgery for varicose veins and varicose ulcers"
+hydrocele = "Hydrocele/Rectocele"
+joint_replacement = "Joint replacement surgeries"
+septum = "Surgery for Nasal septum deviation"
+ligament = "Ligament, Tendon and Meniscal tear"
+hysterectomy = "Hysterectomy"
+endometriosis = "Endometriosis"
+[waits.maybe]
+skin = "Skin tumors"
+cancer = "Skin tumors"
+kidney_failure = "Surgery of Genito urinary system unless necessitated by Malignancy"
+jaundice = "Diseases of gall bladder including cholecystitis"

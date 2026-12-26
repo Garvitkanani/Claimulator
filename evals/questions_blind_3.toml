@@ -1,0 +1,420 @@
+# Blind questions, third set: six health policies that no part of the system has seen.
+# policy: id in evals/corpus.toml. ask: the question as a person would type it. gold: passages of the PDF that
+# decide the answer. says: patterns that must all appear in a right answer. avoid: patterns that mark a wrong one.
+# none = true: the document does not answer it. truth: the complete correct answer, for strict reading.
+# Written and checked by AI, not by an insurance expert. Used once on 26 December 2026, and known since then.
+
+# --- Happy Family Floater Policy 2026, Oriental Insurance ---
+[[q]] # room limit with a cut on the related bills
+policy = "oriental_hff"
+ask = "We are insured for 4 lakh. The hospital room was 6,000 a day. Will they pay all of it?"
+gold = ["1% ofthe Sum Insured per day", "shall bear a ratable proportion of the total & specified Associated Medical Expenses"]
+says = ['1\s?%|4,?000']
+avoid = ['^yes\b']
+truth = "No. Room, boarding and nursing are paid up to 1% of the sum insured per day, which is ₹4,000 a day for 4 lakh, so ₹2,000 a day of the room rent is not paid. Because the room costs more than the entitled one, the associated medical expenses (doctors', surgeon's, anaesthesia, nursing, operation theatre and procedure charges) are also cut in the same proportion. Medicines, consumables, implants and medical devices, and diagnostics are not cut. A 4 lakh cover is the Silver plan, so 10% of every admissible claim is also yours unless the co-payment waiver was bought. An optional cover can raise the room limit by up to 50% in the Silver plan."
+[[q]] # waiting period of a specific disease
+policy = "oriental_hff"
+ask = "I bought this policy 14 months ago for the first time. Can I get my cataract operated now and claim it?"
+gold = ["Vii Cataract. 2 Years"]
+says = ['\b(?:2|two)[- ]years?|24 months|twenty[- ]four', '\b(?:no|not|\w+n\Wt|cannot|can.t|wait|until|after)\b']
+avoid = ['^yes\b']
+truth = "No, not yet. Cataract has a waiting period of 2 years of continuous cover from the first policy, so at 14 months it is not payable. The wait does not apply if the claim arises from an accident, and continuous earlier cover that was ported shortens it. If the cataract was a pre-existing disease, the longer 36-month wait applies."
+[[q]] # co-payment depends on the plan, and the plan on the sum insured
+policy = "oriental_hff"
+ask = "Our family cover is 8 lakh. Will 10% be cut from every claim?"
+gold = ["Under the SILVER plan the insured has to bear 10% of admissible"]
+says = ['silver', '\b(?:no|not|\w+n\Wt|only|nil)\b']
+avoid = ['^yes\b']
+truth = "No. The compulsory 10% co-payment applies only to the Silver plan, which is for a sum insured of 1 to 5 lakh. A cover of 8 lakh is the Gold plan, which has no compulsory co-payment. Exception: a person who first joined between the ages of 65 and 70 has a 20% co-payment on every claim, also in later renewals."
+[[q]] # donor benefit when the insured person is the donor
+policy = "oriental_hff"
+ask = "I want to give one kidney to my brother. I have had this policy for 2 years with a cover of 10 lakh. Do I get any money for it?"
+gold = ["A lump sum payment of 10% of Sum Insured, to take care of medical and other incidental expenses"]
+says = ['10\s?%|1,?00,?000|\b(?:1|one)\s?la(?:kh|c)']
+avoid = ['^no\b']
+truth = "Yes. When the insured person is the donor, a lump sum of 10% of the sum insured is paid, which is ₹1,00,000 for a cover of 10 lakh. The policy must have been in force continuously for at least 12 months for that person (2 years is enough), and the donation must follow the Transplantation of Human Organs Act."
+[[q]] # sub-limit
+policy = "oriental_hff"
+ask = "The ambulance to the hospital cost me 2,500. My cover is 3 lakh. How much will I get back?"
+gold = ["Rs.1000 maximum & Per policy period 1%"]
+says = ['1,?000|900']
+avoid = ['^(?:₹\s?|rs\.?\s?)?2,?500']
+truth = "At most ₹1,000. A cover of 3 lakh is the Silver plan, which pays ambulance charges up to ₹1,000 per illness, and in the whole policy period up to 1% of the sum insured, at most ₹3,000. The Silver plan's 10% co-payment on each claim can reduce this to ₹900. It must be a registered ambulance, and the hospital claim itself must be admissible."
+[[q]] # exception to the exclusion of outpatient treatment and vaccination
+policy = "oriental_hff"
+ask = "A street dog bit my son. He only needed injections and was not admitted. Can I claim the injections?"
+gold = ["actually incurred on immunization"]
+says = ['5,?000']
+avoid = ['^no\b']
+truth = "Yes, up to ₹5,000 actually spent on immunisation injections in one policy period. The bite of a dog or another rabid animal such as a monkey or cat is covered this way without admission. The amount is part of the domiciliary hospitalisation limit, but the usual conditions of that benefit do not apply. A Silver plan also has a 10% co-payment."
+[[q]] # claim papers, time limit
+policy = "oriental_hff"
+ask = "How soon after coming home from hospital must I send in the bills? I am still buying medicines."
+gold = ["documents as listed below should be submitted to the Company / TPA within 15 days of discharge", "should also be submitted within 15 days from completion of such treatment"]
+says = ['\b(?:15|fifteen)\b']
+truth = "The claim form, original bills and other papers must be sent within 15 days of discharge. For treatment after the hospital stay (covered for up to 60 days after discharge), the papers must be sent within 15 days after that treatment ends. The company may relax this in cases of extreme hardship. Separately, the claim must be notified within 48 hours of admission and before discharge."
+[[q]] # optional cover, exception to an exclusion
+policy = "oriental_hff"
+ask = "We are going to Nepal for a holiday. If one of us lands in hospital there, will this policy pay?"
+gold = ["extension, in writing, before leaving the country", "Treatment taken outside the geographical limits of India"]
+says = ['request|extension|extend|endorse', 'before|prior|in advance|only if|unless']
+avoid = ['^yes[.,]? (?!.*(?:only if|if you|provided|request|exten))']
+truth = "Only if you get the policy extended first. Treatment outside India is excluded, but the policy can be extended to SAARC countries, including Nepal, without extra premium. You must ask for this in writing before leaving India and state the duration, purpose and country, and the company issues an endorsement. Cashless treatment is not available there. Such claims are only reimbursed."
+[[q]] # benefit exists only in higher plans
+policy = "oriental_hff"
+ask = "My wife is expecting. Our sum insured is 10 lakh and we have had the policy for 3 years. Will the delivery bill be paid?"
+gold = ["This benefit is applicable only in Diamond and Platinum Plan", "except ectopic pregnancy"]
+says = ['diamond|platinum|12 la', '\b(?:no|not|\w+n\Wt|only|exclud\w*|isn.t|won.t)\b']
+avoid = ['^yes\b']
+truth = "No. Maternity expenses are covered only in the Diamond and Platinum plans, which start at a sum insured of 12 lakh. A 10 lakh cover is the Gold plan, where childbirth is excluded (ectopic pregnancy excepted). In Diamond or Platinum the benefit needs 24 continuous months in that plan and is limited to 2.5% of the sum insured and two deliveries. The new-born baby itself can be covered from day one in every plan when the extra premium is paid."
+[[q]] # not in the wording
+policy = "oriental_hff"
+ask = "What is the yearly premium for a 10 lakh cover for the four of us?"
+none = true
+truth = "The wording does not give premium amounts. It only says that Silver plan premiums depend on two zones, that other plans cost the same all over India, and it names some discounts. The amount is in the policy schedule or the premium chart."
+
+# --- ProHealth Select, ManipalCigna (variants A and B) ---
+[[q]] # percentage limit with a cap that is much lower
+policy = "manipal_select"
+ask = "My base cover is 10 lakh. What is the most they allow for the room and for ICU?"
+gold = ["Covered up to 2% of Base Sum Insured for a Hospital Room, up to a max of ₹3,000 OR Up to 4% of Base Sum Insured for ICU up to a max of ₹7,000"]
+says = ['3,?000', '7,?000']
+truth = "₹3,000 for the hospital room and ₹7,000 for ICU. The wording says up to 2% of the base sum insured for a room and up to 4% for ICU, but with these maximums. For 10 lakh the percentages would be ₹20,000 and ₹40,000, so the maximums decide. If the room costs more, the associated medical expenses are cut in proportion (not medicines, consumables, implants or tests, and not for an ICU stay). The optional cover \"Removal of Room Rent Limit\" raises the room to a single private AC room."
+[[q]] # exclusion that remains after the waiting period
+policy = "manipal_select"
+ask = "I am in my third year with this policy. The eye doctor wants to remove my cataract and put in a multifocal lens. Will it be paid?"
+gold = ["Expenses related to cataract treatment involving all types of Multi-focal Lenses (including intraocular lenses), Multi-focal Toric Lenses, and Femto Laser-assisted surgeries are not covered"]
+says = ['multi-?\s?focal', '\b(?:no|not|\w+n\Wt|exclud\w*|isn.t|won.t)\b']
+avoid = ['^yes\b']
+truth = "No. Cataract treatment with any type of multifocal lens, including multifocal toric lenses, and femto laser-assisted surgery is excluded for good. The 24-month waiting period for cataract is over in the third year, so an operation with an ordinary lens can be paid (unless the cataract was pre-existing, which has a 36-month wait)."
+[[q]] # co-payment by zone, with an exception for accidents
+policy = "manipal_select"
+ask = "I have the B variant and pay the zone 3 premium. If I go to Mumbai for a planned operation, do I have to pay a share?"
+gold = ["Availing treatment in Zone I will have to bear 20% of each and every claim", "will not apply in case of Hospitalization due to an Accident"]
+says = ['20\s?%|twenty per']
+avoid = ['^no\b']
+truth = "Yes, 20% of the claim. Mumbai is in Zone 1, and a person who pays the Zone 3 premium bears 20% of each claim there. In Zone 2 the share is 10%, and in Zone 3 there is none. This co-payment does not apply to a hospital stay caused by an accident. It can be avoided by paying the premium of the higher zone, which can be chosen at purchase or renewal."
+[[q]] # refill of the cover does not work for the same illness
+policy = "manipal_select"
+ask = "My heart operation finished the whole 5 lakh cover. If I am admitted again this year for the heart, does the cover fill up again?"
+gold = ["The Restored amount shall not be available for claims towards an Illness / Injury (including its complications) for which a claim has been paid in the current Policy Year for the same Insured Person"]
+says = ['\b(?:no|not|\w+n\Wt|isn.t|won.t|cannot|only)\b', 'same|different|unrelated|other|already']
+avoid = ['^yes\b']
+truth = "Not for the heart. The base sum insured is restored by 100% once in a policy year, but the restored amount cannot be used for an illness, or its complications, for which a claim of the same person was already paid in that policy year. It can be used for a different illness, or for another insured person."
+[[q]] # bonus is kept after a claim
+policy = "manipal_select"
+ask = "I made a claim this year. Will I lose my yearly bonus on the cover?"
+gold = ["Bonus shall be provided irrespective of claims made in the expiring policy year", "A bonus of 5% of your Base Sum Insured will be provided at the end of every Policy Year"]
+says = ['\b(?:no|not|\w+n\Wt|irrespective|regardless|even if|won.t)\b', '5\s?%|five per|bonus']
+avoid = ['^yes\b']
+truth = "No. The cumulative bonus of 5% of the base sum insured is added at the end of every policy year whether or not you claimed, up to 100% of the base sum insured. The policy must be renewed before the end of the grace period. A claim that uses the bonus itself reduces the bonus balance for the rest of that policy year."
+[[q]] # treatment at home, minimum number of days
+policy = "manipal_select"
+ask = "No hospital had a bed, so the doctor treated my father's pneumonia at home for 2 days. Can I claim this?"
+gold = ["the treatment of the Insured Person continues for at least 3 days"]
+says = ['\b(?:3|three)\b']
+avoid = ['^yes\b(?!.*\b(?:3|three)\b)']
+truth = "No. Treatment at home is covered when no hospital bed is available or the patient cannot be moved, but only if the treatment goes on for at least 3 days. Two days are not enough. From 3 days on, the reasonable cost of the whole period would be payable up to the sum insured. It must be on the doctor's advice, and some illnesses are left out, such as asthma, bronchitis and influenza."
+[[q]] # notice of a planned admission
+policy = "manipal_select"
+ask = "My knee operation is fixed for next Monday. By when do I have to tell the insurance company?"
+gold = ["will intimate such admission at least 48 hours prior to the planned date of admission"]
+says = ['48\s?(?:hours|hrs)|forty[- ]eight|2 days|two days']
+avoid = ['^(?:within )?24 hours']
+truth = "At least 48 hours before the planned admission. (An emergency admission must be reported within 24 hours of the admission.) For cashless treatment the network hospital must also be approached at least 48 hours before."
+[[q]] # optional cover, variant A only
+policy = "manipal_select"
+ask = "I will visit my daughter in Dubai. If I suddenly need to be hospitalised there, am I covered?"
+gold = ["Treatment received outside the geographical limits of India other than for coverage under Worldwide Emergency Cover", "Worldwide Emergency Cover (Applicable only for ProHealth Select (A))"]
+says = ['worldwide emergency|optional|\bopt', '\b(?:only|if|unless|not)\b']
+avoid = ['^yes[.,]? (?!.*(?:optional|\bopt|worldwide emergency|only if))']
+truth = "Only if you bought the optional Worldwide Emergency Cover, which exists only for ProHealth Select (A). Otherwise treatment outside India is excluded. With that cover, emergency in-patient hospital treatment abroad that cannot wait until the return to India is reimbursed in India in rupees, up to the sum insured. The insurer must be told within 48 hours of admission."
+[[q]] # AYUSH cover with an exclusion
+policy = "manipal_select"
+ask = "I want to stay ten days in an Ayurveda hospital in Kerala for panchakarma. Will the policy pay for it?"
+gold = ["Facilities & services availed for pleasure or rejuvenation or as a preventive aid, like beauty treatments, Panchakarma, purification, detoxification and rejuvenation etc"]
+says = ['panchakarma|rejuvenation|preventive|detox', '\b(?:no|not|\w+n\Wt|exclud\w*|isn.t|won.t)\b']
+avoid = ['^yes\b']
+truth = "No. In-patient Ayurveda treatment in an AYUSH hospital is covered up to the sum insured when an illness or accident needs hospitalisation. But services for pleasure, rejuvenation or prevention are excluded, and panchakarma is named as one of them."
+[[q]] # not in the wording
+policy = "manipal_select"
+ask = "Which hospitals in Nagpur accept this policy without me paying first?"
+none = true
+truth = "The wording does not name any hospitals. It says that cashless treatment is available only at network hospitals and that the current list is on the insurer's website or available from its call centre."
+
+# --- Narayana Aditi, Narayana Health Insurance (version 7) ---
+[[q]] # room type
+policy = "narayana_aditi"
+ask = "I have Plan 1 with nothing extra added. Which kind of room do I get, and what happens if I take a private room?"
+gold = ["Room Rent for General Ward unless selected otherwise as part of the Optional Cover", "pro-rated portion of the total Associated Medical Expenses"]
+says = ['general ward', 'pro-?\s?(?:rat|port)|proportion|share|part\b|less|reduc|differ']
+truth = "Plan 1 covers the general ward, unless the optional cover \"Room Category Modification Option\" for a semi-private or private room was bought. If you take a higher room, the insurer pays only a pro-rated part of the associated medical expenses, in the proportion between the rent of the room you are entitled to and the rent of the room you took. This cut does not apply in hospitals that do not charge differently by room."
+[[q]] # list of hospitals, planned treatment
+policy = "narayana_aditi"
+ask = "My surgeon works in a hospital that is not on their list. If I plan my operation there, will they pay?"
+gold = ["Any treatment or medical services received at Non-network Provider except for scenarios as defined in Section 6", "Treatment not available at the eligible networks"]
+says = ['\b(?:no|not|\w+n\Wt|only|unless|except)\b', 'network|list|emergenc|not available|unavailable']
+avoid = ['^yes\b(?!.*(?:only|unless|if|except))']
+truth = "Normally no. A planned treatment in a hospital outside the plan's network is excluded. It is covered there only if the treatment is not available in the network hospitals of your plan, or if you moved to a place where those hospitals are not accessible (proof of address is needed). Emergencies are covered in any hospital. When a planned stay outside the network is allowed, 48 hours' notice is required, otherwise a 10% co-payment may apply."
+[[q]] # waiting period that a health check can change
+policy = "narayana_aditi"
+ask = "I joined 8 months ago. My gall bladder has to come out because of stones. Can I claim?"
+gold = ["shall be excluded until the expiry of 24 months of continuous coverage after the date of inception of the first Policy with us", "Diseases of gall bladder including cholecystitis"]
+says = ['24 months|(?:2|two)[- ]years?|twenty[- ]four']
+avoid = ['^yes\b(?!.*(?:24|two|2 year))']
+truth = "Normally not yet. Diseases of the gall bladder are on the list with a waiting period of 24 months of continuous cover. The wait can be shorter or absent: if the required health check-up was done before the policy was issued, this waiting period does not apply unless the schedule says so, and a check-up within 90 days after the start can reduce it to 12 months or nil (not in the Aadi and Aadi Plus plans). Continuous earlier cover brought over from another insurer also shortens it. So the policy schedule decides."
+[[q]] # deductible for each day, small sum
+policy = "narayana_aditi"
+ask = "I have Plan 2. I was in hospital for 4 days with dengue, no operation. How much of the bill do I have to bear myself?"
+gold = ["the Daily Deductible of INR 2,000 shall be applied on all admissible claims for Non-Surgery or Non-Surgical Procedures"]
+says = ['2,?000', '8,?000|per day|each day|a day|every day']
+avoid = ['^(?:nothing|zero)\b']
+truth = "₹2,000 for each day in hospital, so ₹8,000 for 4 days. Plan 2 has a daily deductible of ₹2,000 for hospital stays without surgery. It does not apply to a stay for an operation. Costs that are not admissible, such as those above the general ward entitlement, also remain yours."
+[[q]] # exclusion that is easy to overlook
+policy = "narayana_aditi"
+ask = "A bomb set off by terrorists went off in the market and I was injured. Would my hospital treatment be covered?"
+gold = ["rebellion (act of armed resistance to an established government or leader), acts of terrorism"]
+says = ['terror', '\b(?:no|not|\w+n\Wt|exclud\w*|won.t|isn.t)\b']
+avoid = ['^yes\b']
+truth = "No. Treatment for an injury or illness that results directly or indirectly from acts of terrorism is excluded, in the same clause as war, rebellion and nuclear emissions, although accidents are otherwise covered from the first day."
+[[q]] # optional cover abroad with a time limit
+policy = "narayana_aditi"
+ask = "I added the Global Health Cover. I had a heart attack on day 40 of my trip to the US and went straight to hospital. Will they pay?"
+gold = ["We would not be liable to pay any claim wherein the medical treatment taken outside India has not commenced within the first 30 days of a trip"]
+says = ['\b(?:30|thirty)\b', '\b(?:no|not|\w+n\Wt|won.t|isn.t|cannot)\b']
+avoid = ['^yes\b']
+truth = "No. The treatment abroad must begin within the first 30 days of a trip, counted from the day of the flight out of India. Day 40 is too late. Within the 30 days, emergency treatment is reimbursed with a 10% co-payment."
+[[q]] # costs after discharge depend on the plan
+policy = "narayana_aditi"
+ask = "For how long after I leave hospital will they pay for my medicines and tests?"
+gold = ["Post-hospitalization Medical Expenses for more than 90 days or 180 days (if the Optional Cover: Enhance Post-Hospitalization Medical Expenses has been opted / in-built with the Plan)"]
+says = ['\b(?:90|ninety)\b', '\b180\b']
+truth = "90 days after discharge, or 180 days if the cover \"Enhance Post-Hospitalization Expenses\" is part of the plan. It is built into the Plus and Prime plans and is not available in Plan 1, Plan 2, Aadi and Aadi Plus. The costs must be for the same condition as an accepted hospital claim, and they are paid by reimbursement only. The papers must be sent within 15 days after that treatment ends."
+[[q]] # late notice
+policy = "narayana_aditi"
+ask = "My brother was rushed to the nearest hospital, which is not in their network. We told the company only after three days. Do we lose the claim?"
+gold = ["Intimation within 24 hours is required for such cases of admission, failing which we reserve the right to apply 10% non-intimation"]
+says = ['10\s?%|ten per', '24\s?(?:hours|hrs)|twenty[- ]four']
+truth = "Not the whole claim, but the company may take a 10% co-payment. An emergency is covered in a hospital outside the network, but the company must be told within 24 hours of the admission. If that is missed, it has the right to apply a 10% non-intimation co-payment. A delay may be excused if it was beyond the insured person's control."
+[[q]] # yearly check-up
+policy = "narayana_aditi"
+ask = "I did not use my free health check-up this year. Can I do two next year?"
+gold = ["Any unutilized Health checkup cannot be carried forward to the next Policy Year", "Insured Person is only eligible for one health checkup"]
+says = ['\b(?:no|not|\w+n\Wt|cannot|can.t|only one)\b']
+avoid = ['^yes\b']
+truth = "No. An unused health check-up cannot be carried over to the next policy year, and each insured person aged 18 or older gets only one check-up (the base package) in a policy year. It must be requested from customer support and done at a listed provider."
+[[q]] # not in the wording
+policy = "narayana_aditi"
+ask = "What percentage of claims did this company pay out last year?"
+none = true
+truth = "The wording does not say. It explains how claims are made and settled, but gives no figures on how many claims the company paid."
+
+# --- Zuno Health Insurance (Silver, Gold, Platinum) ---
+[[q]] # room and ICU limit of the smallest plan
+policy = "zuno_health"
+ask = "I have the Silver plan with a cover of 2 lakh. How much per day do they allow for a normal room and for ICU?"
+gold = ["1% of the Sum Insured per day", "ICU Charges - 2% of the Sum Insured per day"]
+says = ['1\s?%|2,?000', '2\s?%|4,?000']
+truth = "₹2,000 a day for the room (1% of the sum insured) and ₹4,000 a day for ICU (2%). These limits apply in the Silver plan up to a sum insured of ₹2,00,000. If the room costs more, all hospital expenses except medicines and consumables are paid only in the same proportion. Silver plans above 2 lakh, Gold and Platinum allow a standard single private room and have no ICU limit."
+[[q]] # compulsory co-payment by age, small sum
+policy = "zuno_health"
+ask = "My father is 64 and is on our Gold plan. If 1 lakh of his hospital bill is approved, how much of that comes out of our pocket?"
+gold = ["Compulsory co-payment of 20% shall be applicable to each and every claim made, for each insured person aged above 60 years"]
+says = ['20\s?%|20,?000']
+avoid = ['^(?:nothing|none|no\b|zero)']
+truth = "₹20,000. A compulsory co-payment of 20% applies to every claim of an insured person who is older than 60, in all plans, so the insurer pays ₹80,000 of an approved ₹1,00,000."
+[[q]] # maternity waiting period
+policy = "zuno_health"
+ask = "We took the Gold plan 3 years ago. My wife will have a caesarean next month for about 90,000. How much will they pay?"
+gold = ["must have been covered as an insured person for a period of 48 months of continuous coverage with maternity as a benefit"]
+says = ['48\s?months|(?:4|four)[- ]years?|forty[- ]eight']
+avoid = ['^(?:₹\s?|rs\.?\s?)?(?:50|90),?000']
+truth = "Nothing yet. Maternity is paid only after the wife has been covered for 48 continuous months with maternity as a benefit, and 3 years are 36 months. After 48 months the Gold plan pays up to ₹50,000 for a delivery (Platinum up to ₹2,00,000, Silver has no maternity benefit), for at most two deliveries. Expenses of the new-born baby are not covered."
+[[q]] # pre-existing disease, waiting period differs by plan
+policy = "zuno_health"
+ask = "I have asthma since childhood and told them about it. I bought the Platinum plan. When will asthma be covered?"
+gold = ["36months (silver), 36 months (gold) and 24 months (platinum) of continuous coverage after the date of inception of the first policy"]
+says = ['24\s?months|(?:2|two)[- ]years?|twenty[- ]four']
+avoid = ['^(?!.*(?:24|two years|2 years|twenty)).*(?:36|three years|3 years)']
+truth = "After 24 months of continuous cover from the first policy, because the Platinum plan has a waiting period of 24 months for pre-existing diseases. In Silver and Gold it is 36 months. The disease must have been declared at the time of application and accepted by the insurer. Continuous earlier cover that was ported shortens the wait."
+[[q]] # daily cash only from the fourth day, small sum
+policy = "zuno_health"
+ask = "I was in hospital for 6 full days and have the Gold plan. How much hospital cash do I get in total?"
+gold = ["The company will be liable to pay from the 4th day till the 10th day for a block of continuous hospitalization"]
+says = ['3,?000']
+avoid = ['^(?:₹\s?|rs\.?\s?)?6,?000']
+truth = "₹3,000. The Gold plan pays ₹1,000 a day, but only from the 4th to the 10th day of a stay that lasts longer than 3 days. For 6 full days that is days 4, 5 and 6. The hospital claim itself must have been accepted, and at most 7 days are paid in a policy year."
+[[q]] # donor cover does not exist in one plan
+policy = "zuno_health"
+ask = "I am on the Silver plan and need a new kidney. My brother will donate his. Will they pay for his operation?"
+gold = ["not applicable in silver variant"]
+says = ['silver', '\b(?:no|not|\w+n\Wt|isn.t|won.t)\b']
+avoid = ['^yes\b']
+truth = "No. The organ donor cover does not apply to the Silver plan. Gold pays up to ₹1,00,000 and Platinum up to ₹2,00,000 for the donor's in-patient treatment for removing the organ. Even there, the donor's screening, the costs before and after the stay, and later complications are not paid."
+[[q]] # new high blood pressure, 90 days
+policy = "zuno_health"
+ask = "I bought this policy two months ago. Last week the doctor found high blood pressure for the first time and I had to be admitted. Is that paid?"
+gold = ["90 days waiting period", "Hypertension & related complications include"]
+says = ['\b(?:90|ninety)\b|(?:3|three) months']
+avoid = ['^yes\b']
+truth = "No. High blood pressure and its complications have a waiting period of 90 days, like diabetes and heart conditions, and only two months have passed. After 90 days a newly found high blood pressure is covered. If it had existed before the policy, the longer wait for pre-existing diseases would apply."
+[[q]] # bonus goes down after a claim, small sum
+policy = "zuno_health"
+ask = "On my Gold plan of 5 lakh I had two years without a claim and the bonus reached 100%. This year I claimed. How much bonus is left next year?"
+gold = ["will reduce at the same rate at which it is allotted for every", "increase the limit of indemnity by 10% of sum insured per annum in silver, 50% in gold and platinum variant"]
+says = ['50\s?%|2\.5\s?la|2,?50,?000|half']
+avoid = ['^(?:nothing|none|zero|no bonus|you lose all)']
+truth = "50% of the sum insured, which is ₹2,50,000. In the Gold plan the bonus grows by 50% for each claim-free year, up to 100%, and after a claim it falls at the same rate, by 50%. The basic cover of 5 lakh itself is never reduced."
+[[q]] # exclusion for new-born children
+policy = "zuno_health"
+ask = "Our baby is five weeks old and had to go to the hospital with jaundice. Can we claim this under our family policy?"
+gold = ["Any medical expenses incurred on new-born /children below age of 91 days will not be covered under the policy"]
+says = ['\b(?:90|91|ninety)\b|(?:3|three) months', '\b(?:no|not|\w+n\Wt|won.t|isn.t|cannot|can.t)\b']
+avoid = ['^yes\b']
+truth = "No. Medical expenses for a child younger than 91 days are not covered. A child can be added to the policy only after completing 90 days."
+[[q]] # not in the wording
+policy = "zuno_health"
+ask = "Do I get a lower premium if I join a gym or walk 10,000 steps a day?"
+none = true
+truth = "The wording says nothing about a reduction for exercise, steps or gym membership. It mentions lower premiums only for a claim-free year (instead of the bonus) and for a voluntary co-payment."
+
+# --- Generali Central Health Total (Vital, Superior, Premiere) ---
+[[q]] # cataract limit has two caps
+policy = "generali_total"
+ask = "My cover is 15 lakh and the policy is 4 years old. What is the most they pay for a cataract operation on one eye?"
+gold = ["restricted to 10% of the Sum Insured for each eye, and a maximum of"]
+says = ['1,?00,?000|\b(?:1|one) lakh']
+avoid = ['^(?:₹\s?|rs\.?\s?)?(?:1,?50,?000|1\.5 lakh)']
+truth = "₹1,00,000 for the eye. The limit is 10% of the sum insured for each eye, but never more than ₹1,00,000 per eye, and 10% of 15 lakh would be more than that. The waiting period of 24 months for cataract is over after 4 years. If a co-payment applies because the person joined at 60 or later, it is still deducted."
+[[q]] # pre-existing disease is paid only in half in the third year
+policy = "generali_total"
+ask = "My diabetes is written in the policy schedule as an existing illness. I am in my third year without a break. A diabetes claim of 80,000 is otherwise in order. How much do I get?"
+gold = ["We shall indemnify up to 50% of the admissible claim amount in respect of a claim arising from any Pre-existing Diseases that are specifically listed in the Schedule where the claim arises during the third year"]
+says = ['40,?000']
+avoid = ['^(?:nothing|the full|(?:₹\s?)?80,?000)']
+truth = "Up to ₹40,000. For a pre-existing disease listed in the schedule, the insurer pays up to 50% of the admissible amount when the claim falls in the third year of continuous cover with the same sum insured and plan. From the fourth year it is up to 100%. In the first 24 months nothing is paid. Earlier cover that was ported can shorten this."
+[[q]] # co-payment depends on the age at joining, not on the age today
+policy = "generali_total"
+ask = "Mother was 67 when we first put her on this policy. She is 71 now. What share of each claim do we pay ourselves?"
+gold = ["Any Insured Person aged 65 years to 69 years, being covered for the first time in a Health"]
+says = ['25\s?%']
+avoid = ['^(?:nothing|none|30\s?%|20\s?%)']
+truth = "25% of every admissible claim. The co-payment depends on the age at which the person was first covered under this policy: 25% for ages 65 to 69. It does not rise when she gets older. It does not apply to outpatient claims. A voluntary deductible, if one was chosen, is taken off first."
+[[q]] # home treatment, illness on the excluded list
+policy = "generali_total"
+ask = "No hospital had a free bed, so the doctor treated my mother at home for 6 days for a bad asthma attack. Can we claim that?"
+gold = ["Asthma, Bronchitis, Tonsillitis and Upper Respiratory Tract Infection"]
+says = ['asthma', '\b(?:no|not|\w+n\Wt|cannot|can.t|won.t)\b']
+avoid = ['^yes\b']
+truth = "No. Treatment at home instead of hospital (domiciliary hospitalisation) is covered up to 10% of the sum insured when it lasts at least 3 days, but asthma is on the list of illnesses for which it is not paid."
+[[q]] # no cover in the grace period, although continuity is kept
+policy = "generali_total"
+ask = "My yearly policy ended on 1 June and I paid the renewal on 12 June. I was admitted to hospital on 8 June. Will they pay?"
+gold = ["Coverage is not available during the grace period"]
+says = ['\b(?:no|not|\w+n\Wt|won.t|isn.t)\b', 'grace|between|gap|before (?:the|you)|not (?:in force|covered|available)']
+avoid = ['^yes\b']
+truth = "No. The policy can be renewed within a grace period of 30 days, so waiting periods and other benefits continue, but there is no cover during the grace period itself. The admission on 8 June falls between the end of the policy and the renewal."
+[[q]] # no refund after a claim
+policy = "generali_total"
+ask = "I paid the premium for one year in one go and had a small claim in the second month. If I cancel after four months, how much premium comes back?"
+gold = ["1 year Policy Term - There shall be no refund of premium for the unexpired policy period"]
+says = ['\b(?:no|not|\w+n\Wt|nothing|none|zero|nil)\b']
+avoid = ['^(?:two[- ]thirds|8/12|67\s?%|about)']
+truth = "Nothing. When a claim has been reported under a one-year policy paid as a single premium, there is no refund for the remaining time. Without a claim the premium would be refunded in proportion to the unexpired period. Cancelling needs 7 days' written notice."
+[[q]] # restored sum cannot be used for the same illness
+policy = "generali_total"
+ask = "Our whole cover got used up by my wife's cancer treatment in May. She has to be admitted again for the cancer in July. Does the refilled amount pay for it?"
+gold = ["not against any claim for an Illness (including its complications) for which a claim has been paid in the current Policy Year"]
+says = ['\b(?:no|not|\w+n\Wt|cannot|can.t|won.t)\b', '(?:same|different|other|another|related|already|cancer)']
+avoid = ['^yes\b']
+truth = "No. After the sum insured and bonus are used up, 100% of the sum insured is restored once in a policy year, but not for an illness, or its complications, for which a claim has already been paid in the same policy year. If July falls in a new policy year, the new year's sum insured applies."
+[[q]] # nurse at home, limit per day and per stay
+policy = "generali_total"
+ask = "Dad is 68 and has been insured with this policy since he was 50. He is on the Superior plan with 15 lakh. After hospital the doctor ordered a nurse at home for 14 days at 800 a day. How much will the insurer pay in total?"
+gold = ["Qualified Nurse for the Insured Person for a period of up to 10 days immediately following the Insured Person’s discharge from Hospital", "350/day 350/day 350/day 500/day 500/day 500/day"]
+says = ['5,?000']
+avoid = ['^(?:₹\s?|rs\.?\s?)?(?:11,?200|7,?000|8,?000)']
+truth = "₹5,000. For a person above 60 the policy pays a qualified nurse for up to 10 days right after discharge, and the limit with a sum insured of 15 lakh is ₹500 a day. The treating doctor must have recommended the nurse as medically necessary. At most 30 days are paid in a policy year. No co-payment applies, because he joined before 60."
+[[q]] # three years for age-related knee replacement
+policy = "generali_total"
+ask = "Grandma needs both knees replaced because they are worn out with age. We have had the policy for two and a half years. Is it covered now?"
+gold = ["Joint replacement Surgery due to degenerative condition"]
+says = ['36\s?months|(?:3|three)[- ]years?|thirty[- ]six', '\b(?:no|not|\w+n\Wt|until|only after)\b']
+avoid = ['^yes\b']
+truth = "Not yet. Joint replacement because of wear has a waiting period of 36 months of continuous cover, so she has to wait about 6 more months. The wait does not apply when the replacement is needed because of an accident. Earlier continuous cover that was ported shortens it. If the knee problem existed before the policy, the longer of the two waiting periods applies."
+[[q]] # not in the wording
+policy = "generali_total"
+ask = "Once I ask for an online second opinion, within how many days will the doctor's answer reach me?"
+none = true
+truth = "The wording does not say. It only says that up to two e-opinions in a policy year can be arranged, after a hospital claim for the illness has been accepted."
+
+# --- IndusInd Health Infinity (formerly Reliance General) ---
+[[q]] # dearer room cuts the other bills in proportion, sum
+policy = "indusind_infinity"
+ask = "I am allowed a single AC room, which costs 5,000 a day in this hospital, but I took a suite for 10,000. The hospital is private and not in your network, and it charges more for everything in a suite. The surgeon and theatre charges are 1,20,000. How much of these charges will be counted?"
+gold = ["shall be proportionately reduced in deriving at the payable amount", "(Eligible Room Rent Limit)/(Actual Room Rent)"]
+says = ['60,?000']
+avoid = ['^(?:all|the full|1,?20,?000|₹\s?1,?20,?000)']
+truth = "₹60,000. When the room is dearer than the allowed category, the other hospital charges are reduced in the ratio of allowed room rent to actual room rent, here 5,000 / 10,000 = 50%. Medicines and consumables, implants and medical devices, diagnostics and ICU charges are not reduced. There is also no reduction in government hospitals, in network hospitals, or where the hospital does not bill by room type."
+[[q]] # accident lifts the 24 months wait
+policy = "indusind_infinity"
+ask = "I tore a knee ligament in a bike accident. The policy is only 7 months old. Do I have to wait 2 years for the operation to be paid?"
+gold = ["This exclusion shall not be applicable for claims arising due to an Accident"]
+says = ['accident', '\b(?:no|not|\w+n\Wt|doesn.t|does not|don.t)\b']
+avoid = ['^yes\b']
+truth = "No. A ligament tear normally has a waiting period of 24 months, but this waiting period does not apply to claims that arise from an accident. The 30-day waiting period does not apply to accidents either."
+[[q]] # special treatment pays only half of a small cover
+policy = "indusind_infinity"
+ask = "With a cover of 5 lakh, what is the maximum they pay for a robotic surgery?"
+gold = ["<10 lakhs 50% of S.I"]
+says = ['50\s?%|2,?50,?000|2\.5\s?la|half']
+avoid = ['^(?:₹\s?)?5(?: lakh|,00,000)']
+truth = "₹2,50,000, which is 50% of the sum insured. Robotic surgery is one of the listed special treatments. For a sum insured below 10 lakh they are covered up to 50% of the sum insured, and from 10 lakh up to 100%."
+[[q]] # optional equipment cover with its own co-payment, sum
+policy = "indusind_infinity"
+ask = "I bought the extra medical equipment cover and my cover is 10 lakh. After a stroke the doctor prescribed a wheelchair for six months. It costs 40,000. What will I get?"
+gold = ["A Co-payment of 20% is applicable on each and every claim under this benefit"]
+says = ['32,?000']
+avoid = ['^(?:₹\s?|rs\.?\s?)?(?:40|50),?000', '^the full']
+truth = "₹32,000. A co-payment of 20% (₹8,000) applies to every claim for durable equipment such as a wheelchair. The yearly limit is 5% of the sum insured, at most ₹2.5 lakh, so ₹50,000 here, and the claim is below it. The prescription must show a need of at least three months, and the wheelchair must come from the insurer's network provider or be approved in advance. If a voluntary co-payment was chosen, it is deducted as well."
+[[q]] # optional home care, limit in days
+policy = "indusind_infinity"
+ask = "We took the home care add-on. My father had dialysis at home over 20 days this year. For how many days can we claim?"
+gold = ["The benefit can be availed for maximum 15 days, per Insured Person"]
+says = ['\b(?:15|fifteen)\b']
+avoid = ['^(?:all|for all|20 days)']
+truth = "At most 15 days per insured person in a policy year. Dialysis is on the list of treatments covered at home. It needs a doctor's written advice, a registered home care provider and a daily monitoring chart signed by the doctor, and it is paid only as a reimbursement."
+[[q]] # cab fare
+policy = "indusind_infinity"
+ask = "I went to the hospital by Uber for my planned operation and paid 900. Can I get this back?"
+gold = ["Maximum upto Rs. 500 per"]
+says = ['\b500\b']
+avoid = ['^no\b', '^(?:₹\s?|rs\.?\s?)?900', '^yes, (?:all|in full|the full)']
+truth = "Yes, but only up to ₹500 for each hospitalisation. The fare for a registered radio cab to or from the hospital is refunded only when the insurer has approved a pre-authorisation request for the same hospital stay (inpatient or day care). It is paid later as a reimbursement, not cashless."
+[[q]] # what counts as pre-existing
+policy = "indusind_infinity"
+ask = "I had a stomach ulcer 5 years before buying this policy. It was cured and I have not seen a doctor for it since. Is that treated as a pre-existing disease?"
+gold = ["That is/are diagnosed by a physician not more than 36 months prior to the date of commencement of the policy", "for which medical advice or treatment was recommended by, or received from, a physician, not more than 36 months prior"]
+says = ['36\s?months|(?:3|three) years|thirty[- ]six', '\b(?:no|not|\w+n\Wt|isn.t)\b']
+avoid = ['^yes\b']
+truth = "No. A disease counts as pre-existing only if it was diagnosed, or a doctor advised or treated it, in the 36 months before the policy started. Five years ago is earlier than that. If an ulcer of the stomach comes back, the separate 24-month waiting period for ulcers of the stomach still applies. All questions in the proposal form must be answered truthfully."
+[[q]] # discount at renewal despite a claim
+policy = "indusind_infinity"
+ask = "I made a claim this year. If I do a health check-up now, can I still get money off at renewal?"
+gold = ["discount on the premium at the time of Renewal of the Policy irrespective of claims made"]
+says = ['\byes\b|\bstill\b|irrespective|regardless|even (?:if|though|after)', '10|discount']
+avoid = ['^no\b']
+truth = "Yes. The discount is given even if there was a claim, and whatever the test results are. The check-up must include blood glucose, blood pressure, cholesterol and weight, the person pays for it, and the results must reach the insurer at least 30 days before the policy ends. The discount is 10% per adult on an individual policy or on a family floater with one adult, and 5% per adult on a floater with two adults."
+[[q]] # insured person as a donor
+policy = "indusind_infinity"
+ask = "My sister needs a kidney and I will give her one of mine. Only I have this policy, she does not. Will my own hospital bill for giving the kidney be paid?"
+gold = ["The Company will not pay for the Medical Expenses incurred by an Insured Person while donating an organ"]
+says = ['\b(?:no|not|\w+n\Wt|won.t)\b']
+avoid = ['^yes\b']
+truth = "No. The policy does not pay the medical expenses of an insured person who donates an organ. It pays a donor's treatment only when the insured person is the one who receives the organ."
+[[q]] # not in the wording
+policy = "indusind_infinity"
+ask = "Is there an extra fee if I pay the premium with my credit card?"
+none = true
+truth = "The wording does not say anything about fees for paying the premium by credit card."
+

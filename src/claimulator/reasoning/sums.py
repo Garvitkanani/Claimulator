@@ -1,0 +1,182 @@
+"""Small sums in an answer, worked out again by code.
+
+"2% of my 5 lakh" is ₹10,000, and that figure stands nowhere in the policy. The model often gets it
+right. It is shown only when code reaches the same amount, and the page then shows the sum. A
+percentage counts only for the figure that the policy names beside it: the sum insured, or the bill.
+"""
+
+import re
+from collections.abc import Iterator, Sequence
+
+from claimulator.money import AMOUNT, format_rupees, parse_amount, rupees
+
+_PERCENT = re.compile(r"(\d+(?:\.\d+)?)\s*(?:%|per\s?cent)", re.IGNORECASE)
+_CAPPED = re.compile(  # "1% of the Sum Insured, subject to a maximum of Rs. 15,000"
+    r"(\d+(?:\.\d+)?)\s*(?:%|per\s?cent)[^%₹\d]{0,60}?\bsum\s+insured\b[^%₹\d]{0,60}?"
+    r"\b(?:max\w*|exceed\w*|up\s?to|cap\w*|subject to|or)\b[^%₹\d]{0,30}(₹?\s*\d[\d,]*(?:\s*(?:lakhs?|lacs?))?)",
+    re.IGNORECASE,
+)
+_COVER = re.compile(r"\bsum\s+insured\b|\bSI\b", re.IGNORECASE)
+_BILL = re.compile(r"\b(?:claims?|bills?|admissible|expenses|charges)\b", re.IGNORECASE)
+_GROWS = re.compile(r"\b(?:bonus|increase\w*|additional)\b", re.IGNORECASE)
+_PER_DAY = re.compile(r"\b(?:per|a|each)\s+day\b|\bdaily\b", re.IGNORECASE)
+_DAYS = re.compile(r"\b(\d{1,3}) (?:full )?(?:days|nights)\b", re.IGNORECASE)
+_HIGHER = re.compile(r"\b(?:higher|greater)\b", re.IGNORECASE)
+_HIGHER_OF = re.compile(
+    r"\b(?:higher|greater) of\b|\bwhichever is (?:higher|greater)\b", re.IGNORECASE
+)
+_YEARS = ["two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"]
+
+
+def worked_out(
+    text: str, missing: set[str], question: str, quotes: Sequence[str], sum_insured: int | None
+) -> dict[str, str]:
+    """For each missing number of the text that code can reach as well: the sum in words."""
+    sums: dict[int, str] = {}
+    unsure = (
+        set() if _HIGHER_OF.search(text) else _unsure(quotes)
+    )  # "the higher of ₹10,000 and ..."
+    for quote in quotes:
+        for amount, line in _possible(question, quote, unsure, sum_insured):
+            sums.setdefault(amount, line)
+    found: dict[str, str] = {}
+    unproven: set[str] = set()
+    for match in AMOUNT.finditer(text):
+        number = match["number"].replace(",", "")
+        if line := sums.get(parse_amount(match[0]) or 0):
+            found[number] = line
+        else:  # "2 lakh" may be right while "2 days" in the same text is not
+            unproven.add(number)
+    return {number: found[number] for number in missing & found.keys() - unproven}
+
+
+def too_high(text: str, quotes: Sequence[str], sum_insured: int | None) -> str:
+    """Why the text gives too much: it names the cap of "1%, at most ₹15,000", but 1% is less."""
+    told = _amounts(text)
+    if not told:
+        return ""
+    if not sum_insured:
+        return _half_a_limit(text, told, quotes)
+    # "1%, at most ₹15,000" states the rule. A cap named twice is also given as the result.
+    rule = set(_PERCENT.findall(text))
+    unsure = _unsure(quotes)
+    for quote in quotes:
+        for match in _CAPPED.finditer(quote):
+            percent, cap = match[1], parse_amount(match[2]) or 0
+            share = round(sum_insured * float(percent) / 100)
+            skip = unsure if told.count(cap) > 1 else unsure | rule
+            if percent not in skip and share < cap and cap in told and share not in told:
+                return (
+                    f"{percent}% of {format_rupees(sum_insured)} is {format_rupees(share)}."
+                    f" That is less than {format_rupees(cap)}, so it is the limit."
+                )
+    return ""
+
+
+_GET = re.compile(r"\byou(?:'ll| will)? (?:get|receive)\b(?! up to)", re.IGNORECASE)
+_CHARGED = re.compile(r"\b(?:charged?|bill|costs?|spent|paid)\b", re.IGNORECASE)
+
+
+def more_than_the_bill(text: str, question: str, sum_insured: int | None) -> str:
+    """ "You will get ₹5 lakh" for a bill of ₹4 lakh: a limit was taken for the payment."""
+    bills = [amount for amount in _amounts(question) if amount != sum_insured]
+    said = _GET.search(text)
+    if (
+        not said
+        or not bills
+        or not _CHARGED.search(question)
+        or _PER_DAY.search(question)
+        or "premium" in question.lower()
+    ):
+        return ""
+    promised = _amounts(text[said.end() : said.end() + 30])[:1]
+    if promised and promised[0] > sum(bills):
+        return f"Nobody gets more than the bill. That was {format_rupees(sum(bills))}."
+    return ""
+
+
+_RULES = re.compile(
+    r";|\band\b(?!\s+(?:is |are )?(?:subject|max|not|limited|up\s?to))", re.IGNORECASE
+)
+_AT_MOST = re.compile(r"\b(?:max|exceed|subject to|whichever is (?:lower|less))", re.IGNORECASE)
+
+
+def _half_a_limit(text: str, told: Sequence[int], quotes: Sequence[str]) -> str:
+    """ "20% of the sum insured, at most ₹50,000" is not "₹50,000" for a person with 1 lakh."""
+    for quote in (part for q in quotes for part in _RULES.split(q)):
+        parts = [percent for percent, base in shares(quote) if base == "cover"]
+        if (
+            parts
+            and _AT_MOST.search(quote)
+            and not _PERCENT.search(text)
+            and set(told) & set(_amounts(quote))
+        ):
+            return f"The limit is also {parts[0]}% of the sum insured. Name both."
+    return ""
+
+
+def shares(quote: str) -> Iterator[tuple[str, str]]:
+    """Each percentage, and what it is a part of: "cover" or "bill". Anything else is left out."""
+    for match in _PERCENT.finditer(quote):
+        after = quote[match.end() : match.end() + 70]
+        cover, bill = _COVER.search(after), _BILL.search(after)
+        if cover and not (bill and bill.start() < cover.start()):
+            yield match[1], "cover"
+        elif bill:
+            yield match[1], "bill"
+        elif _COVER.search(quote[max(0, match.start() - 40) : match.start()]):
+            yield match[1], "cover"  # "We will increase Your Base Sum Insured by 50%"
+
+
+def _unsure(quotes: Sequence[str]) -> set[str]:
+    """ "1% or a single room, whichever is higher": the share is not the limit, in no table row."""
+    return {p for quote in quotes if _HIGHER.search(quote) for p in _PERCENT.findall(quote)}
+
+
+def _possible(
+    question: str, quote: str, unsure: set[str], sum_insured: int | None
+) -> Iterator[tuple[int, str]]:
+    limits = _amounts(quote)
+    bills = [amount for amount in _amounts(question) if amount != sum_insured]
+    for percent, base in shares(quote):
+        for whole in ([sum_insured] if sum_insured else []) if base == "cover" else bills:
+            share = round(whole * float(percent) / 100)
+            if percent in unsure or any(limit < share for limit in limits):
+                continue  # "2%, at most ₹5,000": the share alone would be too much
+            of = f"{percent}% of {format_rupees(whole)} is {format_rupees(share)}"
+            yield share, of
+            if base == "bill":
+                yield whole - share, f"{of}, which leaves {format_rupees(whole - share)}"
+            elif _GROWS.search(quote):
+                yield whole + share, f"{of}, and together that is {format_rupees(whole + share)}"
+    days = set(_DAYS.findall(question))
+    if len(days) == 1 and _PER_DAY.search(quote):
+        for rate in limits:
+            if all(rate <= amount for amount in bills):  # a cheaper room is paid as it is
+                total = rate * int(min(days))
+                yield total, f"{min(days)} × {format_rupees(rate)} is {format_rupees(total)}"
+
+
+def _amounts(text: str) -> list[int]:
+    """Rupee amounts, without counts such as "4 days"."""
+    return [
+        amount
+        for match in AMOUNT.finditer(text)
+        if (amount := parse_amount(match[0]))
+        and (match["sign"] or match["unit"] or amount >= rupees(1000))
+    ]
+
+
+def years_as_months(text: str, missing: set[str], quotes: Sequence[str]) -> set[str]:
+    """ "Two years" in the text, where the policy says "24 months"."""
+    found: set[str] = set()
+    for n, word in enumerate(_YEARS, 2):
+        number = rf"\b(?:{n}|{word})\b"
+        years = re.findall(
+            rf"{number}(?=[\s-]+(?:full\s+|policy\s+)?years?\b)", text, re.IGNORECASE
+        )
+        every = re.findall(number, text, re.IGNORECASE)
+        months = rf"\b{n * 12}\b[^.\d]{{0,20}}\bmonths?\b"
+        if years and len(years) == len(every) and any(re.search(months, q) for q in quotes):
+            found.add(str(n))
+    return found & missing

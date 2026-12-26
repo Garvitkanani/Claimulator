@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Claimulator</title>
+<link rel="stylesheet" href="/static/style.css">
+<link rel="icon" href="data:,">
+</head>
+<body class="blank">
+<a class="skip" href="#message">Skip to the message box</a>
+<header>
+  <p class="name"><svg viewBox="0 0 22 24" aria-hidden="true"><path class="leaf-shape" d="M2.5 1.5h11l6 6v15h-17z"/><path class="swipe" d="M5.5 14.2h11"/><path class="rule" d="M5.5 9.5h6M5.5 18.5h8"/></svg>Claimulator</p>
+  <button type="button" id="new" class="quiet"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v12M4 10h12"/></svg>New chat</button>
+</header>
+
+<main>
+  <section id="hello">
+    <svg class="sheets" viewBox="0 0 210 104" aria-hidden="true">
+      <g class="one"><path class="leaf-shape" d="M22 14h46l14 14v68H22z"/><path class="swipe" d="M30 49h40"/><path class="rule" d="M30 36h26M30 62h44M30 72h36M30 82h42"/></g>
+      <g class="two"><path class="leaf-shape" d="M74 8h46l14 14v68H74z"/><path class="swipe" d="M82 66h32"/><path class="rule" d="M82 30h26M82 42h44M82 53h36M82 79h20M114 79h12"/></g>
+      <g class="three"><path class="leaf-shape" d="M126 14h46l14 14v68h-60z"/><path class="swipe" d="M134 42h42"/><path class="rule" d="M134 31h22M134 55h36M134 65h44M134 82c5-9 8-9 9-3s5 4 9-1"/></g>
+    </svg>
+    <h1 id="headline">Ask your documents <em>anything</em></h1>
+    <p id="lead">Drop in a health policy, a hospital bill, a contract or a letter. A PDF, a scan or a photo. Every answer shows you the line it came from, and nothing leaves this laptop.</p>
+  </section>
+  <div id="thread" role="log" aria-live="polite" aria-label="Chat"></div>
+  <div id="end"></div>
+</main>
+
+<form id="composer">
+  <button type="button" id="down" class="round" aria-label="Go to the end" title="Go to the end" hidden><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v12M5 11l5 5 5-5"/></svg></button>
+  <div class="box">
+    <ul id="tray" aria-label="Documents in this chat"></ul>
+    <div class="line">
+      <button type="button" id="add" class="round" aria-label="Add documents" title="Add documents"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v12M4 10h12"/></svg></button>
+      <label for="message" class="sr">Your message</label>
+      <textarea id="message" rows="1" maxlength="4000" placeholder="Ask, or drop a file here"></textarea>
+      <button id="send" class="round go" aria-label="Send" title="Send"><svg viewBox="0 0 20 20" aria-hidden="true"><path class="arrow" d="M10 16V4M5 9l5-5 5 5"/><rect class="stop" x="6" y="6" width="8" height="8" rx="1.5"/></svg></button>
+    </div>
+  </div>
+  <div id="starters" role="group" aria-label="Ideas to start with"></div>
+  <p class="small">Answers can be wrong. Press a page mark to see the line it rests on.</p>
+</form>
+
+<input type="file" id="files" multiple hidden accept=".pdf,image/png,image/jpeg,image/webp,image/tiff,image/bmp">
+<div id="peek" popover="auto" role="dialog" aria-label="Source"></div>
+<div id="menu" popover="auto" role="dialog" aria-label="Documents"></div>
+<dialog id="page" aria-label="Page of the document"></dialog>
+<div id="drop" hidden><p>Drop to add</p></div>
+<script type="module" src="/static/app.js"></script>
+</body>
+</html>

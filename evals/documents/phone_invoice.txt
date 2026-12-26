@@ -1,0 +1,16 @@
+BLUEWAVE TELECOM
+Tax Invoice
+Invoice No: BW-77120934   Invoice date: 05/09/2025   Due date: 20/09/2025
+Customer: Rohit Deshmukh   Mobile: 98xxxxxx21   Plan: Family 999
+Billing period: 04/08/2025 to 03/09/2025
+Item   Amount (Rs.)
+Monthly rental, Family 999   999.00
+Extra data 6 GB   150.00
+International calls 12 minutes   96.00
+Subscription SportsNow   149.00
+Total before tax   1,394.00
+CGST 9%   125.46
+SGST 9%   125.46
+Total amount due   1,644.92
+A late fee of Rs. 100 applies after the due date.
+To cancel a subscription, send STOP to 1909 at least 3 days before the next billing period.

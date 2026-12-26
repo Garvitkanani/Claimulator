@@ -1,0 +1,35 @@
+# Local state: models, runtime binaries, policy files, databases, reports.
+# Several gigabytes, and may contain private documents. Never commit.
+/var/
+
+# Secrets and local settings
+.env
+.env.*
+!.env.example
+
+# Private documents must never enter history, wherever they are dropped.
+*.pdf
+*.gguf
+*.onnx
+*.db
+*.db-wal
+*.db-shm
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+.hypothesis/
+.coverage
+htmlcov/
+dist/
+build/
+*.egg-info/
+
+# Editors and operating system
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store

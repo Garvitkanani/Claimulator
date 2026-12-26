@@ -1,0 +1,58 @@
+# Pinned downloads: runtime binaries and model weights.
+#
+# Groups: vulkan (graphics runtime), llm, llm-small, retrieval.
+# To upgrade an asset, change url, size and sha256 together, then rerun every eval.
+
+[[asset]]
+name = "llama.cpp runtime (Vulkan)"
+group = "vulkan"
+url = "https://github.com/ggml-org/llama.cpp/releases/download/b13368/llama-b13368-bin-win-vulkan-x64.zip"
+path = "runtime/vulkan/llama.zip"
+size = 30696248
+sha256 = "77549767d85ad0fa04d8c5823394baad7b24ee032e2f444b065c65d51e125a07"
+licence = "MIT"
+
+[[asset]]
+name = "Qwen3.5-4B Q4_K_M"
+group = "llm"
+url = "https://huggingface.co/unsloth/Qwen3.5-4B-GGUF/resolve/e87f176479d0855a907a41277aca2f8ee7a09523/Qwen3.5-4B-Q4_K_M.gguf"
+path = "models/Qwen3.5-4B-Q4_K_M.gguf"
+size = 2740937888
+sha256 = "00fe7986ff5f6b463e62455821146049db6f9313603938a70800d1fb69ef11a4"
+licence = "Apache-2.0"
+
+[[asset]]
+name = "Qwen3.5-2B Q4_K_M"
+group = "llm-small"
+url = "https://huggingface.co/unsloth/Qwen3.5-2B-GGUF/resolve/f6d5376be1edb4d416d56da11e5397a961aca8ae/Qwen3.5-2B-Q4_K_M.gguf"
+path = "models/Qwen3.5-2B-Q4_K_M.gguf"
+size = 1280835840
+sha256 = "aaf42c8b7c3cab2bf3d69c355048d4a0ee9973d48f16c731c0520ee914699223"
+licence = "Apache-2.0"
+
+[[asset]]
+name = "Granite embedding small English"
+group = "retrieval"
+url = "https://huggingface.co/onnx-community/granite-embedding-small-english-r2-ONNX/resolve/1dc7835ba0cb9c76a3618d0bf0c427c97671b3c8/onnx/model_quantized.onnx"
+path = "models/granite-embed-small/model_quantized.onnx"
+size = 598902
+sha256 = "a3fad524afc3f060216a8ddbb1ac89c9b6498fba8995b5718bde879076a2e9ba"
+licence = "Apache-2.0"
+
+[[asset]]
+name = "Granite embedding weights"
+group = "retrieval"
+url = "https://huggingface.co/onnx-community/granite-embedding-small-english-r2-ONNX/resolve/1dc7835ba0cb9c76a3618d0bf0c427c97671b3c8/onnx/model_quantized.onnx_data"
+path = "models/granite-embed-small/model_quantized.onnx_data"
+size = 51885568
+sha256 = "1f4cf47e4adec7f7ae09db03d071ba8667e07f9a4203142c7efa8d37fe453597"
+licence = "Apache-2.0"
+
+[[asset]]
+name = "Granite embedding tokenizer"
+group = "retrieval"
+url = "https://huggingface.co/onnx-community/granite-embedding-small-english-r2-ONNX/resolve/1dc7835ba0cb9c76a3618d0bf0c427c97671b3c8/tokenizer.json"
+path = "models/granite-embed-small/tokenizer.json"
+size = 2128614
+sha256 = "feeb83348dcb033bc6b9d2e1f7906ca9eb2d122845000c9416d894d7c2927149"
+licence = "Apache-2.0"

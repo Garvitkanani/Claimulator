@@ -1,0 +1,191 @@
+# Written by AI from the policy wording and checked by code against the file.
+# Not checked by an insurance expert.
+product = "New India Mediclaim Policy"
+insurer = "The New India Assurance"
+uins = ["NIAHLIP25040V102425"]
+checked = "2026-12-25"
+
+[terms.covering_clause]
+value = { text = "Hospital treatment" }
+summary = "Hospital treatment for illness or injury is covered up to the sum insured."
+quotes = ["reimburse the following Reasonable and Customary, and Medically Necessary Expenses admissible as per the terms and conditions of the Policy"]
+[terms.room_limit]
+value = { kind = "tiers", tiers = [{ up_to = 1500000, percent = 1, max = 15000 }, { up_to = 10000000, percent = 1, max = 30000 }, { up_to = 50000000 }] }
+summary = "1% of the sum insured a day, up to ₹15,000 (Basic) or ₹30,000 (Uplift up to ₹1 crore). No limit from ₹2 crore."
+quotes = [
+  "1% of the Sum Insured per day maximum up to Rs. 15,000 per day",
+  "1% of the Sum Insured per day maximum up to Rs. 30,000 per day",
+  "Rs. 2Cr, 3Cr and 5Cr | Actuals",
+]
+[terms.icu_limit]
+value = { kind = "tiers", tiers = [{ up_to = 1500000, percent = 2, max = 25000 }, { up_to = 10000000, percent = 2, max = 50000 }, { up_to = 50000000 }] }
+summary = "2% of the sum insured a day, up to ₹25,000 (Basic) or ₹50,000 (Uplift up to ₹1 crore). No limit from ₹2 crore."
+quotes = [
+  "2% of the Sum Insured per day maximum up to Rs 25,000 per day",
+  "2% of the Sum Insured per day maximum up to Rs. 50,000 per day",
+  "2Cr, 3Cr and 5Cr | Actuals",
+]
+[terms.room_penalty]
+value = { kind = "proportionate", cut = ["doctor", "theatre"], icu_cuts = false, nursing_shares_limit = true }
+summary = "If the room costs more than the limit, doctor, theatre and procedure charges are cut in the same proportion."
+quotes = ["Proportionate Deduction is applicable on the Associate Medical Expenses, if the Insured Person opts for a higher Room than his eligible category"]
+[terms.differential_billing]
+value = { needed = true }
+summary = "The cut does not apply in hospitals that charge everyone the same whatever the room."
+quotes = ["Proportionate Deduction shall also not be applied in respect of Hospitals which do not follow differential billing"]
+[terms.copay]
+value = { optional = true, zone = 20 }
+summary = "None, unless you chose the 20% voluntary co-payment. A Zone 2 policy also pays 20% less for treatment in Maharashtra or Gujarat."
+quotes = [
+  "If the Insured person opts for voluntary co-pay of 20%",
+  "The condition of 20% Co-payment will be applicable, if the insured from zone 2, gets treated in zone 1",
+]
+[terms.non_medical]
+value = { covered = false }
+summary = "Items on the non-payable list, such as gloves, masks and admission kits, are not paid."
+quotes = ["Items for which coverage is not available in the policy"]
+[terms.organ_donor]
+value = { covered = true }
+summary = "Paid: when you receive an organ, the policy also pays the donor's hospital costs. The cost of the organ is not included."
+quotes = ["then We will also pay Hospitalisation Expenses (excluding cost of organ) incurred on the donor"]
+[terms.min_hours]
+value = { hours = 24 }
+summary = "A stay of at least 24 hours is needed, except for day care treatment."
+quotes = ["24 consecutive"]
+[terms.pre_days]
+value = { days = 30 }
+summary = "Costs in the 30 days before admission."
+quotes = ["Pre-Hospitalization Medical expenses for up to 30 days"]
+[terms.post_days]
+value = { days = 60 }
+summary = "Costs in the 60 days after discharge."
+quotes = ["Post-Hospitalization Medical expenses for up to 60 days"]
+[terms.ambulance]
+value = { kind = "tiers", tiers = [{ up_to = 1500000, percent = 1, max = 15000 }, { up_to = 5000000, percent = 1, max = 25000 }, { up_to = 50000000, percent = 1, max = 30000 }] }
+summary = "1% of the sum insured, up to ₹15,000 (Basic), ₹25,000 or ₹30,000 (Uplift)."
+quotes = ["1% of Sum insured subject to maximum of Rs. 15000, whichever is less"]
+[terms.bonus]
+value = { text = "25% a year" }
+summary = "Cover grows by 25% for each year without a claim, up to the limit in the bonus table."
+quotes = ["The Sum Insured under Policy shall be increased by 25% at each renewal in respect of each claim free year of insurance"]
+[terms.restore]
+value = { text = "Once a year" }
+summary = "From ₹5 lakh, a used-up sum insured is refilled once a year for a different illness."
+quotes = ["Such Reinstatement of Sum Insured shall be effected only where the Sum Insured is Rs. 5 Lakhs or more"]
+[terms.initial_wait]
+value = { days = 30 }
+summary = "Illness in the first 30 days is not covered. Accidents are."
+quotes = ["Expenses related to the treatment of any illness within 30 days from the first policy commencement date shall be excluded except claims arising due to an accident"]
+[terms.pre_existing_wait]
+value = { months = 36 }
+summary = "Conditions you already had are covered after 36 months."
+quotes = ["excluded until the expiry of 36 months of continuous coverage after commencement of the policy"]
+[terms.specific_wait]
+value = { months = 36, accident_exempt = true }
+summary = "Listed treatments are covered after 90 days, 24 months or 36 months, unless an accident caused them."
+quotes = ["be excluded until the expiry of Ninety Days / 24 months / 36 months of continuous coverage"]
+
+[[waits]]
+months = 3
+quote = "90 Days Waiting Period"
+[waits.listed]
+diabetes = "Diabetes Mellitus"
+hypertension = "Hypertension"
+heart = "Cardiac Conditions"
+[waits.maybe]
+
+[[waits]]
+months = 24
+quote = "24 Months waiting period"
+[waits.listed]
+benign_tumour = "All internal and external benign tumours, cysts, polyps of any kind"
+ovarian_cyst = "All internal and external benign tumours, cysts, polyps of any kind"
+tonsils = "Benign ear, nose, throat disorders"
+ear_surgery = "Benign ear, nose, throat disorders"
+septum = "Benign ear, nose, throat disorders"
+prostate = "Benign prostate hypertrophy"
+cataract = "Cataract and age-related eye ailments"
+ulcer = "Gastric/ Duodenal Ulcer"
+arthritis = "Non-Infective Arthritis"
+hernia = "Hernia of all types"
+hydrocele = "Hydrocele"
+piles = "Piles, Fissures and Fistula in anus"
+pilonidal = "Pilonidal sinus, Sinusitis and related disorders"
+sinusitis = "Pilonidal sinus, Sinusitis and related disorders"
+slipped_disc = "Prolapse inter Vertebral Disc and Spinal Diseases"
+skin = "Skin Disorders"
+gallstones = "Stone in Gall Bladder and Bile duct"
+kidney_stones = "Stones in Urinary system"
+hysterectomy = "Treatment for Menorrhagia / Fibromyoma, Myoma and Prolapsed uterus"
+fibroids = "Treatment for Menorrhagia / Fibromyoma, Myoma and Prolapsed uterus"
+varicose = "Varicose Veins and Varicose Ulcers"
+kidney_failure = "Renal Failure"
+congenital_internal = "Internal Congenital Diseases"
+[waits.maybe]
+glaucoma = "Cataract and age-related eye ailments"
+retina = "Cataract and age-related eye ailments"
+endometriosis = "All internal and external benign tumours, cysts, polyps of any kind"
+thyroid = "All internal and external benign tumours, cysts, polyps of any kind"
+
+[[waits]]
+months = 36
+quote = "36 Months waiting period"
+[waits.listed]
+joint_replacement = "Joint Replacement due to Degenerative Condition"
+osteoporosis = "Age-related Osteoarthritis & Osteoporosis"
+mental_illness = "Treatment of Mental Illness"
+schizophrenia = "Treatment of Mental Illness"
+mood_disorder = "Treatment of Mental Illness"
+[waits.maybe]
+arthritis = "Age-related Osteoarthritis & Osteoporosis"
+retina = "Age Related Macular Degeneration (ARMD)"
+dementia = "Treatment of Mental Illness"
+congenital_internal = "Genetic diseases or disorders"
+
+[sublimits.cataract]
+value = { kind = "tiers", tiers = [{ up_to = 1500000, percent = 20, max = 50000 }, { up_to = 10000000, percent = 20, max = 75000 }, { up_to = 50000000, percent = 20, max = 100000 }] }
+summary = "20% of the sum insured for each eye, up to ₹50,000, ₹75,000 or ₹1,00,000 depending on the plan."
+quotes = [
+  "for each eye, shall not exceed 20% of the Sum Insured",
+  "Maximum Up to Rs.50,000 for each eye",
+  "Maximum Up to Rs. 75,000 for each eye",
+  "Maximum Up to Rs. 1,00,000 for each eye",
+]
+[sublimits.mental_illness]
+value = { kind = "tiers", tiers = [{ up_to = 1500000, percent = 25, max = 375000 }, { up_to = 50000000, percent = 25, max = 500000 }] }
+summary = "25% of the sum insured a year, up to ₹3,75,000 or ₹5,00,000."
+quotes = ["with a sub-limit up to 25% of Sum Insured per policy period up to maximum limits", "Maximum Up to Rs. 3,75,000"]
+[sublimits.schizophrenia]
+value = { kind = "tiers", tiers = [{ up_to = 1500000, percent = 25, max = 375000 }, { up_to = 50000000, percent = 25, max = 500000 }] }
+summary = "25% of the sum insured a year, up to ₹3,75,000 or ₹5,00,000."
+quotes = ["with a sub-limit up to 25% of Sum Insured per policy period up to maximum limits", "Maximum Up to Rs. 3,75,000"]
+[sublimits.dementia]
+value = { kind = "unknown" }
+summary = "If the insurer treats it as a mental illness: 25% of the sum insured a year, up to ₹3,75,000 or ₹5,00,000."
+quotes = ["with a sub-limit up to 25% of Sum Insured per policy period up to maximum limits", "Maximum Up to Rs. 3,75,000"]
+[sublimits.retina]
+value = { kind = "unknown" }
+summary = "Age-related macular degeneration has a limit of 10% of the sum insured a year, up to ₹75,000, ₹1,00,000 or ₹1,50,000 depending on the plan."
+quotes = ["limit of 10% of Sum Insured per policy period for different SI Bands", "Maximum Up to Rs. 75,000"]
+[sublimits.modern_treatment]
+value = { kind = "unknown" }
+summary = "Each modern treatment has its own limit. See the table in the policy."
+quotes = ["COVERAGE FOR MODERN TREATMENTS or PROCEDURES"]
+
+# Treatments of which this policy covers only a part. They never get a plain "Covered".
+[limited.mental_illness]
+value = {}
+summary = "The policy lists which mental illnesses it covers. The exact diagnosis decides it."
+quotes = ["The following Mental Illnesses are covered after completion of 36 months"]
+[limited.mood_disorder]
+value = {}
+summary = "The policy lists which mental illnesses it covers (codes F01 to F29 and F60 to F79). Depression, bipolar disorder and anxiety have other codes, so they are not on that list."
+quotes = ["The following Mental Illnesses are covered after completion of 36 months", "Schizophrenia, schizotypal, delusional, and other non-mood psychotic disorders"]
+[limited.retina]
+value = {}
+summary = "Age-related macular degeneration is covered only for injections into the eye and anti-VEGF medicine. The exact diagnosis and treatment decide it."
+quotes = ["only for Intravitreal Injections and anti - VEGF medication"]
+[limited.addiction]
+value = {}
+summary = "One clause excludes treatment for addiction. Another covers mental disorders caused by such substances after 36 months. Ask the insurer in writing."
+quotes = ["Treatment for, Alcoholism, drug or substance abuse or any addictive condition", "Mental and behavioral disorders due to psychoactive substance use"]
