@@ -17,6 +17,7 @@ name = "Typhoid"
 words = ["typhoid", "enteric fever"]
 [pneumonia]
 name = "Pneumonia or lung infection"
+pattern = '\b(?:chest|lung)s? infection'
 words = ["pneumonia", "lung infection", "bronchitis"]
 [covid]
 name = "COVID-19"
@@ -32,9 +33,11 @@ name = "Stomach infection"
 words = ["food poisoning", "gastroenteritis", "stomach infection", "diarrhoea", "diarrhea"]
 [heart]
 name = "Heart attack, angioplasty or bypass"
+pattern = '\bheart (?:problem|trouble|operation|block)'
 words = ["heart attack", "angioplasty", "stent", "bypass surgery", "cabg", "cardiac", "heart surgery", "heart failure", "angiography", "pacemaker", "heart"]
 [stroke]
 name = "Stroke"
+pattern = '\bbrain ha?emorrhage'
 words = ["brain stroke", "stroke", "paralysis"]
 [cancer]
 name = "Cancer"
@@ -44,7 +47,11 @@ name = "Kidney failure or dialysis"
 words = ["dialysis", "kidney failure", "renal failure", "kidney disease"]
 [fracture]
 name = "Fracture"
+pattern = '\bbroke (?:my|his|her|a|an|the) \w+'
 words = ["fracture", "broken bone", "broken leg", "broken arm", "broken hand"]
+[injury]
+name = "Injury from an accident"
+words = ["head injury", "accident injury", "road accident"]
 [burns]
 name = "Burns"
 words = ["burn injury", "burns"]
@@ -81,10 +88,12 @@ name = "Pilonidal sinus"
 words = ["pilonidal"]
 [gallstones]
 name = "Gallstones or gall bladder surgery"
+pattern = '\bstones? in (?:the |my |his |her )?gall'
 words = ["gallstone", "gall stone", "gall bladder stone", "gallbladder stone", "gall bladder", "gallbladder", "cholecystectomy", "cholecystitis"]
 listed_as = ["stones in biliary", "calculi of gall", "bile duct"]
 [kidney_stones]
 name = "Kidney or urinary stones"
+pattern = '\bstones? in (?:the |my |his |her )?(?:kidneys?|ureter|bladder|urinary)'
 words = ["kidney stone", "ureteric stone", "urinary stone", "lithotripsy", "bladder stone"]
 listed_as = ["stones in urinary", "stone in urinary", "stones in the urinary", "calculi in urinary", "biliary and urinary", "renal calculi", "calculus of urinary"]
 [ulcer]
@@ -97,6 +106,7 @@ words = ["prostate", "bph"]
 listed_as = ["prostatic"]
 [hysterectomy]
 name = "Uterus removal (hysterectomy)"
+pattern = '\b(?:uterus|womb)\b[^.?!]{0,25}\b(?:remov\w+|out)\b|\bremov\w+[^.?!]{0,15}\b(?:uterus|womb)\b'
 words = ["hysterectomy", "uterus removal", "prolapsed uterus", "uterine prolapse"]
 [fibroids]
 name = "Fibroids"
@@ -139,6 +149,7 @@ words = ["slipped disc", "slip disc", "disc prolapse", "prolapsed disc", "spondy
 listed_as = ["intervertebral disc", "inter vertebral disc", "inter-vertebral disc", "spinal disorder", "spinal disease"]
 [joint_replacement]
 name = "Knee or hip replacement"
+pattern = '\b(?:knees?|hips?|joints?)\b[^.?!]{0,20}\breplaced\b|\breplac(?:e|ing)\b[^.?!]{0,15}\b(?:knees?|hips?|joints?)\b'
 words = ["knee replacement", "hip replacement", "joint replacement", "tkr"]
 [ligament]
 name = "Ligament or meniscus repair"
@@ -154,6 +165,7 @@ name = "Dementia, Alzheimer's or Parkinson's"
 words = ["dementia", "alzheimer", "parkinson"]
 [mental_illness]
 name = "Mental illness"
+pattern = '\bmentally ill\b'
 words = ["mental illness", "psychiatric", "mental health", "mental disorder"]
 [schizophrenia]
 name = "Schizophrenia"
@@ -173,6 +185,7 @@ name = "Pancreatitis"
 words = ["pancreatitis"]
 [cirrhosis]
 name = "Liver cirrhosis"
+pattern = '\bliver (?:damage|failure)'
 words = ["cirrhosis"]
 [acid_reflux]
 name = "Acid reflux"
@@ -183,17 +196,20 @@ words = ["robotic surgery", "robotic", "stem cell", "immunotherapy", "oral chemo
 
 [maternity]
 name = "Pregnancy and childbirth"
+pattern = '\bgiv(?:e|en|ing) birth\b|\b(?:first|second|third) baby\b'
 words = ["maternity", "pregnancy", "pregnant", "childbirth", "delivery", "c-section", "caesarean", "cesarean", "normal delivery"]
 exclusion = "always"
 quotes = ["Medical treatment expenses traceable to childbirth"]
 [miscarriage]
 name = "Miscarriage or abortion"
+pattern = '\blost (?:her|my|the|our) (?:pregnancy|baby|child)\b'
 words = ["miscarriage", "abortion", "termination of pregnancy"]
 exclusion = "depends"
 quotes = ["miscarriage (unless due to an accident)"]
 condition = "Miscarriage is paid only when an accident caused it."
 [infertility]
 name = "Fertility treatment"
+pattern = '\b(?:artificial )?insemination\b|\btubes? (?:tied|tying)|\btie (?:my |her )?tubes\b|\biui\b'
 words = ["ivf", "infertility", "fertility treatment", "surrogacy", "sterilisation", "sterilization", "vasectomy", "tubectomy"]
 exclusion = "always"
 quotes = ["Expenses related to sterility and infertility", "Expenses related to Sterility and infertility"]
@@ -204,18 +220,21 @@ exclusion = "always"
 quotes = ["to change characteristics of the body to those of the opposite sex"]
 [cosmetic]
 name = "Cosmetic or plastic surgery"
+pattern = '\b(?:nose|chin|face|lips?|breasts?|ears?)\b[^.?!]{0,15}\bre-?shap\w+|\btummy tuck\b|\bface-?lift\b|\b(?:going |gone )?bald(?:ness|ing)?\b|\bhair (?:loss|fall)\b'
 words = ["cosmetic", "plastic surgery", "hair transplant", "liposuction", "nose job", "rhinoplasty", "botox"]
 exclusion = "depends"
 quotes = ["any treatment to change appearance unless for reconstruction"]
 condition = "It is paid only for reconstruction after an accident, burns or cancer, or when a doctor certifies that it removes a direct health risk."
 [obesity]
 name = "Weight-loss surgery"
+pattern = '\bweight[- ]loss (?:operation|procedure)|\b(?:sleeve|bypass) (?:surgery )?(?:for|to) (?:lose |my )?weight'
 words = ["bariatric", "weight loss surgery", "weight-loss surgery", "obesity"]
 exclusion = "depends"
 quotes = ["treatment of obesity that does not fulfil all the below conditions"]
 condition = "It is paid only if every listed condition is met, including the body mass index limits."
 [refractive]
 name = "Spectacle removal (LASIK)"
+pattern = '\b(?:laser|surgery|operation)\b[^.?!]{0,40}\b(?:glasses|specs|spectacles)\b|\b(?:remove|get rid of)[^.?!]{0,12}\b(?:glasses|specs|spectacles)\b'
 words = ["lasik", "refractive error", "spectacle removal", "specs removal", "smile eye surgery"]
 exclusion = "depends"
 quotes = ["correction of eye sight due to refractive error less than 7.5 dioptres"]
@@ -230,8 +249,32 @@ name = "Experimental treatment"
 words = ["experimental treatment", "unproven treatment"]
 exclusion = "always"
 quotes = ["Expenses related to any unproven treatment, services and supplies"]
+[dental]
+name = "Dental treatment"
+words = ["dental", "root canal", "tooth", "teeth", "denture", "braces"]
+exclusion = "depends"
+quotes = ["All dental treatments other than due to accidents and cancers", "In patient Care Dental Treatment, necessitated due to disease or Injury", "Dental Treatment (Inpatient): We will cover for medical expenses incurred towards dental treatment done under anaesthesia"]
+condition = "Routine dental care is not paid. The policy pays only for the cases that this clause names."
+[self_harm]
+name = "Self-harm"
+words = ["suicide", "self-harm", "self harm", "self-inflicted"]
+pattern = '\b(?:poison|pesticide|pills|tablets|hurt|cut)\b[^.?!]{0,40}\b(?:on purpose|intentionally|himself|herself|myself)\b|\btried to (?:kill|end)\b'
+exclusion = "always"
+quotes = ["intentional self-injury or attempted suicide", "Act of self-destruction or self-inflicted Injury, attempted suicide or suicide", "intentional self-inflicted Injury and attempted suicide", "Suicide or attempted suicide, intentionally hurting oneself on purpose"]
+[congenital_external]
+name = "Birth defect on the outside of the body"
+words = ["cleft", "club foot", "clubfoot", "external congenital", "extra finger", "extra toe"]
+exclusion = "always"
+quotes = ["Congenital external diseases, defects or anomalies", "treatment of any external Congenital Anomaly", "treatment related to external Congenital Anomaly"]
+[circumcision]
+name = "Circumcision"
+words = ["circumcision"]
+exclusion = "depends"
+quotes = ["Circumcisions (unless necessitated by Illness or Injury", "Circumcision unless necessary for treatment of an Illness", "Circumcision unless Medically Necessary", "Circumcisions (unless required for medical reasons"]
+condition = "It is paid only when an illness or an injury makes it necessary."
 [checkup]
 name = "Tests or check-up without treatment"
+pattern = '\bonly (?:to do |for |did |doing )?(?:an? |some )?(?:mri|tests?|scans?)\b|\bno treatment was given\b'
 words = ["only tests", "admitted for tests", "diagnostic admission", "observation only", "investigation only"]
 exclusion = "always"
 quotes = ["any admission primarily for diagnostics and evaluation purposes"]

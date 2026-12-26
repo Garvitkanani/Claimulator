@@ -53,6 +53,10 @@ quotes = ["incurred upto 180 days unless otherwise specified in the Policy Sched
 value = { text = "Depends on the plan" }
 summary = "Depends on your plan. Check the schedule."
 quotes = ["CB percentage and maximum accrual limit applicable shall be as specified in the Policy Schedule"]
+[terms.restore]
+value = { text = "Secure Benefit and restore, if on your schedule" }
+summary = "If your schedule lists the Secure Benefit, its amount comes on top once the base sum insured is used up."
+quotes = ["The Secure Benefit will be applicable only after exhaustion of Base Sum Insured"]
 [terms.initial_wait]
 value = { days = 30 }
 summary = "Illness in the first 30 days is not covered. Accidents are."

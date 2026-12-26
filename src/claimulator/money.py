@@ -17,7 +17,7 @@ _UNITS = {
     "crores": 10_000_000,
     "cr": 10_000_000,
 }
-_NUMBER = r"\d[\d,]*(?:\.\d+)?"
+_NUMBER = r"\d(?:[\d,]*\d)?(?:\.\d+)?"
 AMOUNT = re.compile(
     rf"(?P<sign>₹|rs\.?|inr)?\s*(?P<number>{_NUMBER})\s*"
     r"(?P<unit>hundred|k|thousand|lakhs?|lacs?|l|crores?|cr)?(?![\w%])",

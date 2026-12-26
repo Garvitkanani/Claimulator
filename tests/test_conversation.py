@@ -16,7 +16,7 @@ from claimulator.conversation.bill import _sure, added_up, biggest, label, read_
 from claimulator.conversation.library import Shelf, read_schedule
 from claimulator.documents.reader import read_pdf, to_pdf
 from claimulator.knowledge.nature import Nature
-from claimulator.knowledge.terms import checked_facts, treatments
+from claimulator.knowledge.terms import checked_facts, find_treatment, treatments
 from claimulator.money import rupees as R
 from claimulator.reasoning.calculator import Head
 from claimulator.reasoning.verdict import Outcome
@@ -956,3 +956,108 @@ def test_a_claim_in_the_waiting_time_does_not_look_like_a_promise():
     turn = talk.say("5 lakh cover, hernia surgery 95,000, policy 18 months old. what will they pay")
     assert turn.parts[0].kind == "waiting" and "pays nothing yet" in turn.parts[0].text
     assert turn.parts[1].text.startswith("If an accident caused it: of your")
+
+
+@pytest.mark.parametrize(
+    ("message", "bill"),
+    [
+        ("Care Supreme 10L. Dengue, 5 nights, bill 1,45,000, all medical. What will they pay?", 145_000),
+        ("My Medicare Premier 10 lakh. Bill Rs 71,000. In that telephone 900. What do I get?", 71_000),
+        ("5L cover, bill total Rs 1,85,000 out of which gloves and laundry are 6,500. What do I get?", 185_000),
+        ("5 lakh cover, total 54,000 with 2,000 for gloves and masks. How much do I get back?", 54_000),
+        ("Three nights, room 4,500 a day. Whole bill with room 1,05,000. What will they pay?", 105_000),
+        ("Bill 82,000. Before that, tests 6,000. After coming home medicines 9,000. What is payable?", 97_000),
+        ("Hospital 3,10,000 for angioplasty, plus ambulance 8,000. How much will come?", 318_000),
+        ("They already paid 2 lakh this year. Now the bill is 1,10,000. How much will they pay?", 110_000),
+    ],
+)  # fmt: skip
+def test_the_whole_bill_in_everyday_words(message, bill):
+    assert whole_bill(message) == bill
+
+
+@pytest.mark.parametrize(
+    ("message", "figures"),
+    [
+        ("Tata Medicare Premier 10 lakh, bill 71,000", {"sum_insured": R(1_000_000)}),
+        ("my bill was 1,60,000, policy 18 months old", {}),
+        ("5 lakh cover. They already paid 2 lakh in May.", {"sum_insured": R(500_000), "cover_used": R(200_000)}),
+        ("the 15,000 per claim deductible on my policy", {"deductible": R(15_000)}),
+    ],
+)  # fmt: skip
+def test_own_figures_in_everyday_words(message, figures):
+    assert read.read_figures(message) == figures
+
+
+@pytest.mark.parametrize(
+    ("message", "months"),
+    [
+        ("Policy is 8 months old and paid up", 8),
+        ("We have held Optima Secure for 4 years, the cataract was noticed last year", 48),
+        ("Took it two and a half yrs back", 30),
+        ("Her knee pain began a year ago. Policy is 2 years 8 months old", 32),
+        ("He had a stroke 7 months after we took the policy", 7),
+        ("Her pain began a year ago and she is 62 years old", None),
+        ("There is a waiting period of 2 years", None),
+        ("we are in the first year of the policy", None),
+    ],
+)
+def test_the_time_of_the_cover_among_other_times(message, months):
+    found = read.read_time_covered(message)
+    assert (round(found / 30.44) if found else None) == months
+
+
+@pytest.mark.parametrize(
+    ("message", "had"),
+    [
+        ("Policy is 8 months old. Is dengue covered?", None),
+        ("No heart problem, sugar or BP before I bought it", False),
+        ("No, I had it before I bought the policy", True),
+        ("The hernia showed up last year. I have had the policy for 3 years", False),
+        ("The hernia showed up 4 years ago. I have had the policy for 3 years", None),
+        ("The skin trouble started after I bought it", False),
+        ("Asthma since childhood", True),
+    ],
+)
+def test_whether_the_illness_was_there_before(message, had):
+    assert read.read_situation(message).get("pre_existing") is had
+
+
+def test_the_age_of_the_policy_is_no_old_illness():
+    turn = chat().say("I got dengue. Policy is 8 months old. I do not drink. Am I covered?")
+    assert outcomes(turn) != ["Not covered"]
+
+
+def test_a_treatment_with_a_condition_puts_the_doubt_before_the_amount():
+    turn = chat().say("5 lakh cover. Nose reshaped, 1,40,000, 3 years now. How much would I get?")
+    assert turn.parts[0].text.startswith("It may pay nothing.")
+    assert turn.parts[1].text.startswith("If it is covered: of your")
+
+
+def test_a_used_up_cover_names_what_may_add_to_it():
+    turn = chat().say(
+        "5 lakh cover, dengue, bill 7,40,000, policy 3 years. How much will they pay?"
+    )
+    assert "Your cover may be larger than the ₹5,00,000 I used" in turn.text
+
+
+def test_an_unnamed_treatment_is_said():
+    turn = chat().say("5 lakh cover, bill 74,000. How much will they pay?")
+    assert "I do not know what was treated" in turn.text
+
+
+@pytest.mark.parametrize(
+    ("message", "treatment"),
+    [
+        ("Dad needs both knees replaced", "joint_replacement"),
+        ("Surgeon wants to take out the stone in my kidney", "kidney_stones"),
+        ("My uterus must be removed", "hysterectomy"),
+        ("I want to get my tubes tied", "infertility"),
+        ("Laser to get rid of my glasses, will surgery be paid", "refractive"),
+        ("I need a root canal", "dental"),
+        ("He swallowed pesticide on purpose", "self_harm"),
+        ("She lost her baby in the third month", "miscarriage"),
+        ("We replaced the policy papers", None),
+    ],
+)
+def test_treatments_in_everyday_words(message, treatment):
+    assert find_treatment(message) == treatment

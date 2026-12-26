@@ -102,6 +102,7 @@ class Treatment:
     exclusion: str = ""  # "", "always" or "depends"
     quotes: tuple[str, ...] = ()
     condition: str = ""
+    pattern: str = ""  # ways to say it that are no fixed words, such as "remove the kidney stone"
 
 
 @lru_cache(maxsize=1)
@@ -116,6 +117,7 @@ def treatments() -> dict[str, Treatment]:
             item.get("exclusion", ""),
             tuple(item.get("quotes", ())),
             item.get("condition", ""),
+            item.get("pattern", ""),
         )
         for key, item in raw.items()
     }
@@ -131,6 +133,11 @@ def find_treatment(message: str) -> str | None:
         for treatment in treatments().values()
         for word in treatment.words
         if re.search(rf"\b{re.escape(word)}s?\b", lowered)
+    ]
+    found += [
+        (len(match[0]), treatment.id)
+        for treatment in treatments().values()
+        if treatment.pattern and (match := re.search(treatment.pattern, lowered))
     ]
     return max(found)[1] if found else None
 

@@ -286,16 +286,27 @@ class Chat:
             if time is not None:
                 figures["days_covered"] = time
             figures |= {fact: situation[fact] for fact in ("accident",) if fact in situation}
+            options = self._learn_options(message)
             for fact, value in figures.items():
                 session.learn(fact, value)
             if charges or days:
                 session.learn_bill(charges, days)
-            return bool(charges or days or figures)
+            return bool(charges or days or figures or options)
         found = read.read_situation(message)
         if session.situation.exact_time:
             found.pop("days_covered", None)
         for fact, value in found.items():
             session.learn(fact, value)
+        return bool(found)
+
+    def _learn_options(self, message: str) -> bool:
+        """ "No co-pay, and I have Safeguard". A share that the policy itself prints stays."""
+        found = read.read_own_covers(message)
+        rules = [doc.rules for doc in self.shelf.of(Nature.POLICY) if doc.rules]
+        if any(r.term("copay").value.get("percent") for r in rules) and found.get("copay") == 0:
+            del found["copay"]
+        for fact, value in found.items():
+            self.session.learn(fact, value)
         return bool(found)
 
     def _corrected(self, message: str) -> tuple[dict[Head, int], dict[Head, int]]:
@@ -342,6 +353,7 @@ class Chat:
         session.daily = read.names_a_daily_price(message)
         for fact, value in read.read_figures(message).items():
             session.learn(fact, value)
+        self._learn_options(message)
         if "accident" in (situation := read.read_situation(message)):
             session.learn("accident", situation["accident"])
         if (days := read.read_time_covered(message)) is not None:

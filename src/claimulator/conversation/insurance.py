@@ -196,16 +196,18 @@ def claim(docs: Sequence[Doc], session: Session) -> Turn:
     insured = session.money.sum_insured
     total = cases[0].result.base.bill.total
     if len(cases) == 1:
-        early = _too_early(cases[0].doc, session) if treatment else None
-        if early:  # the amount below must not look like a promise
-            text = f"Unless an accident caused it, the policy pays nothing yet. {early.text}"
-            turn.add("waiting", text, early.evidence)
-        _one(turn, cases[0], total, what, "If an accident caused it" if early else "")
+        _single(turn, cases[0], total, what, session)
     else:
         _several(turn, cases, total, what)
     if treatment:
         for case in cases:
             _only_if(turn, case.doc, treatments()[treatment], session, len(docs) > 1)
+    elif not accident and all(case.doc.verified for case in cases):
+        turn.add(
+            "text",
+            "I do not know what was treated. So I have not checked whether the policy covers it. Tell me the"
+            " illness or the operation, and I will.",
+        )
     if insured is None:
         turn.notes.append(f"I assumed a sum insured of {format_rupees(ASSUMED_SUM)}.")
     for note in dict.fromkeys(n for case in cases for n in case.result.notes):
@@ -220,12 +222,53 @@ def claim(docs: Sequence[Doc], session: Session) -> Turn:
     return turn
 
 
+def _single(turn: Turn, case: _Case, total: int, what: str, session: Session) -> None:
+    """The sum for one policy. A doubt comes first, so that the amount does not look like a promise."""
+    early = doubt = None
+    if session.situation.treatment:
+        early = _too_early(case.doc, session)
+        doubt = None if early else _may_be_excluded(case.doc, session)
+    if early:
+        text = f"Unless an accident caused it, the policy pays nothing yet. {early.text}"
+        turn.add("waiting", text, early.evidence)
+    if doubt:
+        turn.add("open", f"It may pay nothing. {doubt.text}", doubt.evidence)
+    only_if = "If an accident caused it" if early else "If it is covered" if doubt else ""
+    _one(turn, case, total, what, only_if)
+    _more_cover(turn, case)
+
+
+def _more_cover(turn: Turn, case: _Case) -> None:
+    """The sum insured stopped the payout, and this policy can add to it."""
+    assert case.doc.rules  # noqa: S101
+    if not any(s.key == "cover" and s.removed for s in case.result.simulation.low.steps):
+        return
+    terms = [t for key in ("bonus", "restore") if (t := case.doc.rules.term(key)).known]
+    if terms and case.doc.verified:
+        text = " ".join(term.summary for term in terms)
+        proof = tuple(e for term in terms for e in term.evidence)
+        turn.add(
+            "text",
+            f"Your cover may be larger than the {format_rupees(case.result.base.cover_left)} I used. {text}"
+            " If you tell me the full amount you have, I use that.",
+            proof,
+        )
+
+
 def _too_early(doc: Doc, session: Session) -> Check | None:
     """The waiting period that is not over for certain, when only an accident could change that."""
     if not doc.rules or not doc.verified:
         return None
     checks = decide(doc.rules, doc.document, session.situation).checks
     return next((c for c in checks if c.state is State.UNKNOWN and c.asks == "accident"), None)
+
+
+def _may_be_excluded(doc: Doc, session: Session) -> Check | None:
+    """A rule that decides this treatment and that code cannot check, such as "only after an accident"."""
+    if not doc.rules or not doc.verified:
+        return None
+    checks = decide(doc.rules, doc.document, session.situation).checks
+    return next((c for c in checks if c.state is State.UNKNOWN and c.asks is None), None)
 
 
 def _one(turn: Turn, case: _Case, total: int, what: str, only_if: str = "") -> None:
@@ -279,10 +322,10 @@ def _only_if(turn: Turn, doc: Doc, treatment: Treatment, session: Session, sever
     verdict = decide(doc.rules, doc.document, session.situation)
     turn.verdicts.append(verdict)
     lead = f"{doc.name}: " if several else ""
-    for check in verdict.checks:
-        if check.state is State.UNKNOWN and check.asks is None:
-            turn.add("text", f"{lead}It may also pay nothing. {check.text}", check.evidence)
-            return
+    if doubt := _may_be_excluded(doc, session):
+        if several:
+            turn.add("text", f"{lead}It may also pay nothing. {doubt.text}", doubt.evidence)
+        return
     if early := _too_early(doc, session):
         if several:
             text = f"{lead}It pays this only after an accident. {early.text}"
