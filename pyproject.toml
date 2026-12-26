@@ -1,7 +1,7 @@
 [project]
 name = "claimulator"
-version = "0.1.0"
-description = "A private, fully local chat about your documents that also simulates health-insurance claims."
+version = "1.0.0"
+description = "A private, fully local RAG chatbot that answers from your documents with proof and works out health-insurance claims."
 readme = "README.md"
 requires-python = ">=3.13,<3.14"
 license = "MIT"

@@ -114,7 +114,8 @@ def test_a_policy_that_cannot_be_saved_can_still_be_asked_about(vault, tmp_path,
 
 def test_one_damaged_document_does_not_hide_the_others(vault, tmp_path):
     library = Library(vault, tmp_path)
-    good, bad = (library.keep(library.add([pdf(sample("job_offer"))]).id).id for _ in range(2))
+    files = [pdf(sample(name)) for name in ("job_offer", "loan_letter")]
+    good, bad = (library.keep(library.add([file]).id).id for file in files)
     with vault._open() as db:
         db.execute("UPDATE content SET data = zeroblob(50) WHERE policy = ?", (bad,))
     fresh = Library(vault, tmp_path)
@@ -123,6 +124,7 @@ def test_one_damaged_document_does_not_hide_the_others(vault, tmp_path):
     assert fresh.get(good).name == names[good]
     with pytest.raises(VaultError, match="damaged"):
         fresh.get(bad)
+    assert fresh.add([files[1]]).id != bad  # "Please add the file again" must work
     fresh.delete(bad)
     assert [entry["id"] for entry in fresh.saved()] == [good]
 
