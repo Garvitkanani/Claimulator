@@ -45,6 +45,14 @@ def worked_out(
     for quote in quotes:
         for amount, line in _possible(question, quote, unsure, sum_insured, rules or quote):
             sums.setdefault(amount, line)
+    prices, stays = _DAILY_PRICE.findall(question), [int(n) for n in _DAYS.findall(question)]
+    rates = sorted({amount for price in prices if (amount := parse_amount(price))})
+    if rates and stays:  # "3,000 a day is my limit, and 5 days at 4,000 a day are the bill"
+        for rate in rates:
+            total = rate * min(stays)
+            sums.setdefault(
+                total, f"{min(stays)} × {format_rupees(rate)} is {format_rupees(total)}"
+            )
     if _REST.search(text):  # "they pay ₹4,000, and you pay the remaining ₹2,000"
         limits = {*sums, *(amount for quote in quotes for amount in _amounts(quote))}
         for bill in _amounts(question):
@@ -63,6 +71,10 @@ def worked_out(
     return {number: found[number] for number in missing & found.keys() - unproven}
 
 
+_DAILY_PRICE = re.compile(
+    r"((?:₹|rs\.?|inr)?\s*\d[\d,]*(?:\.\d+)?\s*(?:k|thousand)?)\s+(?:a|per|each|every) (?:day|night)\b",
+    re.I,
+)
 _REST = re.compile(
     r"\b(?:remaining|rest|difference|balance|yourself|you (?:must |will |have to )?(?:pay|bear))\b",
     re.I,

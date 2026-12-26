@@ -980,3 +980,14 @@ def test_a_small_price_counts_for_the_rest_of_the_bill() -> None:
     text = "The policy pays ₹600. You pay the remaining ₹300."
     question = "A doctor's visit costs 900. How much will be paid?"
     assert worked_out(text, {"300"}, question, [quote], None).keys() == {"300"}
+
+
+def test_two_daily_prices_in_the_question_give_the_payment_and_the_bill() -> None:
+    question = "My add-on pays 3,000 a day for 10 days. I was treated for 5 days at 4,000 a day."
+    text = "You get 15,000. Your bill of 20,000 is higher."
+    quote = "We pay the amount per day that the schedule shows."
+    assert worked_out(text, {"15000", "20000"}, question, [quote], None).keys() == {
+        "15000",
+        "20000",
+    }
+    assert not worked_out("You get 30,000.", {"30000"}, question, [quote], None)

@@ -57,11 +57,23 @@ def remark(clause: Clause, text: str, person: Person) -> str:
 
 def settles_no(lines: Iterable[tuple[Clause, str]], person: Person) -> bool:
     """Whether code itself found that a condition of these lines is not met, and none that is."""
-    said = " ".join(remark(clause, text, person) for clause, text in lines)
+    said = " ".join(
+        remark(clause, text, person) or remark(clause, _wait_above(clause, text), person)
+        for clause, text in lines
+    )
     return (
         bool(re.search(r"\bare NOT over\b|\bis NOT (?:for|paid)\b", said))
         and "are over" not in said
     )
+
+
+def _wait_above(clause: Clause, text: str) -> str:
+    """ "Waiting period of 36 months:" stands above "d) Joint replacement surgery"."""
+    place = clause.text.find(text)
+    if clause.kind is not Kind.WAITING or place < 0:
+        return ""
+    above = [line for line in clause.text[:place].split("\n") if _TIME.search(line)]
+    return above[-1] if above and _WAITS.search(above[-1]) else ""
 
 
 # --- Shares of the sum insured --------------------------------------------------------------------
@@ -258,7 +270,7 @@ def _waited(text: str, covered: tuple[int, int] | None) -> Iterator[str]:
         number = _WORDS.get(word) or (int(word) if word.isdigit() else 0)
         unit = match[2].lower()
         days = number * (365.25 if unit[0] == "y" else 30.4375 if unit[0] == "m" else 1)
-        time = f"{number} {unit if number != 1 else unit.rstrip('s')}"
+        time = f"{number} {unit.rstrip('s')}{'s' if number != 1 else ''}"
         if not days:
             continue
         if most < days * 0.97:

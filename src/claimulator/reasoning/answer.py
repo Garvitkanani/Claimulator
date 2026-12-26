@@ -515,6 +515,7 @@ def check(
     if _OPEN.search(question) and not _CLOSED.search(question):
         # "How long is the wait?" - "No, it is 12 months."
         text = _START.sub(lambda m: m[1].upper(), text)
+    text = re.sub(r"^yes, (?=there (?:is|are) no\b)", "No, ", text, flags=re.IGNORECASE)
     gives = [p.clause for p in proof if p.clause.kind not in _LIMITS_COVER and not p.fact]
     good_news = _YES.match(text) or _SPARED.search(text)
     if good_news and gives and all(c.optional for c in gives) and not _TOOK.search(question):

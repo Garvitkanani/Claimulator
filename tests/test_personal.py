@@ -3,10 +3,10 @@
 import pytest
 from tests.helpers import document
 
-from claimulator.knowledge.clauses import cut
+from claimulator.knowledge.clauses import Clause, Kind, cut
 from claimulator.money import rupees
 from claimulator.reasoning.answer import numbered
-from claimulator.reasoning.personal import in_band, plan_for, read_person, remark
+from claimulator.reasoning.personal import in_band, plan_for, read_person, remark, settles_no
 
 PLANS = """1. Table of Benefits
 Benefits | Silver | Gold | Platinum
@@ -137,3 +137,13 @@ def test_the_age_at_entry_is_not_the_age_today() -> None:
     today = "20% co-payment for persons aged 70 years to 74 years"
     assert "71 is in" in said(today, question)
     assert "67" not in said(today, question)
+
+
+def test_a_list_takes_the_wait_that_stands_above_it() -> None:
+    text = "Waiting period of 36 months:\na) Hernia\nd) Joint replacement surgery due to wear"
+    clause = Clause(0, "5", "Waiting periods", (), "", Kind.WAITING, 0, len(text), 1, text)
+    line = "d) Joint replacement surgery due to wear"
+    early = read_person("We have had the policy for two and a half years.", [clause], None)
+    late = read_person("We have had the policy for 5 years.", [clause], None)
+    assert settles_no([(clause, line)], early)
+    assert not settles_no([(clause, line)], late)
