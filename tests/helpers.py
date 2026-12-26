@@ -34,6 +34,7 @@ EXTRA = """
 Expenses for treatment directly arising from an attempt to commit a breach of law with criminal intent.
 Medical treatment expenses traceable to childbirth except ectopic pregnancy.
 Expenses for cosmetic surgery or any treatment to change appearance unless for reconstruction.
+Expenses related to sterility and infertility.
 """
 
 

@@ -16,6 +16,8 @@ replacement is "joint replacement". Treatment abroad is "outside India".
 - [NOT PAID] marks things the policy does not pay for. [WAITING PERIOD] marks when cover starts. \
 Both answer questions about whether or when something is covered.
 - CHECKED FACTS were confirmed for this policy. Prefer them over a single clause.
+- [FOR THIS PERSON: ...] was worked out from what they told us. It is right. Use its amounts and its \
+result for their case.
 - The line after ## says which benefit or section a clause belongs to. A rule inside one benefit \
 counts only for that benefit, so name the benefit, or use a clause about the whole policy.
 - First give the numbers of the sentences that answer the question. Include the sentence that \

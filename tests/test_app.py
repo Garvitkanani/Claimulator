@@ -203,7 +203,9 @@ def test_the_whole_journey(signed_in):
     places = [place for part in reply["parts"] for place in part["sources"]]
     assert places[0]["document"] == key
     assert places[0]["boxes"]
-    reply = say(signed_in, chat, "Calculate a claim: surgeon 1,00,000, my cover is 5 lakh")
+    reply = say(
+        signed_in, chat, "Calculate a claim for dengue: surgeon 1,00,000, my cover is 5 lakh"
+    )
     assert "₹95,000" in text_of(reply)
     assert signed_in.get("/api/state").json()["saved"][0]["id"] == key
 

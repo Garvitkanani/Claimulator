@@ -160,6 +160,8 @@ def claim(docs: Sequence[Doc], session: Session) -> Turn:
     cases: list[_Case] = []
     for doc in docs:
         assert doc.rules  # noqa: S101
+        if treatment and _refused(turn, doc, session, what, len(docs) > 1):
+            continue
         money = session.money
         while fact := next_figure(doc.rules, money, treatment, accident):
             if fact == "charges":
@@ -189,6 +191,9 @@ def claim(docs: Sequence[Doc], session: Session) -> Turn:
         _one(turn, cases[0], total, what)
     else:
         _several(turn, cases, total, what)
+    if treatment:
+        for case in cases:
+            _only_if(turn, case.doc, treatments()[treatment], session, len(docs) > 1)
     if insured is None:
         turn.notes.append(f"I assumed a sum insured of {format_rupees(ASSUMED_SUM)}.")
     for note in dict.fromkeys(n for case in cases for n in case.result.notes):
@@ -224,6 +229,48 @@ def _one(turn: Turn, case: _Case, total: int, what: str) -> None:
     if causes := [CAUSES[c.key] for c in result.simulation.causes]:
         open_things = "one thing is" if len(causes) == 1 else "several things are"
         turn.add("text", f"It is a range because {open_things} open: {', and '.join(causes)}.")
+
+
+def _refused(turn: Turn, doc: Doc, session: Session, what: str, several: bool) -> bool:
+    """No sum for a treatment that the policy does not cover."""
+    if not doc.rules or not doc.verified:
+        return False
+    verdict = decide(doc.rules, doc.document, session.situation)
+    if verdict.outcome is not Outcome.NOT_COVERED:
+        return False
+    turn.verdicts.append(verdict)
+    failed = next(c for c in verdict.checks if c.state is State.FAIL and c.evidence)
+    if not several:
+        turn.add("verdict", "No")
+    name = doc.name if several else "The policy"
+    turn.add("text", f"{name} pays nothing of a bill{what}. {failed.text}", failed.evidence)
+    turn.add("text", "If the bill is for something else, tell me what it was for.")
+    return True
+
+
+def _only_if(turn: Turn, doc: Doc, treatment: Treatment, session: Session, several: bool) -> None:
+    """An amount is worth nothing if the treatment is not covered. So it names what is still open."""
+    if not doc.verified:
+        return
+    assert doc.rules  # noqa: S101
+    verdict = decide(doc.rules, doc.document, session.situation)
+    turn.verdicts.append(verdict)
+    lead = f"{doc.name}: " if several else ""
+    for check in verdict.checks:
+        if check.state is State.UNKNOWN and check.asks is None:
+            turn.add("text", f"{lead}It may also pay nothing. {check.text}", check.evidence)
+            return
+    early = [c for c in verdict.checks if c.state is State.UNKNOWN and c.asks == "accident"]
+    for check in early:
+        turn.add("text", f"{lead}It pays this only after an accident. {check.text}", check.evidence)
+    if early:
+        return
+    checks = tuple(c for c in verdict.checks if c.key not in ("stay", "special"))
+    rest = _conditions(doc, replace(verdict, checks=checks), treatment, session)
+    if rest:
+        turn.add("text", f"{lead}It pays this only if:")
+    for text, evidence in rest:
+        turn.add("bullet", text, evidence)
 
 
 def _several(turn: Turn, cases: Sequence[_Case], total: int, what: str) -> None:

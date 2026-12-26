@@ -48,7 +48,7 @@ _THIS_BILL = re.compile(
     r"|\b(?:pay|pays|cover|covers|reimburse) (?:for )?(?:this|the|my) (?:hospital )?bill\b",
     re.I,
 )
-# With two or more charges beside it, this is a claim, also when nobody says "bill".
+# With charges beside it, this is a claim, also when nobody says "bill".
 _WHAT_IS_PAID = re.compile(
     r"\b(?:how much|what)\b[^.?!]*\b(?:pay|pays|paid|get|receive|reimburse[ds]?|bear|owe|covers?|covered"
     r"|out of (?:my )?pocket|my share|cost me)\b",
@@ -173,7 +173,7 @@ def understand(
     if policy and (
         _CLAIM.search(message)
         or (bill and _THIS_BILL.search(message))
-        or (_WHAT_IS_PAID.search(message) and len(read_charges(message)[0]) > 1)
+        or (_WHAT_IS_PAID.search(message) and _has_a_bill(message, treatment))
     ):
         return Meaning("compute" if _is_apart(message) else "claim", treatment)
     if treatment and _COVER.search(message) and not _DETAIL.search(message):
@@ -183,6 +183,11 @@ def understand(
     ):
         return Meaning("compute", treatment)
     return Meaning("ask", treatment)
+
+
+def _has_a_bill(message: str, treatment: str | None) -> bool:
+    """Two charges, or the price of a treatment that we know: "cataract 60,000"."""
+    return len(read_charges(message)[0]) > 1 or bool(treatment and read_total(message))
 
 
 def _asks_a_date(message: str) -> bool:
@@ -564,6 +569,16 @@ _STAY = re.compile(r"\b(?:hospital|stay\w*|night|overnight|admi\w+|ward|discharg
 _DENIED = re.compile(
     r"\b(?:no|not|never|none|nothing|without|didn'?t|don'?t|wasn'?t|haven'?t|isn'?t)\b", re.I
 )
+
+
+def read_time_covered(message: str) -> int | None:
+    """How long the cover has run, in days, from a message that also holds the days of a stay."""
+    for part in re.split(r"[,;:.]\s+|\bbut\b", message):
+        if re.search(
+            r"\b(?:polic(?:y|ies)|cover(?:ed)?|insured|insurance|bought)\b", part, re.I
+        ) and (re.search(r"\b(?:month|year|yr)s?\b", part, re.I)):
+            return read_duration(part)
+    return None
 
 
 def read_situation(message: str) -> dict[str, Any]:

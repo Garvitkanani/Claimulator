@@ -12,10 +12,11 @@ from enum import StrEnum
 from itertools import pairwise
 
 from claimulator.dates import in_other_units
-from claimulator.knowledge.clauses import Clause, Kind
+from claimulator.knowledge.clauses import Clause, Kind, cells_of, names_columns
 from claimulator.knowledge.terms import Evidence
 from claimulator.progress import Progress
 from claimulator.reasoning import prompts
+from claimulator.reasoning.personal import Person, in_band, named_column, own_column, remark
 from claimulator.reasoning.runtime import LocalModel
 from claimulator.reasoning.sums import more_than_the_bill, too_high, worked_out, years_as_months
 
@@ -120,8 +121,12 @@ _BREAK = re.compile(
 )
 
 
-def sentences(clause: Clause) -> list[Proof]:
-    """The clause in pieces small enough to point at. Together they hold the whole clause."""
+NOBODY = Person()
+
+
+def sentences(clause: Clause, person: Person = NOBODY) -> list[Proof]:
+    """The clause in pieces small enough to point at. Together they hold the whole clause, except for
+    the table rows of another sum insured than the person has."""
     cuts = [0, *(m.end() for m in _BREAK.finditer(clause.text)), len(clause.text)]
     for start, end in pairwise(list(cuts)):
         if end - start > LONGEST:  # a list without marks or full stops
@@ -139,47 +144,56 @@ def sentences(clause: Clause) -> list[Proof]:
         quote = clause.text[start:end].strip()
         first = clause.start + start + clause.text[start:end].find(quote)
         out.append(Proof(clause, quote, first, first + len(quote)))
-    return _with_titles(out)
-
-
-# The first cell of a row that names the columns: "Sr. No", "Sum Insured", "Plan".
-_TITLES = re.compile(
-    r"^(?:s[rli]?\.? ?no\.?|plans?|cases?|years?|(?:type|name|category) of .{3,30}|particulars|age.{0,20}"
-    r"|(?:base |basic |annual )?sum insured.{0,24}|benefits?|description|items?|surger\w+.{0,30}"
-    r"|(?:plan|product|benefit) name|claim free year)$",
-    re.IGNORECASE,
-)
+    return _with_titles(out, person)
 
 
 _COUNTER = re.compile(r"^s[rli]?\.? ?no\.?$", re.IGNORECASE)
 
 
-def _with_titles(pieces: list[Proof]) -> list[Proof]:
+def _with_titles(pieces: list[Proof], person: Person) -> list[Proof]:
     """Beside each cell of a table, the title of its column, and above it the line that opens the
-    table. "1. | Cataract | Gall stones" alone does not say which of the two waits 12 months."""
+    table. "1. | Cataract | Gall stones" alone does not say which of the two waits 12 months.
+
+    Where the table has a column for each plan or sum insured, only the person's own column is shown.
+    """
     out: list[Proof] = []
     title: Proof | None = None
-    columns: list[str] = []
     opening = ""
+    # A table that began in an earlier clause brings its titles along.
+    columns = list(pieces[0].clause.columns) if pieces else []
+    own = _own(columns, person) if columns else None
     for before, piece in zip([None, *pieces], pieces, strict=False):
-        rows = [_cells(line) for line in piece.quote.split("\n") if " |" in line]
+        rows = [cells_of(line) for line in piece.quote.split("\n") if " |" in line]
         if not rows:
-            title = None
-        elif title is None or (
-            _names_columns(rows[0])
+            if len(piece.quote) > 300:  # a line that lost its cells does not end the table
+                title, columns, own = None, [], None
+        elif not columns or (
+            names_columns(rows[0])
             and (len(rows[0]) != len(columns) or not re.search(r"\d", " ".join(rows[0])))
         ):
-            title, columns = (piece, rows[0]) if _names_columns(rows[0]) else (None, [])
+            title, columns = (piece, rows[0]) if names_columns(rows[0]) else (None, [])
+            own = _own(columns, person)
             above = piece.quote.split(" |")[0].rpartition("\n")[0] or (
                 before.quote if before else ""
             )
-            opening = " ".join(above.split())[-160:] if above.rstrip().endswith(":") else ""
+            above = " ".join(above.split())
+            opening = above if above.endswith(":") and len(above) <= 160 else ""
         elif all(len(row) == len(columns) for row in rows):
+            for row in rows:
+                own = own or _own(row, person)
+            if columns and person.sum_insured and _BY_COVER.search(columns[0]):
+                held = [in_band(row[0], person.sum_insured, columns[0]) for row in rows]
+                if not any(held) and False in held:
+                    continue  # the limit for another sum insured
+                rows = [row for row, mine in zip(rows, held, strict=True) if mine is not False]
             said = [
                 "; ".join(
                     f"{t.rstrip(':')}: {c}"
-                    for t, c in zip(columns, row, strict=True)
-                    if c and t and not _COUNTER.match(t)
+                    for n, (t, c) in enumerate(zip(columns, row, strict=True))
+                    if c
+                    and t
+                    and not _COUNTER.match(t)
+                    and (not own or n == own[0] or n not in own[1])
                 )
                 for row in rows
             ]
@@ -191,13 +205,13 @@ def _with_titles(pieces: list[Proof]) -> list[Proof]:
     return out
 
 
-def _cells(row: str) -> list[str]:
-    return [re.sub(r"\[(?:blank|merged)\]", "", cell).strip() for cell in row.split("|")]
+_BY_COVER = re.compile(r"\bsum\s+insured\b|\bSI\b", re.IGNORECASE)
 
 
-def _names_columns(cells: list[str]) -> bool:
-    first = next((cell for cell in cells if cell), "")
-    return len(cells) > 1 and bool(_TITLES.match(first))
+def _own(cells: list[str], person: Person) -> tuple[int, set[int]] | None:
+    """The person's own column, by the plan in the question or by the sum insured."""
+    named = named_column(cells, person.question) or named_column(cells, person.plan)
+    return named or (own_column(cells, person.sum_insured) if person.sum_insured else None)
 
 
 Fact = tuple[str, Evidence]
@@ -208,6 +222,7 @@ def numbered(
     facts: Sequence[Fact] = (),
     names: Mapping[str, str] | None = None,
     first: int = 1,
+    person: Person = NOBODY,
 ) -> tuple[str, list[Proof]]:
     """What the model sees, and what each number stands for. Checked facts come first. `names` are
     the names of the documents, given when there is more than one. Counting starts at `first`."""
@@ -230,15 +245,18 @@ def numbered(
         lines.append(f"\n## {of}{_tame(clause.heading)}{marks.get(clause.kind, '')}{optional}")
         if clause.lead:
             lines.append(f"(Under: {_tame(clause.lead)})")
-        for piece in sentences(clause):
+        for piece in sentences(clause, person):
             pieces.append(piece)
-            lines.append(f"{len(pieces) + first - 1}: {_tame(piece.view or piece.quote)}")
+            shown = piece.view or piece.quote
+            lines.append(
+                f"{len(pieces) + first - 1}: {_tame(shown)}{remark(clause, shown, person)}"
+            )
     return "\n".join(lines).strip(), pieces
 
 
 # What only we may write: a heading, a numbered line, and our marks.
 _OURS = re.compile(
-    r"\n[ \t]*(?=#|\d+: )|\[(?:NOT PAID|WAITING PERIOD|OPTIONAL)[^\]]*\]|CHECKED FACTS"
+    r"\n[ \t]*(?=#|\d+: )|\[(?:NOT PAID|WAITING PERIOD|OPTIONAL|FOR THIS PERSON)[^\]]*\]|CHECKED FACTS"
 )
 
 
@@ -257,6 +275,7 @@ def answer(
     progress: Progress | None = None,
     sum_insured: int | None = None,
     names: Mapping[str, str] | None = None,
+    person: Person = NOBODY,
 ) -> Answer:
     """`earlier` is the question before this one, which this one may build on. The model reads it.
     The checks use it only to see that cover was asked about: a number that stands only there proves
@@ -264,7 +283,8 @@ def answer(
     if not clauses:
         return _nothing()
     progress = progress or Progress()
-    text, pieces = numbered(clauses, facts, names)
+    text, pieces = numbered(clauses, facts, names, person=person)
+    known = [*known, *person.known]
     insurance = any(p.clause.kind is not Kind.PLAIN for p in pieces)
     asked = question
     if earlier:

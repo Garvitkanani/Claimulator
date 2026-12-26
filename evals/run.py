@@ -38,7 +38,7 @@ from claimulator.knowledge.clauses import Clause
 from claimulator.money import round_paise
 from claimulator.reasoning.answer import NOT_FOUND, WORDS_ONLY, numbers_in
 from claimulator.reasoning.runtime import LocalModel
-from claimulator.reasoning.verdict import Situation, decide
+from claimulator.reasoning.verdict import Outcome, Situation, decide
 from claimulator.retrieval import encoders
 from claimulator.retrieval.search import ClauseIndex, expand, pack, passage
 
@@ -322,6 +322,8 @@ def claims() -> None:
         expected = [worth(case["low"]), worth(case["high"])]
         found = [turn.estimates[0].simulation for turn in turns[-1:] if turn.estimates]
         got = [paise for s in found for paise in (s.low.insurer, s.high.insurer)]
+        if not found and any(v.outcome is Outcome.NOT_COVERED for v in turns[-1].verdicts):
+            got = [0, 0]
         grade = "exact" if got == expected else "none" if not got else "WRONG"
         if got and got[1] > expected[1]:
             grade = "PROMISES TOO MUCH"

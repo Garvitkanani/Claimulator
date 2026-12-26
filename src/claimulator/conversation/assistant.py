@@ -29,6 +29,7 @@ from claimulator.reasoning.calculator import Head
 from claimulator.reasoning.claim import Money
 from claimulator.reasoning.compose import Written, compare, rewrite, write
 from claimulator.reasoning.compute import work_out
+from claimulator.reasoning.personal import Person, read_person
 from claimulator.reasoning.runtime import LocalModel, ModelError
 from claimulator.reasoning.verdict import Situation, waiting_answer
 from claimulator.retrieval.encoders import Embedder
@@ -274,6 +275,13 @@ class Chat:
         if session.mode == "claim":
             charges, days = read.read_charges(message, self._stay_days())
             figures = read.read_figures(message)
+            situation = read.read_situation(message)
+            time = read.read_time_covered(message)
+            if time is None and not (charges or days or figures):  # "what if I had it for 5 years"
+                time = situation.get("days_covered")
+            if time is not None:
+                figures["days_covered"] = time
+            figures |= {fact: situation[fact] for fact in ("accident",) if fact in situation}
             for fact, value in figures.items():
                 session.learn(fact, value)
             if charges or days:
@@ -313,6 +321,8 @@ class Chat:
             session.learn(fact, value)
         if "accident" in (situation := read.read_situation(message)):
             session.learn("accident", situation["accident"])
+        if (days := read.read_time_covered(message)) is not None:
+            session.learn("days_covered", days)
 
     def _claim(self, policies: Sequence[Doc], progress: Progress) -> Turn:
         notes = []
@@ -365,9 +375,14 @@ class Chat:
         found = self._search(message, earlier, docs, progress)
         subject = message if find_treatment(message) else earlier  # "What is the limit for it?"
         insured = self._sum_insured(message)
+        person = Person()
+        if insurance := [doc for doc in docs if doc.nature is Nature.POLICY]:
+            person = read_person(
+                message, (c for doc in insurance for c in self.shelf.clauses(doc)), insured
+            )
         result = answer(
             self.model, message, found.clauses, self.session.known_facts(),
-            self._facts(docs, subject, insured), earlier, progress, insured, self.shelf.names,
+            self._facts(docs, subject, insured), earlier, progress, insured, self.shelf.names, person,
         )  # fmt: skip
         no_policy = all(doc.nature is not Nature.POLICY for doc in docs)
         if (

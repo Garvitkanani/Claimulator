@@ -17,6 +17,7 @@ from claimulator.knowledge.nature import Nature
 from claimulator.knowledge.terms import checked_facts, treatments
 from claimulator.money import rupees as R
 from claimulator.reasoning.calculator import Head
+from claimulator.reasoning.verdict import Outcome
 from claimulator.storage.vault import VaultError
 
 
@@ -122,8 +123,10 @@ def test_charges_are_read_from_words():
 def test_a_claim_in_plain_words_gets_the_amount_worked_out_by_hand(case):
     talk = chat(case["policy"])
     turn = [talk.say(message) for message in case["say"]][-1]
-    (result,) = turn.estimates
-    paid = [result.simulation.low.insurer, result.simulation.high.insurer]
+    paid = [0, 0]
+    if not any(verdict.outcome is Outcome.NOT_COVERED for verdict in turn.verdicts):
+        (result,) = turn.estimates
+        paid = [result.simulation.low.insurer, result.simulation.high.insurer]
     assert paid == [worth(case["low"]), worth(case["high"])]
 
 
@@ -685,3 +688,25 @@ def test_the_cover_is_never_a_charge():
 )
 def test_one_cost_is_no_hospital_bill(message, stay):
     assert read.is_a_stay(message) is stay
+
+
+def test_no_money_for_a_treatment_that_is_not_covered() -> None:
+    turn = chat().say(
+        "My cover is 5 lakh. My bill for a caesarean delivery is 90,000. How much will the policy pay?"
+    )
+    assert not turn.estimates
+    assert turn.parts[0].text == "No"
+    assert "pays nothing" in turn.text
+    assert turn.parts[1].sources
+
+
+def test_an_amount_names_what_must_be_true() -> None:
+    talk = chat("optima_secure")
+    turn = talk.say(
+        "My cover is 10 lakh. Hernia surgery: room 8,000 a day for 2 days, surgeon 60,000."
+        " How much will the policy pay?"
+    )
+    assert "It pays this only if" in turn.text
+    assert "24 months" in turn.text
+    assert "only after an accident" in talk.say("what if i had it for 6 months").text
+    assert "pays nothing" in talk.say("It was no accident").text

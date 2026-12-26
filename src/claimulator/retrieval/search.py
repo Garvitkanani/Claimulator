@@ -7,7 +7,8 @@ that change the meaning of what was found.
 
 import re
 import sqlite3
-from collections.abc import Collection, Sequence
+from collections import Counter
+from collections.abc import Collection, Iterator, Sequence
 from dataclasses import dataclass
 
 import numpy as np
@@ -101,7 +102,7 @@ class ClauseIndex:
         )
         self._db.executemany(
             "INSERT INTO clause(rowid, heading, body) VALUES (?, ?, ?)",
-            [(c.id + 1, c.heading, c.text) for c in self.clauses],
+            [(c.id + 1, c.heading, c.text + extra) for c, extra in _split_words(self.clauses)],
         )
         if vectors is None and embedder:
             vectors = embedder.encode([passage(c) for c in self.clauses])
@@ -212,6 +213,22 @@ _COMMON = frozenset(
 )
 
 
+def _split_words(clauses: Sequence[Clause]) -> Iterator[tuple[Clause, str]]:
+    """With each clause, the two halves of words that ran together in the file. "Ambulanceservice" was
+    never found by "ambulance". Both halves must be words of the same document."""
+    words = [re.findall(r"[a-z]+", clause.text.lower()) for clause in clauses]
+    count = Counter(word for row in words for word in row)
+    known = {word for word, times in count.items() if times > 1 and len(word) > 3}
+    halves: dict[str, str] = {}
+    for word in count:
+        if len(word) > 10 and count[word] < 3:
+            cuts = [n for n in range(4, len(word) - 3) if {word[:n], word[n:]} <= known]
+            if cuts:
+                halves[word] = f" {word[: cuts[-1]]} {word[cuts[-1] :]}"
+    for clause, row in zip(clauses, words, strict=True):
+        yield clause, "".join(halves[word] for word in dict.fromkeys(row) if word in halves)
+
+
 def passage(clause: Clause) -> str:
     """What the meaning model reads. The headings above a clause are the same for all its
     neighbours, so they make the vectors alike. Keyword search still uses them."""
@@ -233,7 +250,8 @@ def _weight(clause: Clause, question: str) -> float:
     return 1.0
 
 
-BUDGET = 9000  # characters of evidence for one answer
+BUDGET = 10_000  # characters of evidence for one answer
+DEPTH = 24  # clauses that may fill the room which the best ones leave
 SHORT = 3000  # characters; a document up to this size is always shown to the model as a whole
 
 
@@ -269,7 +287,10 @@ def evidence_for(
 ) -> Found:
     """The whole search: best clauses, then what they point to, inside the size limit. A few short
     documents are handed over whole, because searching could only lose something."""
-    hits = index.with_links(index.search(question, 8, earlier, only, terms))
+    ranked = index.search(question, DEPTH, earlier, only, terms)
+    hits = index.with_links(ranked[:8])
+    have = {hit.clause.id for hit in hits}
+    hits += [hit for hit in ranked[8:] if hit.clause.id not in have]
     asked = [c for c in index.clauses if not only or c.document in only]
     size: dict[str, int] = {}
     for clause in asked:

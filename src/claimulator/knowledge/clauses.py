@@ -42,6 +42,7 @@ class Clause:
     links: tuple[int, ...] = ()  # numbered references and exclusion codes
     defines: tuple[str, ...] = ()
     document: str = ""  # the id of the document it stands in
+    columns: tuple[str, ...] = ()  # titles of a table that began in an earlier clause
 
     @property
     def optional(self) -> bool:
@@ -164,7 +165,7 @@ def cut(document: Document, plain: bool = False) -> list[Clause]:
             # The opening of a letter is no introduction to its paragraphs.
             lead="" if plain and clause.lead[:60] == title else clause.lead,
         )
-        for clause in _link(clauses)
+        for clause in _with_columns(_link(clauses))
     ]
 
 
@@ -639,9 +640,52 @@ def _link(clauses: list[Clause]) -> list[Clause]:
             Clause(
                 clause.id, clause.label, clause.title, clause.path, clause.lead, clause.kind,
                 clause.start, clause.end, clause.page, clause.text, unique, clause.defines,
+                columns=clause.columns,
             )
         )  # fmt: skip
     return linked
+
+
+# The first cell of a row that names the columns: "Sr. No", "Sum Insured", "Plan".
+_TITLES = re.compile(
+    r"^(?:s[rli]?\.? ?no\.?|plans?|cases?|years?|(?:type|name|category) of .{3,30}|particulars|age.{0,20}"
+    r"|(?:base |basic |annual )?sum insured.{0,24}|benefits?|description|items?|surger\w+.{0,30}"
+    r"|(?:plan|product|benefit) name|claim free year)$",
+    re.IGNORECASE,
+)
+
+
+def cells_of(row: str) -> list[str]:
+    return [re.sub(r"\[(?:blank|merged)\]", "", cell).strip() for cell in row.split("|")]
+
+
+def names_columns(cells: Sequence[str]) -> bool:
+    first = next((cell for cell in cells if cell), "")
+    return len(cells) > 1 and bool(_TITLES.match(first))
+
+
+def _with_columns(clauses: list[Clause]) -> list[Clause]:
+    """A long table is cut into several clauses, and only the first holds the titles. Without them,
+    "Not available | Not available | 5%" does not say which plan gets the 5%."""
+    out: list[Clause] = []
+    titles: tuple[str, ...] = ()
+    end = 0
+    for clause in clauses:
+        rows = [cells_of(line) for line in clause.text.split("\n") if " |" in line]
+        goes_on = clause.start - end < 400  # nothing but a page margin lies between
+        if not rows:
+            if not goes_on or len(clause.text) > 400:
+                titles = ()
+        elif titles and goes_on and not names_columns(rows[0]) and len(rows[0]) == len(titles):
+            clause = replace(clause, columns=titles)
+        for row in rows:
+            if names_columns(row):
+                titles = tuple(row)
+            elif len(row) != len(titles) and len(row) > 2:
+                titles = ()
+        end = clause.end
+        out.append(clause)
+    return out
 
 
 def _resolve(

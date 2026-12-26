@@ -165,3 +165,40 @@ say = ["room 10k per night for 3 nights + surgeon 1.5 lakh + tests 12,000 + food
 low = "10000*3 + 150000 + 12000 + 2000"
 high = "10000*3 + 150000 + 12000 + 2000"
 why = "food for a visitor is not on the list that code knows, so this one shows a limit of ours"
+
+# --- A bill for something that the policy does not cover is worth nothing ---
+[[claim]]
+policy = "arogya_digit"
+say = ["My cover is 5 lakh. My bill for a caesarean delivery is 90,000. How much will the policy pay?"]
+low = "0"
+high = "0"
+why = "maternity is excluded"
+[[claim]]
+policy = "optima_secure"
+say = ["I have had this policy for 6 months with a cover of 10 lakh. Hernia surgery: room 8,000 a day for 2 days, surgeon 60,000. It was no accident. How much will the policy pay?"]
+low = "0"
+high = "0"
+why = "hernia waits 24 months"
+[[claim]]
+policy = "optima_secure"
+say = ["My cover is 10 lakh. Hernia surgery: room 8,000 a day for 2 days, surgeon 60,000. How much will the policy pay?", "I have had the policy for 6 months and it was no accident"]
+low = "0"
+high = "0"
+why = "the later sentence settles it"
+[[claim]]
+policy = "care_supreme"
+say = ["After 4 years with this policy: room 5,000 a day for 4 days, cover 7 lakh, hernia surgery 60,000. How much of this bill will they pay?"]
+low = "5000*4 + 60000"
+high = "5000*4 + 60000"
+[[claim]]
+policy = "care_supreme"
+say = ["My cover is 7 lakh. IVF treatment: room 5,000 a day for 1 day, doctor 1,50,000. How much will the policy pay?"]
+low = "0"
+high = "0"
+why = "infertility treatment is excluded"
+[[claim]]
+policy = "arogya_digit"
+say = ["cover 5 lakh, cataract 60,000 how much do they pay"]
+low = "40000 * 95/100"
+high = "40000"
+why = "at most 40,000 an eye. The policy does not say if the co-pay comes before or after this cap"
