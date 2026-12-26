@@ -27,6 +27,7 @@ from claimulator.reasoning.answer import (
     numbers_in,
     promises,
     review,
+    tame,
 )
 from claimulator.reasoning.runtime import LocalModel
 
@@ -172,7 +173,7 @@ def compare(
         block, own = numbered(clauses, facts, first=len(pieces) + 1)
         ranges.append((len(pieces) + 1, len(pieces) + max(1, len(own))))
         pieces += own
-        blocks.append(f"# doc{number}: {name}\n{block}")
+        blocks.append(f"# doc{number}: {tame(name)}\n{block}")
     out = Written([Part("columns", " | ".join(["", *(name for name, _, _ in documents)]))])
     show(out.parts[0])
     taken = 0

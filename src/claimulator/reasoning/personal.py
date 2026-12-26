@@ -387,6 +387,7 @@ _NO_PLAN = re.compile(
     r"|conditions?|items?|particulars|waiting|period|expenses|payable|company|name|age)\b",
     re.IGNORECASE,
 )
+_PLAN_NAME = re.compile(r"[A-Za-z-]{2,20}(?: [A-Za-z-]{2,20}){0,2}")  # no figure can hide in a name
 _PLANS = re.compile(
     r"\b([A-Z][A-Za-z]+)\s+Plan\b[\s:–-]*(?:Sum\s+Insured\s*)?(?:of\s+)?up\s?to\s*(?:Rs\.?|INR|₹)?\s*"
     r"(\d+(?:\.\d+)?\s*(?:lakhs?|lacs?|crores?))",
@@ -409,7 +410,7 @@ def plan_for(clauses: Iterable[Clause], amount: int) -> str:
                 columns = row
             elif own:
                 title = columns[own[0]].strip(" *:")
-                if title and not _NO_PLAN.search(title) and in_band(title, amount) is None:
+                if _PLAN_NAME.fullmatch(title) and not _NO_PLAN.search(title):
                     name = title.title() if title.isupper() else title
                     names.add(f"the {re.sub(r' plan$', '', name, flags=re.I)} plan")
     names.discard("")

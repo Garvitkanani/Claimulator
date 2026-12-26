@@ -250,34 +250,40 @@ def numbered(
             document=evidence.document,
         )  # fmt: skip
         pieces.append(Proof(source, evidence.quote, evidence.start, evidence.end, text))
-        of = f"{names[evidence.document]}: " if names else ""
+        of = f"{tame(names[evidence.document])}: " if names else ""
         lines.append(f"{len(pieces) + first - 1}: {of}{text}")
     for clause in clauses:
-        of = f"{names[clause.document]} › " if names else ""
+        of = f"{tame(names[clause.document])} › " if names else ""
         optional = " [OPTIONAL: ONLY IF THE SCHEDULE LISTS IT]" if clause.optional else ""
         lines.append(
-            f"\n## {of}{_tame(clause.heading)}{marks.get(clause.kind, '')}{optional}{remark(clause, clause.heading, person)}"
+            f"\n## {of}{tame(clause.heading)}{marks.get(clause.kind, '')}{optional}{remark(clause, clause.heading, person)}"
         )
         if clause.lead:
-            lines.append(f"(Under: {_tame(clause.lead)})")
+            lines.append(f"(Under: {tame(clause.lead)})")
         for piece in sentences(clause, person):
             pieces.append(piece)
             shown = piece.view or piece.quote
-            lines.append(
-                f"{len(pieces) + first - 1}: {_tame(shown)}{remark(clause, shown, person)}"
-            )
+            lines.append(f"{len(pieces) + first - 1}: {tame(shown)}{remark(clause, shown, person)}")
     return "\n".join(lines).strip(), pieces
 
 
-# What only we may write: a heading, a numbered line, and our marks.
+# What only we may write: a heading, a numbered line, our marks in brackets, and the tags and titles
+# that part the documents from the rest of the request.
+_BREAKS = re.compile(r"[\r\v\f\x85\u2028\u2029]+")
+_HIDDEN = re.compile(r"[\u200b-\u200f\u202a-\u202e\u2060-\u2064\ufeff\u00ad]")
 _OURS = re.compile(
-    r"\n[ \t]*(?=#|\d+: )|\[(?:NOT PAID|WAITING PERIOD|OPTIONAL|FOR THIS PERSON)[^\]]*\]|CHECKED FACTS"
+    r"\n\s*(?=#|\d+: )|checked\s*facts|what\s+the\s+person\s+told\s+us", re.IGNORECASE
 )
 
 
-def _tame(text: str) -> str:
-    """A document cannot pass its own words off as our headings, numbers or checked facts."""
-    return _OURS.sub(" ", text)
+def tame(text: str) -> str:
+    """A document cannot pass its own words off as our headings, numbers, marks or checked facts."""
+    text = _BREAKS.sub("\n", _HIDDEN.sub("", text)).translate({0xFF3B: "[", 0xFF3D: "]"})
+    text = re.sub(
+        r"\[(?!(?:blank|merged|as above)\])", "(", text
+    )  # these three the table reader writes
+    text = re.sub(r"<(?=[/|a-z])", "‹", text, flags=re.IGNORECASE)
+    return _OURS.sub(" ", f"\n{text}")[1:]
 
 
 def answer(
@@ -385,7 +391,9 @@ def review(
         progress.tell("stage", "checking")
     # The whole clause, not only the picked sentences: the one beside them often holds the rest.
     plain = all(p.clause.kind is Kind.PLAIN for p in result.proof)
-    around = "\n".join(dict.fromkeys(p.clause.text if plain else _around(p) for p in result.proof))
+    around = "\n".join(
+        dict.fromkeys(tame(p.clause.text) if plain else _around(p) for p in result.proof)
+    )
     lines = "\n".join([around[:5000], *result.sums])
     request = f"Sentences:\n{lines}\n\nQuestion: {question}\nAnswer: {result.text}"
     reply = model.ask(
@@ -414,7 +422,7 @@ def _around(proof: Proof) -> str:
     clause = proof.clause
     start = max(0, min(proof.start - clause.start - 600, len(clause.text) - 1800))
     mark = " [NOT PAID]" if clause.kind is Kind.EXCLUSION else ""
-    return f"## {clause.heading}{mark}\n{clause.lead}\n{_tame(clause.text[start : start + 1800])}"
+    return f"## {tame(clause.heading)}{mark}\n{tame(clause.lead)}\n{tame(clause.text[start : start + 1800])}"
 
 
 def _read(

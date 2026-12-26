@@ -186,7 +186,7 @@ _FROM_DAY = re.compile(  # "from the 4th day till the 10th day"
     re.IGNORECASE,
 )
 _MOST_DAYS = re.compile(
-    r"\b(?:max\w*|up\s?to|not exceeding|limited to)(?: (?:of|period of|a|for|period))* (\d{1,3}) "
+    r"\b(?:max\w*|up\s?to|not exceeding|limited to)(?: (?:of|a|for|period))* (\d{1,3}) "
     r"(?:consecutive |continuous )?days\b",
     re.IGNORECASE,
 )

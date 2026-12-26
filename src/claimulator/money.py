@@ -37,7 +37,9 @@ def round_paise(amount: Fraction) -> int:
 def parse_amount(text: str) -> int | None:
     """Read the first amount in `text`, such as "₹2,00,000", "Rs. 5 lakh" or "10k"."""
     match = AMOUNT.search(text)
-    return _to_paise(match) if match else None
+    if not match or len(match["number"]) > 24:  # a long row of digits is an account or a code
+        return None
+    return _to_paise(match)
 
 
 def _to_paise(match: re.Match[str]) -> int:

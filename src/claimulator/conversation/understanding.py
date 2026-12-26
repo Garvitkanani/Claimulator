@@ -529,7 +529,7 @@ _COPAY = re.compile(
     rf"|\bi (?:have to |must |always )?(?:pay|bear)\s+{_PERCENT}(?=[^.?]*\b(?:myself|on my own|of (?:every|each|any) claim)\b)",
     re.IGNORECASE,
 )
-_RUPEES = r"(?P<amount>(?:₹|rs\.?|inr)?\s*\d[\d,]*(?:\.\d+)?\s*(?:k|thousand|lakhs?|lacs?|l|crores?|cr)?)\b"
+_RUPEES = r"(?<![\d,.])(?P<amount>(?:₹|rs\.?|inr)?\s*\d[\d,]*(?:\.\d+)?\s*(?:k|thousand|lakhs?|lacs?|l|crores?|cr)?)\b"
 _USED = re.compile(  # "4 lakh is already used", "we have used up 4 lakh"
     rf"{_RUPEES}(?: of (?:it|my cover|the cover|this))?(?: (?:is|are|was|were|has|have|been|already|got))*"
     r" (?:used|claimed|spent|utili[sz]ed|gone)\b"
